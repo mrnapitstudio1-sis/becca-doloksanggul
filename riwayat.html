@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Riwayat Perjalanan - Becca Doloksanggul</title>
+
+  <!-- Konfigurasi PWA & Ikon -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#00880D" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col select-none">
+
+  <!-- Header -->
+  <header class="bg-[#00880D] text-white shadow-md sticky top-0 z-50">
+    <div class="max-w-lg mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button type="button" id="btnBack" class="p-2 rounded-xl bg-white/15 hover:bg-white/25 transition" title="Kembali">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-base font-bold">Riwayat Perjalanan</h1>
+          <p id="tvRoleSubtitle" class="text-[11px] text-green-100">Catatan transaksi Becca Doloksanggul</p>
+        </div>
+      </div>
+
+      <button type="button" id="btnRefreshHistory" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition">
+        Segarkan
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-lg mx-auto px-3 pt-3 pb-8">
+    <!-- Ringkasan Statistik Riwayat -->
+    <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-100 mb-3 grid grid-cols-2 divide-x divide-gray-100">
+      <div class="pr-3 text-center">
+        <p class="text-[11px] text-gray-500">Perjalanan Selesai</p>
+        <p id="tvTotalTripCount" class="text-xl font-extrabold text-gray-900 mt-0.5">0 Trip</p>
+      </div>
+      <div class="pl-3 text-center">
+        <p id="tvTotalMoneyLabel" class="text-[11px] text-gray-500">Total Transaksi</p>
+        <p id="tvTotalMoneyValue" class="text-lg font-extrabold text-[#00880D] mt-0.5">Rp 0</p>
+      </div>
+    </div>
+
+    <!-- Filter Status -->
+    <div class="flex gap-2 mb-3">
+      <button type="button" data-filter="ALL"
+              class="hist-filter-btn flex-1 py-2 rounded-xl text-xs font-bold bg-[#00880D] text-white transition">
+        Semua
+      </button>
+      <button type="button" data-filter="COMPLETED"
+              class="hist-filter-btn flex-1 py-2 rounded-xl text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition">
+        Selesai
+      </button>
+      <button type="button" data-filter="CANCELLED"
+              class="hist-filter-btn flex-1 py-2 rounded-xl text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition">
+        Dibatalkan
+      </button>
+    </div>
+
+    <!-- Loading -->
+    <div id="historyLoader" class="py-10 flex flex-col items-center justify-center gap-2 text-xs text-gray-500">
+      <div class="animate-spin h-6 w-6 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
+      <span>Memuat riwayat perjalanan...</span>
+    </div>
+
+    <!-- Kosong -->
+    <div id="emptyHistoryBox" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-100">
+      <p class="text-3xl mb-2">🛺</p>
+      <p class="text-sm font-bold text-gray-800">Belum Ada Riwayat Perjalanan</p>
+      <p class="text-xs text-gray-500 mt-1">Riwayat pemesanan dan pengantaran Anda akan tercatat otomatis di sini.</p>
+    </div>
+
+    <!-- Daftar Kartu Riwayat -->
+    <div id="historyList" class="space-y-2.5"></div>
+  </main>
+
+  <script src="./js/api.js"></script>
+  <script>
+    // 1. Cek Sesi Login (Bisa diakses Pelanggan maupun Driver)
+    const currentUser = BeccaSession.requireRole();
+    const isDriver = currentUser && currentUser.role === "DRIVER";
+
+    if (currentUser) {
+      document.getElementById("tvRoleSubtitle").textContent = isDriver
+        ? `Mitra: ${currentUser.nama}`
+        : `Penumpang: ${currentUser.nama}`;
+      document.getElementById("tvTotalMoneyLabel").textContent = isDriver
+        ? "Total Pendapatan"
+        : "Total Pengeluaran";
+    }
+
+    document.getElementById("btnBack").addEventListener("click", () => {
+      BeccaSession.redirectByRole(currentUser.role);
+    });
+
+    let allHistory = [];
+    let activeFilter = "ALL";
+
+    document.querySelectorAll(".hist-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.dataset.filter;
+        document.querySelectorAll(".hist-filter-btn").forEach((b) => {
+          const active = b.dataset.filter === activeFilter;
+          b.className = active
+            ? "hist-filter-btn flex-1 py-2 rounded-xl text-xs font-bold bg-[#00880D] text-white transition"
+            : "hist-filter-btn flex-1 py-2 rounded-xl text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition";
+        });
+        renderHistoryList();
+      });
+    });
+
+    document.getElementById("btnRefreshHistory").addEventListener("click", loadTripHistory);
+
+    async function loadTripHistory() {
+      document.getElementById("historyLoader").classList.remove("hidden");
+      document.getElementById("emptyHistoryBox").classList.add("hidden");
+      document.getElementById("historyList").innerHTML = "";
+
+      const res = await callBeccaApi("get_history", {
+        userId: currentUser.userId,
+        driverId: currentUser.driverId || "",
+        role: currentUser.role
+      });
+
+      document.getElementById("historyLoader").classList.add("hidden");
+
+      if (!res.success || !res.data) {
+        document.getElementById("emptyHistoryBox").classList.remove("hidden");
+        return;
+      }
+
+      allHistory = Array.isArray(res.data) ? res.data : (res.data.history || res.data.orders || []);
+
+      // Hitung ringkasan trip selesai
+      let completedCount = 0;
+      let completedSum = 0;
+      allHistory.forEach((item) => {
+        if ((item.statusOrder || "").toUpperCase() === "COMPLETED") {
+          completedCount++;
+          completedSum += Number(item.tarifTotal || 0);
+        }
+      });
+
+      document.getElementById("tvTotalTripCount").textContent = `${completedCount} Trip`;
+      document.getElementById("tvTotalMoneyValue").textContent = formatRupiah(completedSum);
+
+      renderHistoryList();
+    }
+
+    function renderHistoryList() {
+      const listEl = document.getElementById("historyList");
+      const emptyBox = document.getElementById("emptyHistoryBox");
+      listEl.innerHTML = "";
+
+      const filtered = allHistory.filter((item) => {
+        const st = (item.statusOrder || "").toUpperCase();
+        if (activeFilter === "COMPLETED") return st === "COMPLETED";
+        if (activeFilter === "CANCELLED") return st === "CANCELLED";
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      filtered.forEach((item) => {
+        const st = (item.statusOrder || "").toUpperCase();
+        const isCompleted = st === "COMPLETED";
+        const badgeHtml = isCompleted
+          ? `<span class="bg-green-100 text-green-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">SELESAI</span>`
+          : st === "CANCELLED"
+            ? `<span class="bg-red-100 text-red-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">DIBATALKAN</span>`
+            : `<span class="bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">${st}</span>`;
+
+        const partnerLabel = isDriver
+          ? `Penumpang: ${item.pelangganNama || "Pelanggan"}`
+          : `Driver: ${item.driverNama || "-"}${item.platBecak ? ` (${item.platBecak})` : ""}`;
+
+        const ratingVal = Number(item.rating || 0);
+        const ratingHtml = ratingVal > 0
+          ? `<div class="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-xs">
+               <span class="text-amber-500 font-bold">${"★".repeat(ratingVal)}${"☆".repeat(5 - ratingVal)} (${ratingVal}/5)</span>
+               <span class="text-gray-500 italic truncate max-w-[180px]">${item.ulasan ? `"${item.ulasan}"` : ""}</span>
+             </div>`
+          : "";
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow-xs border border-gray-100";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] text-gray-500">${item.createdAt || item.orderId}</span>
+            ${badgeHtml}
+          </div>
+          <p class="text-xs font-bold text-gray-900 mb-2">${partnerLabel}</p>
+          <div class="text-xs space-y-1 bg-gray-50 p-2.5 rounded-xl mb-2.5">
+            <p class="text-green-800 truncate"><span class="font-bold">●</span> ${item.jemputAlamat}</p>
+            <p class="text-red-800 truncate"><span class="font-bold">●</span> ${item.tujuanAlamat}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-gray-500">Jarak: <b>${Number(item.jarakKm || 0).toFixed(1)} km</b></span>
+            <span class="text-sm font-extrabold text-[#00880D]">${formatRupiah(item.tarifTotal)}</span>
+          </div>
+          ${ratingHtml}
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    loadTripHistory();
+  </script>
+</body>
+</html>

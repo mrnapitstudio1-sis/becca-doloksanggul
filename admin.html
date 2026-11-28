@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Admin Pusat Kendali - Becca Doloksanggul</title>
+
+  <!-- Konfigurasi PWA & Ikon -->
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#00880D" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet.js CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <style>
+    .custom-div-icon {
+      background: transparent;
+      border: none;
+    }
+    /* Sembunyikan scrollbar horizontal pada tab navigasi */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex flex-col select-none">
+
+  <!-- HEADER TOP BAR ADMIN -->
+  <header class="bg-[#00880D] text-white shadow-md sticky top-0 z-[1000]">
+    <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <img src="./icon.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover border border-white/30" />
+        <div>
+          <h1 class="text-base font-bold leading-tight">Admin Becca Doloksanggul</h1>
+          <p class="text-[11px] text-green-100">Pusat Kendali Operasional &amp; Tarif</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs font-bold">
+        <button type="button" id="btnRefreshAdmin" class="bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg transition">
+          Segarkan
+        </button>
+        <button type="button" id="btnLogoutAdmin" class="text-red-200 hover:text-white transition">
+          Keluar
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-3xl mx-auto px-3 pt-3 pb-6 flex flex-col">
+    <!-- 3 KARTU STATISTIK UTAMA -->
+    <div class="grid grid-cols-3 gap-2.5 mb-3">
+      <div class="bg-white rounded-xl p-3 text-center shadow-xs border border-gray-100">
+        <p id="tvStatDriverAktif" class="text-xl font-extrabold text-gray-900">0</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Mitra Aktif</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 text-center shadow-xs border border-gray-100">
+        <p id="tvStatDriverOnline" class="text-xl font-extrabold text-[#00880D]">0</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Sedang Online</p>
+      </div>
+      <div class="bg-white rounded-xl p-3 text-center shadow-xs border border-gray-100">
+        <p id="tvStatOrderHariIni" class="text-xl font-extrabold text-blue-600">0</p>
+        <p class="text-[11px] text-gray-500 mt-0.5">Order Hari Ini</p>
+      </div>
+    </div>
+
+    <!-- TAB NAVIGASI ADMIN (4 TAB) -->
+    <div class="bg-white rounded-xl shadow-xs border border-gray-100 p-1 mb-3 flex overflow-x-auto no-scrollbar gap-1">
+      <button type="button" data-tab="0"
+              class="admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap">
+        Verifikasi <span id="badgePendingCount" class="hidden ml-1 bg-amber-400 text-gray-900 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
+      </button>
+      <button type="button" data-tab="1"
+              class="admin-tab flex-1 min-w-[100px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
+        Peta Armada
+      </button>
+      <button type="button" data-tab="2"
+              class="admin-tab flex-1 min-w-[110px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
+        Pantauan Order
+      </button>
+      <button type="button" data-tab="3"
+              class="admin-tab flex-1 min-w-[90px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
+        Atur Tarif
+      </button>
+    </div>
+
+    <!-- INDIKATOR LOADING -->
+    <div id="adminLoader" class="hidden py-6 flex flex-col items-center justify-center gap-2 text-xs text-gray-500">
+      <div class="animate-spin h-6 w-6 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
+      <span>Memuat data server Becca...</span>
+    </div>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 1: VERIFIKASI PENDAFTAR DRIVER BARU                                 -->
+    <!-- ======================================================================= -->
+    <section id="panelTab0" class="space-y-3">
+      <div id="emptyPendingBox" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-xs">
+        <p class="text-2xl mb-2">✅</p>
+        <p class="text-sm font-bold text-gray-800">Semua Berkas Terverifikasi</p>
+        <p class="text-xs text-gray-500 mt-1">Tidak ada pendaftar mitra driver baru yang menunggu persetujuan.</p>
+      </div>
+      <div id="pendingDriversList" class="space-y-3"></div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 2: PETA SEBARAN ARMADA ONLINE & DAFTAR MITRA + SKOR RATING          -->
+    <!-- ======================================================================= -->
+    <section id="panelTab1" class="hidden space-y-3">
+      <div class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden shadow-md border border-gray-200 bg-gray-200">
+        <div id="mapAdmin" class="w-full h-full z-10"></div>
+        <div id="tvInfoPetaAdmin"
+             class="absolute bottom-2.5 left-1/2 -translate-x-1/2 z-[500] bg-black/75 text-white text-[11px] font-medium px-3.5 py-1.5 rounded-full whitespace-nowrap shadow">
+          Menampilkan posisi driver ONLINE di Doloksanggul
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100">
+        <h2 class="text-xs font-bold text-gray-800 uppercase tracking-wide mb-2.5">
+          Daftar Mitra Driver Aktif &amp; Skor Rating
+        </h2>
+        <div id="emptyFleetBox" class="hidden text-center py-4 text-xs text-gray-500">
+          Belum ada mitra driver yang sedang ONLINE saat ini.
+        </div>
+        <div id="activeFleetList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 3: PANTAUAN TRANSAKSI ORDER HARIAN                                  -->
+    <!-- ======================================================================= -->
+    <section id="panelTab2" class="hidden space-y-3">
+      <!-- Ringkasan Omzet Hari Ini -->
+      <div class="bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center justify-between">
+        <span class="text-xs font-bold text-green-900">Total Transaksi Selesai Hari Ini</span>
+        <span id="tvAdminOmzetHariIni" class="text-base font-extrabold text-[#00880D]">Rp 0</span>
+      </div>
+
+      <!-- Filter Status Order -->
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-filter="ALL"
+                class="order-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00880D] text-white transition">
+          Semua
+        </button>
+        <button type="button" data-filter="ACTIVE"
+                class="order-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition">
+          Berjalan
+        </button>
+        <button type="button" data-filter="COMPLETED"
+                class="order-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition">
+          Selesai
+        </button>
+        <button type="button" data-filter="CANCELLED"
+                class="order-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition">
+          Dibatalkan
+        </button>
+      </div>
+
+      <div id="emptyOrdersBox" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-100">
+        <p class="text-xs text-gray-500">Belum ada transaksi order pada kategori ini hari ini.</p>
+      </div>
+      <div id="adminOrdersList" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ======================================================================= -->
+    <!-- TAB 4: PENGATURAN TARIF & RADIUS PENCARIAN                              -->
+    <!-- ======================================================================= -->
+    <section id="panelTab3" class="hidden">
+      <div class="bg-white rounded-2xl p-5 shadow-xs border border-gray-100">
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Konfigurasi Tarif Becca Doloksanggul</h2>
+        <p class="text-xs text-gray-500 mb-4">Perubahan tarif langsung berlaku untuk pemesanan penumpang berikutnya.</p>
+
+        <form id="tarifForm" class="space-y-4">
+          <div>
+            <label for="etTarifDasar" class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+              Tarif Dasar / 1 Km Pertama (Rp)
+            </label>
+            <input type="number" id="etTarifDasar" required min="1000" step="500"
+                   class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm font-semibold focus:outline-none focus:border-[#00880D]" />
+          </div>
+
+          <div>
+            <label for="etTarifPerKm" class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+              Tarif Per Kilometer Berikutnya (Rp)
+            </label>
+            <input type="number" id="etTarifPerKm" required min="500" step="500"
+                   class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm font-semibold focus:outline-none focus:border-[#00880D]" />
+          </div>
+
+          <div>
+            <label for="etRadiusCari" class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+              Radius Pencarian Driver (Km)
+            </label>
+            <input type="number" id="etRadiusCari" required min="1" max="50"
+                   class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm font-semibold focus:outline-none focus:border-[#00880D]" />
+          </div>
+
+          <button type="submit" id="btnSimpanTarif"
+                  class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
+            Simpan Pengaturan Tarif
+          </button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="./js/api.js"></script>
+  <script>
+    // 1. Cek Autentikasi Role Admin
+    const currentUser = BeccaSession.requireRole("ADMIN");
+
+    document.getElementById("btnLogoutAdmin").addEventListener("click", () => {
+      stopAutoRefresh();
+      BeccaSession.logout();
+    });
+
+    // 2. Inisialisasi Peta Armada Admin
+    const mapAdmin = L.map("mapAdmin", {
+      zoomControl: true
+    }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 15);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "&copy; OpenStreetMap"
+    }).addTo(mapAdmin);
+
+    function createFleetIcon(isBusy) {
+      const bg = isBusy ? "#1565C0" : "#00880D";
+      return L.divIcon({
+        className: "custom-div-icon",
+        html: `<div style="background:${bg};color:#fff;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">🛺</div>`,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16]
+      });
+    }
+
+    let fleetMarkersLayer = L.layerGroup().addTo(mapAdmin);
+
+    // 3. State Data Dashboard
+    let currentTab = 0;
+    let currentOrderFilter = "ALL";
+    let allTodayOrders = [];
+    let autoRefreshTimer = null;
+
+    // 4. Navigasi Antar-Tab Admin
+    document.querySelectorAll(".admin-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentTab = Number(btn.dataset.tab);
+
+        document.querySelectorAll(".admin-tab").forEach((b) => {
+          const active = Number(b.dataset.tab) === currentTab;
+          b.className = active
+            ? "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap"
+            : "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap";
+        });
+
+        for (let i = 0; i < 4; i++) {
+          document.getElementById("panelTab" + i).classList.toggle("hidden", i !== currentTab);
+        }
+
+        if (currentTab === 1) {
+          setTimeout(() => mapAdmin.invalidateSize(), 120);
+          muatDataDashboardAdmin(false);
+        } else if (currentTab === 2) {
+          muatDataDashboardAdmin(false);
+        }
+      });
+    });
+
+    document.getElementById("btnRefreshAdmin").addEventListener("click", () => {
+      muatDataDashboardAdmin(true);
+    });
+
+    // 5. Memuat Seluruh Data Dashboard dari Code.gs
+    async function muatDataDashboardAdmin(showLoader = true) {
+      if (showLoader) {
+        document.getElementById("adminLoader").classList.remove("hidden");
+      }
+
+      const res = await callBeccaApi("get_admin_dashboard");
+      document.getElementById("adminLoader").classList.add("hidden");
+
+      if (!res.success || !res.data) {
+        if (showLoader) alert(res.message || "Gagal memuat data dashboard admin.");
+        return;
+      }
+
+      const data = res.data;
+
+      // Kartu Statistik
+      document.getElementById("tvStatDriverAktif").textContent = data.totalDriverAktif || 0;
+      document.getElementById("tvStatDriverOnline").textContent = data.totalDriverOnline || 0;
+      document.getElementById("tvStatOrderHariIni").textContent = data.totalOrderHariIni || 0;
+      document.getElementById("tvAdminOmzetHariIni").textContent = formatRupiah(data.totalOmzetHariIni || 0);
+
+      // Render Daftar Pendaftar Driver Baru
+      renderPendingDrivers(data.pendingDrivers || []);
+
+      // Render Peta & Daftar Armada Online beserta Skor Rating
+      renderActiveFleet(data.activeFleet || []);
+
+      // Render Pantauan Order Hari Ini
+      allTodayOrders = data.todayOrders || [];
+      renderFilteredOrders();
+
+      // Isi Form Tarif saat pemuatan awal/manual
+      if (showLoader) {
+        document.getElementById("etTarifDasar").value = data.tarifDasar || 5000;
+        document.getElementById("etTarifPerKm").value = data.tarifPerKm || 3000;
+        document.getElementById("etRadiusCari").value = data.radiusCariKm || 10;
+      }
+    }
+
+    // 6. Render Daftar Verifikasi Pendaftar Driver
+    function renderPendingDrivers(list) {
+      const container = document.getElementById("pendingDriversList");
+      const emptyBox = document.getElementById("emptyPendingBox");
+      const badge = document.getElementById("badgePendingCount");
+
+      container.innerHTML = "";
+      if (list.length === 0) {
+        emptyBox.classList.remove("hidden");
+        badge.classList.add("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      badge.textContent = list.length;
+      badge.classList.remove("hidden");
+
+      list.forEach((item) => {
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-4 shadow-xs border border-gray-100";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 mb-2">
+            <div>
+              <span class="text-[10px] font-bold bg-amber-100 text-amber-800 px-2 py-0.5 rounded-md uppercase">Menunggu Verifikasi</span>
+              <h3 class="text-sm font-bold text-gray-900 mt-1">${item.nama}</h3>
+              <p class="text-xs text-gray-500">HP: ${item.noHp} • Daftar: ${item.createdAt || "-"}</p>
+            </div>
+            <div class="text-right">
+              <span class="text-xs font-extrabold bg-gray-100 text-gray-800 px-2.5 py-1 rounded-lg">${item.platBecak}</span>
+              <p class="text-[11px] text-gray-500 mt-1">${item.jenisBecak}</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 my-3">
+            <a href="${item.fotoKtpUrl || '#'}" target="_blank"
+               class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs text-center border border-blue-100 transition">
+              🪪 Lihat Foto KTP
+            </a>
+            <a href="${item.fotoBecakUrl || '#'}" target="_blank"
+               class="py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs text-center border border-blue-100 transition">
+              🛺 Lihat Foto Becak
+            </a>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-gray-100">
+            <button type="button" onclick="prosesVerifikasi('${item.userId}', '${item.nama}', 'REJECTED')"
+                    class="py-2.5 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
+              Tolak
+            </button>
+            <button type="button" onclick="prosesVerifikasi('${item.userId}', '${item.nama}', 'ACTIVE')"
+                    class="py-2.5 rounded-xl bg-[#00880D] hover:bg-green-800 text-white font-bold text-xs shadow transition">
+              ✓ Setujui Mitra
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function prosesVerifikasi(userId, nama, statusBaru) {
+      const aksiText = statusBaru === "ACTIVE" ? `menyetujui Mitra Driver ${nama}` : `menolak pendaftaran ${nama}`;
+      if (!confirm(`Yakin ingin ${aksiText}?`)) return;
+
+      document.getElementById("adminLoader").classList.remove("hidden");
+      const res = await callBeccaApi("verify_driver", {
+        userId: userId,
+        statusAkun: statusBaru
+      });
+      document.getElementById("adminLoader").classList.add("hidden");
+
+      if (res.success) {
+        alert(res.message || "Status mitra berhasil diperbarui.");
+        muatDataDashboardAdmin(true);
+      } else {
+        alert(res.message || "Gagal memproses verifikasi.");
+      }
+    }
+
+    // 7. Render Peta Sebaran & Daftar Mitra Armada Online + Skor Rating
+    function renderActiveFleet(fleet) {
+      fleetMarkersLayer.clearLayers();
+      const listContainer = document.getElementById("activeFleetList");
+      const emptyBox = document.getElementById("emptyFleetBox");
+      listContainer.innerHTML = "";
+
+      if (!fleet || fleet.length === 0) {
+        emptyBox.classList.remove("hidden");
+        document.getElementById("tvInfoPetaAdmin").textContent = "Belum ada driver ONLINE saat ini";
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      let countMap = 0;
+
+      fleet.forEach((drv) => {
+        const isBusy = (drv.statusOnline || "").toUpperCase() === "BUSY";
+        const ratingStr = `★ ${Number(drv.ratingAvg || 5.0).toFixed(1)} (${drv.totalRating || 0})`;
+
+        if (drv.lat && drv.lng) {
+          countMap++;
+          L.marker([drv.lat, drv.lng], { icon: createFleetIcon(isBusy) })
+            .bindPopup(`
+              <div class="text-xs">
+                <p class="font-bold text-gray-900">${drv.nama} (${drv.platBecak})</p>
+                <p class="text-amber-600 font-bold">${ratingStr}</p>
+                <p class="text-gray-600">Status: ${isBusy ? "Sedang Antar" : "Online"}</p>
+              </div>
+            `)
+            .addTo(fleetMarkersLayer);
+        }
+
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "w-full text-left p-3 rounded-xl bg-gray-50 hover:bg-green-50 border border-gray-100 flex items-center justify-between transition";
+        row.innerHTML = `
+          <div>
+            <p class="text-xs font-bold text-gray-900">${drv.nama}</p>
+            <p class="text-[11px] text-gray-500 mt-0.5">${drv.platBecak} • ${drv.jenisBecak}</p>
+          </div>
+          <div class="text-right">
+            <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-bold px-2 py-0.5 rounded-md">
+              ${ratingStr}
+            </span>
+            <p class="text-[10px] font-extrabold mt-1 ${isBusy ? "text-blue-600" : "text-[#00880D]"}">
+              ${isBusy ? "SEDANG ANTAR" : "ONLINE"}
+            </p>
+          </div>
+        `;
+        row.addEventListener("click", () => {
+          if (drv.lat && drv.lng) {
+            mapAdmin.setView([drv.lat, drv.lng], 17);
+          }
+        });
+        listContainer.appendChild(row);
+      });
+
+      document.getElementById("tvInfoPetaAdmin").textContent =
+        `Menampilkan ${countMap} unit becak aktif di Doloksanggul`;
+    }
+
+    // 8. Render Pantauan Transaksi Order Harian & Filter Status
+    document.querySelectorAll(".order-filter-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentOrderFilter = btn.dataset.filter;
+        document.querySelectorAll(".order-filter-btn").forEach((b) => {
+          const active = b.dataset.filter === currentOrderFilter;
+          b.className = active
+            ? "order-filter-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00880D] text-white transition"
+            : "order-filter-btn px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-gray-600 border border-gray-200 transition";
+        });
+        renderFilteredOrders();
+      });
+    });
+
+    function getStatusBadgeHtml(rawStatus) {
+      const st = (rawStatus || "").toUpperCase();
+      if (st === "SEARCHING") return `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">MENCARI DRIVER</span>`;
+      if (st === "ACCEPTED") return `<span class="bg-blue-100 text-blue-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">MENUJU JEMPUT</span>`;
+      if (st === "PICKED_UP") return `<span class="bg-purple-100 text-purple-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">DI PERJALANAN</span>`;
+      if (st === "COMPLETED") return `<span class="bg-green-100 text-green-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">SELESAI</span>`;
+      if (st === "CANCELLED") return `<span class="bg-red-100 text-red-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">DIBATALKAN</span>`;
+      return `<span class="bg-gray-100 text-gray-700 text-[10px] font-extrabold px-2 py-0.5 rounded-md">${st}</span>`;
+    }
+
+    function renderFilteredOrders() {
+      const container = document.getElementById("adminOrdersList");
+      const emptyBox = document.getElementById("emptyOrdersBox");
+      container.innerHTML = "";
+
+      const filtered = allTodayOrders.filter((item) => {
+        const st = (item.statusOrder || "").toUpperCase();
+        if (currentOrderFilter === "ACTIVE") return st === "SEARCHING" || st === "ACCEPTED" || st === "PICKED_UP";
+        if (currentOrderFilter === "COMPLETED") return st === "COMPLETED";
+        if (currentOrderFilter === "CANCELLED") return st === "CANCELLED";
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        emptyBox.classList.remove("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+
+      filtered.forEach((item) => {
+        const jam = item.createdAt && item.createdAt.length >= 16 ? item.createdAt.substring(11, 16) : "-";
+        const driverText = item.platBecak && item.platBecak !== "-"
+          ? `${item.driverNama} (${item.platBecak})`
+          : item.driverNama;
+
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100";
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] text-gray-500">${item.orderId} • Pukul ${jam}</span>
+            ${getStatusBadgeHtml(item.statusOrder)}
+          </div>
+          <p class="text-xs font-bold text-gray-900 mb-2">
+            Penumpang: ${item.pelangganNama} <span class="text-gray-300 mx-1">|</span> Driver: ${driverText}
+          </p>
+          <div class="text-xs space-y-1 bg-gray-50 p-2.5 rounded-xl mb-2.5">
+            <p class="text-green-800 truncate"><span class="font-bold">●</span> Jemput: ${item.jemputAlamat}</p>
+            <p class="text-red-800 truncate"><span class="font-bold">●</span> Tujuan: ${item.tujuanAlamat}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-gray-100">
+            <span class="text-gray-500">Jarak: <b>${Number(item.jarakKm || 0).toFixed(1)} km</b></span>
+            <span class="text-sm font-extrabold text-[#00880D]">${formatRupiah(item.tarifTotal)}</span>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    // 9. Simpan Konfigurasi Tarif
+    document.getElementById("tarifForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const tarifDasar = Number(document.getElementById("etTarifDasar").value);
+      const tarifPerKm = Number(document.getElementById("etTarifPerKm").value);
+      const radiusCariKm = Number(document.getElementById("etRadiusCari").value);
+
+      const btn = document.getElementById("btnSimpanTarif");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan pengaturan...";
+
+      const res = await callBeccaApi("update_tarif", {
+        tarifDasar: tarifDasar,
+        tarifPerKm: tarifPerKm,
+        radiusCariKm: radiusCariKm
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Simpan Pengaturan Tarif";
+
+      if (res.success) {
+        alert(res.message || "Pengaturan tarif berhasil disimpan.");
+      } else {
+        alert(res.message || "Gagal menyimpan pengaturan tarif.");
+      }
+    });
+
+    // 10. Auto-Refresh Pantauan setiap 10 detik
+    function mulaiAutoRefresh() {
+      stopAutoRefresh();
+      autoRefreshTimer = setInterval(() => {
+        if (currentTab === 1 || currentTab === 2) {
+          muatDataDashboardAdmin(false);
+        }
+      }, 10000);
+    }
+
+    function stopAutoRefresh() {
+      if (autoRefreshTimer) {
+        clearInterval(autoRefreshTimer);
+        autoRefreshTimer = null;
+      }
+    }
+
+    muatDataDashboardAdmin(true);
+    mulaiAutoRefresh();
+  </script>
+</body>
+</html>

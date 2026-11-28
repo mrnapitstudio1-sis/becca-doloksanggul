@@ -1,0 +1,18 @@
+{
+  "name": "Becca Doloksanggul",
+  "short_name": "Becca",
+  "description": "Layanan Transportasi Becak Online Doloksanggul, Humbang Hasundutan",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#00880D",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
