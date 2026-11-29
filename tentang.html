@@ -4,385 +4,344 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Tentang Aplikasi - Becca Doloksanggul</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#14532D" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#14532D"/>
+        <text x="50" y="62" font-size="44" text-anchor="middle" fill="#FFFFFF">🛺</text>
+      </svg>`
+    );
+
+    window.handleAvatarError = function(img) {
+      if (!img) return;
+      img.onerror = null;
+      img.src = DEFAULT_AVATAR_SVG;
+    };
+  </script>
+
   <style>
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #f1f5f9;
+    html, body {
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
     }
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .tab-panel { display: none; animation: fadeIn 0.2s ease-in-out; }
-    .tab-panel.active { display: block; }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
+    button, a {
+      touch-action: manipulation;
     }
   </style>
 </head>
-<body class="text-slate-800">
+<body class="bg-zinc-100 text-zinc-900 min-h-screen flex flex-col">
 
-  <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl flex flex-col">
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-sm border-b border-zinc-200 shadow-xs">
+    <!-- Strip Tiga Bolit Batak + Hijau Tua Humbahas -->
+    <div class="h-1.5 w-full flex">
+      <div class="w-1/3 bg-[#B91C1C]"></div>
+      <div class="w-1/3 bg-[#18181B]"></div>
+      <div class="w-1/3 bg-[#14532D]"></div>
+    </div>
 
-    <!-- Top Header -->
-    <header class="sticky top-0 z-30 bg-emerald-700 text-white px-4 py-3.5 shadow-md flex items-center gap-3">
-      <button onclick="kembaliKeHalamanSebelumnya()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
-        <i class="fa-solid fa-arrow-left text-sm"></i>
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <img src="./icon.png" alt="Logo Becca Doloksanggul"
+             onerror="handleAvatarError(this)"
+             class="w-10 h-10 rounded-xl object-cover border-2 border-[#14532D] bg-white shrink-0 shadow-xs" />
+        <div class="min-w-0">
+          <h1 class="text-sm font-extrabold text-zinc-900 truncate">Tentang Becca Doloksanggul</h1>
+          <p class="text-[11px] text-zinc-500 truncate">Transportasi Becak Online Lokal Humbang Hasundutan</p>
+        </div>
+      </div>
+
+      <button type="button" id="btnKembaliBeranda"
+              class="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white text-xs font-bold shrink-0 transition shadow-xs">
+        ← Kembali
       </button>
-      <div class="flex-1">
-        <h1 class="text-base font-bold leading-tight">Tentang Aplikasi</h1>
-        <p class="text-[11px] text-emerald-100">Informasi, Panduan Menu, Syarat & Ketentuan</p>
-      </div>
-      <span class="text-[11px] font-semibold bg-emerald-900/60 border border-emerald-400/30 px-2.5 py-1 rounded-full">
-        v2.6 • 2026
-      </span>
-    </header>
+    </div>
+  </header>
 
-    <!-- Hero Identity Card -->
-    <section class="bg-gradient-to-br from-emerald-700 via-emerald-600 to-teal-600 text-white px-5 pt-4 pb-7 rounded-b-3xl shadow-sm">
-      <div class="flex items-center gap-4">
-        <div class="w-16 h-16 rounded-2xl bg-white text-emerald-700 flex items-center justify-center shadow-lg shrink-0">
-          <i class="fa-solid fa-motorcycle text-3xl"></i>
-        </div>
-        <div>
-          <span class="inline-block text-[10px] font-bold uppercase tracking-wider bg-amber-400 text-slate-900 px-2 py-0.5 rounded-md mb-1">
-            Transportasi Lokal Humbahas
-          </span>
-          <h2 class="text-xl font-extrabold tracking-tight">Becca Doloksanggul</h2>
-          <p class="text-xs text-emerald-50 mt-0.5 leading-relaxed">
-            Layanan pemesanan becak online berbasis GPS untuk mobilitas cepat, aman, dan transparan di Kota Doloksanggul & sekitarnya.
-          </p>
-        </div>
-      </div>
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 py-5 space-y-5">
 
-      <!-- Ringkasan Cepat -->
-      <div class="grid grid-cols-3 gap-2 mt-5 text-center">
-        <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2.5 border border-white/15">
-          <div class="text-xs text-emerald-100">Tarif Dasar</div>
-          <div class="text-sm font-extrabold mt-0.5">Rp 5.000</div>
-        </div>
-        <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2.5 border border-white/15">
-          <div class="text-xs text-emerald-100">Tarif / Km</div>
-          <div class="text-sm font-extrabold mt-0.5">Rp 3.000</div>
-        </div>
-        <div class="bg-white/15 backdrop-blur-sm rounded-xl p-2.5 border border-white/15">
-          <div class="text-xs text-emerald-100">Fee Mitra</div>
-          <div class="text-sm font-extrabold mt-0.5">Flat 3%</div>
+    <!-- HERO CARD -->
+    <section class="bg-white rounded-2xl shadow-sm border border-zinc-200 overflow-hidden">
+      <div class="bg-gradient-to-br from-[#18181B] via-zinc-900 to-[#14532D] p-5 text-white relative">
+        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-white/15 border border-white/20 px-2.5 py-1 rounded-full mb-2.5">
+          Kearifan Lokal • Teknologi Digital
+        </span>
+        <h2 class="text-xl font-extrabold leading-snug">
+          Menghubungkan Warga &amp; Abang Becak Doloksanggul
+        </h2>
+        <p class="text-xs text-zinc-200 mt-2 leading-relaxed">
+          <strong class="text-white">Becca Doloksanggul</strong> hadir untuk mempermudah mobilitas harian masyarakat di Kecamatan Doloksanggul dan sekitarnya dengan pemesanan berbasis peta digital, tarif transparan, serta pemberdayaan langsung bagi Mitra Driver becak lokal.
+        </p>
+
+        <div class="grid grid-cols-3 gap-2 mt-4 pt-4 border-t border-white/15 text-center">
+          <div class="bg-white/10 rounded-xl p-2">
+            <p class="text-base font-extrabold text-white">Rp 5.000</p>
+            <p class="text-[10px] text-zinc-200">Tarif Dasar 1 Km</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2">
+            <p class="text-base font-extrabold text-emerald-300">Live GPS</p>
+            <p class="text-[10px] text-zinc-200">Pantau Posisi Becak</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2">
+            <p class="text-base font-extrabold text-amber-300">Flat 3%</p>
+            <p class="text-[10px] text-zinc-200">Potongan Mitra Adil</p>
+          </div>
         </div>
       </div>
     </section>
 
-    <!-- Navigation Tabs -->
-    <nav class="sticky top-[60px] z-20 bg-slate-50/95 backdrop-blur border-b border-slate-200 px-3 py-2">
-      <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-        <button onclick="switchTab('fitur', this)" class="tab-btn active shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white shadow-sm transition">
-          <i class="fa-solid fa-grid-2 mr-1"></i> Profil & Fitur
-        </button>
-        <button onclick="switchTab('menu', this)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
-          <i class="fa-solid fa-compass mr-1"></i> Panduan Menu
-        </button>
-        <button onclick="switchTab('syarat', this)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
-          <i class="fa-solid fa-file-contract mr-1"></i> Syarat & Kredit
-        </button>
-        <button onclick="switchTab('ketentuan', this)" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition">
-          <i class="fa-solid fa-shield-halved mr-1"></i> Privasi & Aturan
-        </button>
-      </div>
-    </nav>
-
-    <!-- Content Area -->
-    <main class="flex-1 p-4 space-y-4">
-
-      <!-- ==================== TAB 1: PROFIL & FITUR ==================== -->
-      <div id="tab-fitur" class="tab-panel active space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2 mb-2">
-            <i class="fa-solid fa-circle-info text-emerald-600"></i> Mengenal Becca Doloksanggul
-          </h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            <strong>Becca Doloksanggul</strong> hadir untuk menghubungkan penumpang dengan pengemudi becak lokal (Becak Mesin maupun Becak Dayung) di wilayah <strong>Doloksanggul, Kabupaten Humbang Hasundutan</strong> secara langsung melalui ponsel. Penumpang tidak perlu lagi menunggu di pinggir jalan atau menawar harga secara manual, sementara Mitra Driver memperoleh jangkauan penumpang yang lebih luas.
-          </p>
-        </div>
-
-        <!-- Fitur Utama Per Peran -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-sparkles text-amber-500"></i> Fitur Unggulan Aplikasi
-          </h3>
-
-          <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-100">
-            <div class="text-xs font-bold text-emerald-800 mb-1.5">
-              <i class="fa-solid fa-user mr-1"></i> Untuk Pelanggan (Penumpang)
-            </div>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Penentuan Titik Peta GPS:</strong> Pilih lokasi jemput otomatis via GPS atau geser pin peta ke titik tujuan.</li>
-              <li><strong>Kalkulasi Tarif Otomatis:</strong> Estimasi jarak (km) dan total ongkos muncul transparan sebelum pesanan dibuat.</li>
-              <li><strong>Pelacakan Live & Identitas Jelas:</strong> Lihat nama, foto wajah, plat nomor, jenis becak, rating mitra, serta posisi becak secara langsung.</li>
-              <li><strong>Riwayat & Penilaian:</strong> Simpan riwayat perjalanan dan berikan rating 1–5 bintang beserta ulasan setelah tiba.</li>
-            </ul>
-          </div>
-
-          <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-100">
-            <div class="text-xs font-bold text-sky-800 mb-1.5">
-              <i class="fa-solid fa-id-card-clip mr-1"></i> Untuk Mitra Driver Becak
-            </div>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li><strong>Kontrol Online / Offline Fleksibel:</strong> Bebas mengatur waktu narik kapan saja sesuai kesiapan mitra.</li>
-              <li><strong>Radar Order Terdekat:</strong> Menerima pesanan otomatis dalam radius aktif (default 10 km) dari posisi GPS mitra.</li>
-              <li><strong>Navigasi Status Perjalanan:</strong> Alur jelas mulai dari <em>Terima Order</em>, <em>Jemput Penumpang</em>, hingga <em>Selesaikan Trip</em>.</li>
-              <li><strong>Dompet Kredit & Top Up Mandiri:</strong> Pantau sisa kredit, mutasi potongan tiap trip, dan kirim bukti Top Up langsung dari aplikasi.</li>
-            </ul>
-          </div>
-
-          <div class="p-3 rounded-xl bg-slate-100 border border-slate-200">
-            <div class="text-xs font-bold text-slate-800 mb-1.5">
-              <i class="fa-solid fa-user-shield mr-1"></i> Kendali & Keamanan Admin
-            </div>
-            <ul class="text-xs text-slate-700 space-y-1.5 list-disc pl-4">
-              <li>Verifikasi manual KTP, foto wajah, dan unit becak setiap calon mitra sebelum diizinkan narik.</li>
-              <li>Monitoring armada aktif, riwayat transaksi harian, penyesuaian tarif, serta validasi Top Up saldo mitra.</li>
-            </ul>
-          </div>
-        </div>
+    <!-- SKENARIO & FITUR TERBARU (TAB PERAN) -->
+    <section class="bg-white rounded-2xl shadow-sm border border-zinc-200 p-4 space-y-4">
+      <div>
+        <h3 class="text-sm font-extrabold text-zinc-900">Skenario &amp; Fitur Utama Layanan</h3>
+        <p class="text-xs text-zinc-500 mt-0.5">Pilih peran di bawah ini untuk melihat alur penggunaan terbaru</p>
       </div>
 
-      <!-- ==================== TAB 2: PANDUAN MENU ==================== -->
-      <div id="tab-menu" class="tab-panel space-y-4">
-        <!-- Menu Pelanggan -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-emerald-700">
-              <i class="fa-solid fa-mobile-screen-button mr-1.5"></i> Daftar Menu Pelanggan
-            </h3>
-            <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full">Penumpang</span>
-          </div>
-
-          <div class="divide-y divide-slate-100 text-xs">
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">1. Beranda & Pemesanan Becak</div>
-              <p class="text-slate-600 mt-0.5">Menampilkan peta interaktif Doloksanggul, kolom titik jemput, titik tujuan, estimasi jarak, rincian ongkos, serta tombol <strong>Pesan Becca Sekarang</strong>.</p>
-            </div>
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">2. Panel Status & Pelacakan Perjalanan</div>
-              <p class="text-slate-600 mt-0.5">Muncul otomatis saat order aktif: menampilkan proses pencarian mitra (<em>Searching</em>), info mitra yang menjemput (<em>Accepted</em>), status dalam perjalanan (<em>Picked Up</em>), tombol hubungi via WhatsApp/Telepon, serta tombol pembatalan sebelum dijemput.</p>
-            </div>
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">3. Menu Riwayat Perjalanan</div>
-              <p class="text-slate-600 mt-0.5">Memuat daftar seluruh pesanan sebelumnya lengkap dengan tanggal/jam WIB, rute jemput-tujuan, nama mitra, plat becak, tarif, dan status selesai/batal.</p>
-            </div>
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">4. Menu Profil & Ganti Foto Wajah</div>
-              <p class="text-slate-600 mt-0.5">Menampilkan nama akun, nomor HP terdaftar, fitur unggah/perbarui foto profil wajah agar mudah dikenali mitra saat penjemputan, serta tombol Keluar (Logout).</p>
-            </div>
-            <div class="pt-2.5">
-              <div class="font-bold text-slate-800">5. Menu Tentang Aplikasi</div>
-              <p class="text-slate-600 mt-0.5">Pusat informasi fitur, panduan penggunaan, rincian tarif, dan ketentuan layanan aplikasi.</p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Menu Mitra Driver -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-bold text-sky-700">
-              <i class="fa-solid fa-gauge-high mr-1.5"></i> Daftar Menu Mitra Driver
-            </h3>
-            <span class="text-[10px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded-full">Mitra Becak</span>
-          </div>
-
-          <div class="divide-y divide-slate-100 text-xs">
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">1. Saklar Status Kerja (ONLINE / OFFLINE)</div>
-              <p class="text-slate-600 mt-0.5">Mengaktifkan pengiriman koordinat GPS dan radar penerimaan order. Hanya dapat diaktifkan apabila saldo kredit memenuhi batas minimal potongan 1x trip.</p>
-            </div>
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">2. Radar Order Masuk & Eksekusi Trip</div>
-              <p class="text-slate-600 mt-0.5">Menampilkan pop-up pesanan penumpang terdekat lengkap dengan jarak, alamat jemput, tujuan, dan nominal ongkos. Mitra menekan <strong>Ambil Order</strong> → <strong>Sudah Jemput Penumpang</strong> → <strong>Selesaikan Perjalanan</strong>.</p>
-            </div>
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">3. Ringkasan Pendapatan Hari Ini</div>
-              <p class="text-slate-600 mt-0.5">Menampilkan jumlah trip selesai hari ini, total pendapatan kotor harian (tunai dari penumpang), dan skor rating rata-rata mitra.</p>
-            </div>
-            <div class="py-2.5">
-              <div class="font-bold text-slate-800">4. Menu Kredit & Pengajuan Top Up</div>
-              <p class="text-slate-600 mt-0.5">Menampilkan sisa saldo kredit aktif, informasi nomor rekening/DANA Admin, formulir pengajuan Top Up (minimal Rp 5.000 & kelipatannya), unggah bukti transfer, serta riwayat mutasi kredit.</p>
-            </div>
-            <div class="pt-2.5">
-              <div class="font-bold text-slate-800">5. Menu Riwayat Trip & Profil Mitra</div>
-              <p class="text-slate-600 mt-0.5">Melihat arsip seluruh perjalanan yang pernah diselesaikan, potongan biaya aplikasi tiap trip, serta pembaruan foto profil wajah mitra.</p>
-            </div>
-          </div>
-        </div>
+      <!-- Navigasi Tab -->
+      <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
+        <button type="button" data-tab="penumpang"
+                class="tab-role-btn py-2 px-2 rounded-lg text-xs font-extrabold bg-[#14532D] text-white shadow-xs transition">
+          🙋 Penumpang
+        </button>
+        <button type="button" data-tab="driver"
+                class="tab-role-btn py-2 px-2 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition">
+          🛺 Mitra Driver
+        </button>
+        <button type="button" data-tab="admin"
+                class="tab-role-btn py-2 px-2 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition">
+          🛡️ Admin
+        </button>
       </div>
 
-      <!-- ==================== TAB 3: SYARAT, TARIF & KREDIT ==================== -->
-      <div id="tab-syarat" class="tab-panel space-y-4">
-        <!-- Syarat Pendaftaran -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-clipboard-check text-emerald-600"></i> Syarat Pendaftaran Akun
-          </h3>
-
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
-            <div class="text-xs font-bold text-slate-800 mb-1">A. Syarat Akun Pelanggan</div>
-            <ul class="text-xs text-slate-600 space-y-1 list-disc pl-4">
-              <li>Mengisi Nama Lengkap sesuai identitas.</li>
-              <li>Nomor HP / WhatsApp aktif (1 nomor hanya untuk 1 akun).</li>
-              <li>Membuat Kata Sandi akun dan mengunggah Foto Profil (opsional saat daftar, dapat diperbarui kapan saja).</li>
-              <li>Akun langsung berstatus <strong>ACTIVE</strong> dan siap memesan becak.</li>
-            </ul>
-          </div>
-
-          <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80">
-            <div class="text-xs font-bold text-amber-900 mb-1">B. Syarat Akun Mitra Driver Becak</div>
-            <ul class="text-xs text-slate-700 space-y-1 list-disc pl-4">
-              <li>Memiliki atau mengoperasikan unit becak yang layak jalan dan aman di wilayah Doloksanggul (<strong>Becak Mesin</strong> atau <strong>Becak Dayung</strong>).</li>
-              <li>Mengisi Nama Lengkap, Nomor HP / WhatsApp aktif, Nomor Plat Becak, dan Jenis Becak.</li>
-              <li>Wajib mengunggah 3 foto dokumen jelas: <strong>Foto Profil Wajah</strong>, <strong>Foto KTP</strong>, dan <strong>Foto Unit Becak</strong>.</li>
-              <li>Status akun awal adalah <strong>PENDING</strong> dan wajib melalui persetujuan Admin sebelum dapat login dan menerima pesanan.</li>
-            </ul>
-          </div>
-        </div>
-
-        <!-- Struktur Tarif & Skema Kredit Flat 3% -->
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-coins text-amber-500"></i> Ketentuan Tarif & Kredit Mitra (Flat 3%)
-          </h3>
-
-          <div class="overflow-hidden rounded-xl border border-slate-200">
-            <table class="w-full text-xs text-left">
-              <tbody class="divide-y divide-slate-200">
-                <tr class="bg-slate-50">
-                  <td class="px-3 py-2.5 font-semibold text-slate-700">Tarif Dasar (Buka Pintu)</td>
-                  <td class="px-3 py-2.5 font-bold text-slate-900 text-right">Rp 5.000</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5 font-semibold text-slate-700">Tarif Jarak Tempuh</td>
-                  <td class="px-3 py-2.5 font-bold text-slate-900 text-right">Rp 3.000 / km</td>
-                </tr>
-                <tr class="bg-slate-50">
-                  <td class="px-3 py-2.5 font-semibold text-slate-700">Radius Pencarian Driver</td>
-                  <td class="px-3 py-2.5 font-bold text-slate-900 text-right">10 km</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5 font-semibold text-slate-700">Metode Pembayaran Ongkos</td>
-                  <td class="px-3 py-2.5 font-bold text-emerald-700 text-right">Tunai Langsung ke Driver</td>
-                </tr>
-                <tr class="bg-emerald-50/60">
-                  <td class="px-3 py-2.5 font-semibold text-emerald-900">Bonus Saldo Aktivasi Mitra Baru</td>
-                  <td class="px-3 py-2.5 font-extrabold text-emerald-700 text-right">+ Rp 5.000</td>
-                </tr>
-                <tr class="bg-amber-50/60">
-                  <td class="px-3 py-2.5 font-semibold text-amber-900">Potongan Biaya Aplikasi / Trip</td>
-                  <td class="px-3 py-2.5 font-extrabold text-amber-700 text-right">Flat 3% Tarif Dasar (Rp 150)</td>
-                </tr>
-                <tr>
-                  <td class="px-3 py-2.5 font-semibold text-slate-700">Syarat Saldo Minimal Online</td>
-                  <td class="px-3 py-2.5 font-bold text-slate-900 text-right">Rp 150 (1x Potongan Trip)</td>
-                </tr>
-                <tr class="bg-slate-50">
-                  <td class="px-3 py-2.5 font-semibold text-slate-700">Nominal Top Up Kredit</td>
-                  <td class="px-3 py-2.5 font-bold text-slate-900 text-right">Min. Rp 5.000 & Kelipatannya</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 leading-relaxed">
-            <strong>Penjelasan Potongan Flat 3%:</strong> Biaya aplikasi dihitung tetap sebesar <strong>3% dari Tarif Dasar</strong> (contoh: 3% × Rp 5.000 = <strong>Rp 150 per perjalanan selesai</strong>), bukan dari total ongkos perjalanan jauh. Artinya, berapapun jarak tempuh perjalanan Anda, potongan kredit tetap Rp 150 dan seluruh uang tunai dari penumpang menjadi hak penuh Mitra Driver.
-          </div>
-        </div>
-      </div>
-
-      <!-- ==================== TAB 4: PRIVASI & ATURAN ==================== -->
-      <div id="tab-ketentuan" class="tab-panel space-y-4">
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-scale-balanced text-emerald-600"></i> Tata Tertib & Ketentuan Layanan
-          </h3>
-          <ul class="text-xs text-slate-600 space-y-2 list-disc pl-4 leading-relaxed">
-            <li><strong>Keselamatan & Etika:</strong> Mitra Driver wajib mematuhi rambu lalu lintas di wilayah Doloksanggul, menjaga kebersihan becak, dan bersikap ramah kepada penumpang.</li>
-            <li><strong>Kesesuaian Akun & Kendaraan:</strong> Mitra wajib menggunakan unit becak dan nomor plat yang sesuai dengan data terdaftar di aplikasi demi keamanan penumpang.</li>
-            <li><strong>Aturan Pembatalan Pesanan:</strong> Pelanggan dapat membatalkan pesanan selama status masih <em>Mencari Driver</em> atau <em>Driver Menuju Titik Jemput</em>. Pesanan yang sudah berstatus <em>Dalam Perjalanan (Picked Up)</em> tidak dapat dibatalkan secara sepihak.</li>
-            <li><strong>Status Offline Otomatis:</strong> Apabila sisa kredit Mitra berada di bawah tarif potongan 1x trip (Rp 150) setelah menyelesaikan perjalanan, sistem otomatis mengubah status Mitra menjadi <em>OFFLINE</em> hingga dilakukan pengisian ulang kredit.</li>
-            <li><strong>Sanksi Pelanggaran:</strong> Pemalsuan dokumen pendaftaran, bukti transfer Top Up fiktif, atau tindakan yang membahayakan penumpang dapat mengakibatkan penonaktifan akun secara permanen oleh Admin.</li>
-          </ul>
-        </div>
-
-        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2">
-          <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-lock text-sky-600"></i> Kebijakan Privasi & Keamanan Data
-          </h3>
-          <p class="text-xs text-slate-600 leading-relaxed">
-            Data pendaftaran (Nama, Nomor HP, Foto Profil, Foto KTP, dan Foto Becak) serta titik koordinat GPS disimpan secara aman pada server database terenkripsi milik pengelola <strong>Becca Doloksanggul</strong>. Informasi lokasi GPS hanya diproses saat aplikasi aktif digunakan untuk mencocokkan titik penjemputan dan tidak diperjualbelikan kepada pihak ketiga mana pun.
-          </p>
-        </div>
-
-        <!-- Pusat Bantuan Admin -->
-        <div class="bg-gradient-to-r from-slate-800 to-slate-900 text-white rounded-2xl p-4 shadow-sm flex items-center justify-between gap-3">
+      <!-- KONTEN TAB 1: PENUMPANG -->
+      <div id="tab-penumpang" class="tab-role-panel space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#14532D] text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
           <div>
-            <div class="text-xs font-bold">Butuh Bantuan atau Kendala Akun?</div>
-            <p class="text-[11px] text-slate-300 mt-0.5">Hubungi Admin Becca Doloksanggul untuk verifikasi mitra atau konfirmasi Top Up.</p>
+            <h4 class="text-xs font-extrabold text-zinc-900">Pin Titik Jemput &amp; Tujuan Presisi</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Deteksi lokasi GPS otomatis, pilih titik langsung di peta menggunakan mode <strong>Pin Jemput</strong> &amp; <strong>Pin Tujuan</strong>, atau cari nama lokasi di Doloksanggul.
+            </p>
           </div>
-          <a id="btn-wa-admin" href="https://wa.me/6281200000000?text=Halo%20Admin%20Becca%20Doloksanggul,%20saya%20butuh%20bantuan%20terkait%20aplikasi." target="_blank" rel="noopener"
-             class="shrink-0 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs px-3.5 py-2.5 rounded-xl flex items-center gap-1.5 transition">
-            <i class="fa-brands fa-whatsapp text-base"></i> Chat Admin
-          </a>
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#18181B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Estimasi Rute &amp; Ongkos Transparan</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Jarak jalan dan estimasi ongkos langsung tampil sebelum memesan tanpa biaya tersembunyi.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#18181B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Pelacakan Driver, Foto Profil &amp; Chat WA</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Pantau pergerakan ikon becak (<strong>🛺</strong>) secara langsung di peta, lihat foto wajah, nomor plat, jenis becak, dan rating driver, hubungi via <strong>WhatsApp</strong>, serta pasang foto profil agar mudah dikenali.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#B91C1C] text-white text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Penilaian Bintang &amp; Riwayat Perjalanan</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Beri rating bintang (1–5) dan ulasan setelah tiba di tujuan, serta tinjau seluruh riwayat perjalanan Anda kapan saja.
+            </p>
+          </div>
         </div>
       </div>
 
-    </main>
+      <!-- KONTEN TAB 2: MITRA DRIVER -->
+      <div id="tab-driver" class="tab-role-panel hidden space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#14532D] text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Pendaftaran Terverifikasi &amp; Bonus Aktivasi</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Mitra mendaftar dengan nomor plat becak, foto KTP, dan foto unit becak. Akun baru yang disetujui Admin langsung menerima <strong>Saldo Kredit Aktivasi Awal</strong>.
+            </p>
+          </div>
+        </div>
 
-    <!-- Footer -->
-    <footer class="px-4 py-5 text-center border-t border-slate-200 bg-white">
-      <p class="text-xs font-bold text-slate-800">Becca Doloksanggul</p>
-      <p class="text-[11px] text-slate-500 mt-0.5">
-        @2026 By Mr. Napit Studio - Doloksanggul - All Rights Reserved
-      </p>
-    </footer>
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#18181B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Skema Potongan Flat 3% dari Tarif Dasar</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Setiap perjalanan selesai hanya dikenakan potongan operasional ringan sebesar <strong>3% dari Tarif Dasar</strong> (misal Rp 150 per trip), sehingga mayoritas pendapatan ongkos tetap utuh milik Mitra Driver.
+            </p>
+          </div>
+        </div>
 
-  </div>
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#18181B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Top Up Saldo Kredit &amp; Pencairan (Cashout)</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Isi ulang saldo kredit dengan mudah melalui transfer DANA / E-Wallet (unggah bukti transfer) maupun Top Up Tunai melalui Admin, serta ajukan pencairan saldo secara tercatat.
+            </p>
+          </div>
+        </div>
 
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#B91C1C] text-white text-xs font-extrabold flex items-center justify-center shrink-0">4</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Kontrol Status Perjalanan Berjenjang</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Atur status Online/Offline, ambil pesanan masuk, konfirmasi penjemputan penumpang, hingga selesaikan pengantaran secara real-time.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- KONTEN TAB 3: ADMIN & SISTEM -->
+      <div id="tab-admin" class="tab-role-panel hidden space-y-3">
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#14532D] text-white text-xs font-extrabold flex items-center justify-center shrink-0">1</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Pemantauan Armada &amp; Pesanan Live</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Memantau sebaran mitra driver yang online serta perjalanan aktif di wilayah Doloksanggul dalam satu layar peta kendali.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#18181B] text-white text-xs font-extrabold flex items-center justify-center shrink-0">2</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Verifikasi Mitra &amp; Persetujuan Transaksi</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Memeriksa kelengkapan dokumen pendaftaran mitra baru, memvalidasi bukti Top Up saldo kredit, memproses permintaan Cashout, dan mengelola tarif dasar maupun tarif per kilometer.
+            </p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="w-7 h-7 rounded-lg bg-[#B91C1C] text-white text-xs font-extrabold flex items-center justify-center shrink-0">3</span>
+          <div>
+            <h4 class="text-xs font-extrabold text-zinc-900">Transparansi Log Kredit &amp; Riwayat Order</h4>
+            <p class="text-xs text-zinc-600 mt-0.5 leading-relaxed">
+              Seluruh perubahan saldo kredit, bonus aktivasi, potongan operasional, dan riwayat perjalanan tercatat otomatis untuk menjamin akuntabilitas.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KETENTUAN TARIF & KEAMANAN -->
+    <section class="bg-white rounded-2xl shadow-sm border border-zinc-200 p-4 space-y-3">
+      <h3 class="text-sm font-extrabold text-zinc-900">Ketentuan Tarif &amp; Kenyamanan</h3>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+          <p class="font-extrabold text-[#14532D]">💰 Perhitungan Ongkos</p>
+          <p class="text-zinc-600 mt-1 leading-relaxed">
+            Tarif dasar berlaku untuk jarak hingga 1 km pertama, ditambah tarif per kilometer berikutnya sesuai rute jalan dan dibulatkan ke kelipatan Rp 500 terdekat.
+          </p>
+        </div>
+
+        <div class="p-3 rounded-xl bg-zinc-50 border border-zinc-200">
+          <p class="font-extrabold text-[#B91C1C]">🛡️ Keamanan Identitas</p>
+          <p class="text-zinc-600 mt-1 leading-relaxed">
+            Pastikan nomor plat kendaraan dan foto wajah Mitra Driver yang datang menjemput sesuai dengan informasi yang tampil pada aplikasi.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAUTAN CEPAT -->
+    <section class="bg-white rounded-2xl shadow-sm border border-zinc-200 p-4 flex flex-wrap items-center justify-between gap-2">
+      <div>
+        <p class="text-xs font-extrabold text-zinc-900">Siap memulai perjalanan di Doloksanggul?</p>
+        <p class="text-[11px] text-zinc-500">Masuk sebagai Penumpang atau Mitra Driver Becca</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="./riwayat.html"
+           class="px-3.5 py-2 rounded-xl border border-zinc-300 hover:bg-zinc-50 text-zinc-800 text-xs font-bold transition">
+          Riwayat
+        </a>
+        <a href="./index.html"
+           class="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] text-white text-xs font-extrabold shadow-xs transition">
+          Halaman Utama
+        </a>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="max-w-2xl w-full mx-auto px-4 py-5 text-center text-[11px] text-zinc-500 space-y-1">
+    <p class="font-bold text-zinc-700">Becca Doloksanggul • Kabupaten Humbang Hasundutan</p>
+    <p>Layanan Transportasi Becak Lokal Berbasis Web &amp; PWA</p>
+  </footer>
+
+  <script src="./js/api.js"></script>
   <script>
-    // Ganti nomor WhatsApp Admin di bawah ini (gunakan format 628xxx tanpa tanda +)
-    const ADMIN_WHATSAPP = "6281200000000";
+    // 1. LOGIKA TAB PERAN / SKENARIO
+    const tabButtons = document.querySelectorAll(".tab-role-btn");
+    const tabPanels = document.querySelectorAll(".tab-role-panel");
 
-    document.addEventListener("DOMContentLoaded", () => {
-      const btnWa = document.getElementById("btn-wa-admin");
-      if (btnWa && ADMIN_WHATSAPP) {
-        const pesan = encodeURIComponent("Halo Admin Becca Doloksanggul, saya ingin bertanya terkait layanan aplikasi.");
-        btnWa.href = `https://wa.me/${ADMIN_WHATSAPP}?text=${pesan}`;
-      }
+    tabButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+
+        tabButtons.forEach((b) => {
+          const isActive = b.dataset.tab === target;
+          b.className = isActive
+            ? "tab-role-btn py-2 px-2 rounded-lg text-xs font-extrabold bg-[#14532D] text-white shadow-xs transition"
+            : "tab-role-btn py-2 px-2 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 transition";
+        });
+
+        tabPanels.forEach((panel) => {
+          panel.classList.toggle("hidden", panel.id !== `tab-${target}`);
+        });
+      });
     });
 
-    function switchTab(tabName, btnEl) {
-      document.querySelectorAll(".tab-panel").forEach(panel => {
-        panel.classList.remove("active");
-      });
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.classList.remove("active", "bg-emerald-600", "text-white", "shadow-sm");
-        btn.classList.add("bg-white", "text-slate-600", "border", "border-slate-200");
-      });
-
-      const targetPanel = document.getElementById("tab-" + tabName);
-      if (targetPanel) targetPanel.classList.add("active");
-
-      if (btnEl) {
-        btnEl.classList.remove("bg-white", "text-slate-600", "border", "border-slate-200");
-        btnEl.classList.add("active", "bg-emerald-600", "text-white", "shadow-sm");
+    // 2. NAVIGASI KEMBALI CERDAS SESUAI SESI AKTIF
+    function getActiveUserSession() {
+      try {
+        if (typeof BeccaSession !== "undefined" && typeof BeccaSession.getUser === "function") {
+          return BeccaSession.getUser();
+        }
+        const raw = localStorage.getItem("becca_user");
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
       }
     }
 
-    function kembaliKeHalamanSebelumnya() {
-      if (window.history.length > 1 && document.referrer) {
+    document.getElementById("btnKembaliBeranda").addEventListener("click", () => {
+      const user = getActiveUserSession();
+      const role = user && user.role ? String(user.role).toUpperCase() : "";
+
+      if (role === "PELANGGAN") {
+        window.location.href = "./pelanggan.html";
+      } else if (role === "DRIVER") {
+        window.location.href = "./driver.html";
+      } else if (role === "ADMIN") {
+        window.location.href = "./admin.html";
+      } else if (window.history.length > 1) {
         window.history.back();
       } else {
-        window.location.href = "index.html";
+        window.location.href = "./index.html";
       }
-    }
+    });
   </script>
 </body>
 </html>
