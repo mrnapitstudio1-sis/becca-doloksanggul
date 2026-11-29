@@ -41,7 +41,15 @@
     <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg p-3.5 border border-gray-100">
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
-          <img src="./icon.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-gray-200" />
+          <button type="button" id="btnBukaProfilDriver" title="Klik untuk ganti Foto Profil"
+                  class="relative shrink-0 group focus:outline-none">
+            <img id="imgHeaderDriverAvatar" src="./icon.png" alt="Foto Driver"
+                 onerror="handleAvatarError(this)"
+                 class="w-10 h-10 rounded-full object-cover border-2 border-[#00880D] shadow-xs" />
+            <span class="absolute -bottom-0.5 -right-0.5 bg-[#00880D] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white shadow">
+              📷
+            </span>
+          </button>
           <div class="min-w-0">
             <h1 id="tvDriverNama" class="text-sm font-bold text-gray-900 truncate">Bang Driver Becca</h1>
             <p id="tvDriverPlat" class="text-[11px] text-gray-500 truncate">Mitra Becca • ★ 5.0 (0)</p>
@@ -64,7 +72,6 @@
         </label>
 
         <div class="flex items-center gap-2.5 text-right">
-          <!-- Badge Saldo Credit (Klik untuk Top Up & Mutasi) -->
           <button type="button" id="badgeCreditBox"
                   class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-right transition hover:bg-amber-100">
             <p class="text-[10px] font-bold text-amber-800 uppercase leading-none">Kredit (+TopUp)</p>
@@ -100,7 +107,6 @@
           Geser tombol di atas menjadi ONLINE untuk mulai memancarkan GPS dan menerima pesanan penumpang.
         </p>
 
-        <!-- Peringatan Jika Saldo Kredit Kurang dari Biaya Flat Trip -->
         <div id="boxCreditHabisAlert" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-left flex items-center justify-between gap-2.5">
           <div>
             <p id="tvCreditHabisTitle" class="text-xs font-extrabold text-red-700">⚠️ Saldo Kredit Kurang (< Rp 150)</p>
@@ -122,6 +128,16 @@
             🔔 ORDERAN BARU MASUK!
           </span>
           <span id="tvIncomingTarif" class="text-sm font-extrabold text-[#00880D]">Rp 8.000 (2.1 km)</span>
+        </div>
+
+        <div class="flex items-center gap-2.5 mb-2.5 p-2 rounded-xl bg-blue-50/70 border border-blue-100">
+          <img id="imgIncomingPelanggan" src="./icon.png" alt="Foto Penumpang"
+               onerror="handleAvatarError(this)"
+               class="w-11 h-11 rounded-full object-cover border-2 border-blue-600 shrink-0" />
+          <div class="min-w-0">
+            <p id="tvIncomingPelangganNama" class="text-xs font-extrabold text-gray-900 truncate">Penumpang: -</p>
+            <p class="text-[10.5px] text-blue-700">Ketuk ikon 🙋 di peta untuk melihat foto wajah jelas</p>
+          </div>
         </div>
 
         <div class="bg-gray-50 rounded-xl p-3 mb-3 space-y-1.5 border border-gray-100">
@@ -147,14 +163,23 @@
 
       <!-- TRIP BERJALAN -->
       <div id="panelActiveTrip" class="hidden">
-        <div class="flex items-center justify-between mb-1.5">
+        <div class="flex items-center justify-between mb-2">
           <span id="tvActiveTripBadge" class="text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md">
             1. MENUJU TITIK JEMPUT
           </span>
           <span id="tvActiveTripTarif" class="text-base font-extrabold text-[#00880D]">Rp 8.000</span>
         </div>
 
-        <p id="tvActivePelanggan" class="text-sm font-bold text-gray-900">Penumpang: Budi</p>
+        <div class="flex items-center gap-2.5 mb-2">
+          <img id="imgActivePelanggan" src="./icon.png" alt="Foto Penumpang"
+               onerror="handleAvatarError(this)"
+               class="w-11 h-11 rounded-full object-cover border-2 border-blue-600 shrink-0" />
+          <div class="min-w-0">
+            <p id="tvActivePelanggan" class="text-sm font-bold text-gray-900 truncate">Penumpang: Budi</p>
+            <p class="text-[10.5px] text-gray-500">Klik ikon 🙋 di peta untuk melihat foto wajah penumpang</p>
+          </div>
+        </div>
+
         <div class="text-xs text-gray-600 mt-1 mb-3 space-y-0.5 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
           <p id="tvActiveJemput" class="truncate"><span class="text-green-600 font-bold">●</span> Jemput: ...</p>
           <p id="tvActiveTujuan" class="truncate"><span class="text-red-600 font-bold">●</span> Tujuan: ...</p>
@@ -186,6 +211,43 @@
     </div>
   </div>
 
+  <!-- MODAL FOTO PROFIL DRIVER -->
+  <div id="modalProfilDriver" class="hidden fixed inset-0 z-[2100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center">
+      <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
+        <h3 class="text-base font-bold text-gray-900">🪪 Foto Profil Mitra Driver</h3>
+        <button type="button" id="btnTutupModalProfil" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">
+        Unggah foto wajah yang jelas agar penumpang mudah mengenali Anda saat penjemputan.
+      </p>
+
+      <div class="my-4 flex flex-col items-center">
+        <img id="imgPreviewProfilDriver" src="./icon.png" alt="Pratinjau Foto Driver"
+             onerror="handleAvatarError(this)"
+             class="w-28 h-28 rounded-full object-cover border-4 border-[#00880D] shadow-md bg-gray-100" />
+        <p id="tvProfilModalNama" class="text-sm font-extrabold text-gray-900 mt-2.5">Mitra Driver</p>
+        <p id="tvProfilModalPlat" class="text-xs text-gray-500">-</p>
+      </div>
+
+      <form id="formUpdateProfilDriver" class="space-y-3 text-left">
+        <div>
+          <label for="fileProfilDriver" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+            Pilih Foto / Ambil Selfie Wajah
+          </label>
+          <input type="file" id="fileProfilDriver" accept="image/*" required
+                 class="w-full text-xs text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-green-50 file:text-[#00880D] hover:file:bg-green-100 border border-gray-300 rounded-xl p-1.5" />
+        </div>
+
+        <button type="submit" id="btnSimpanProfilDriver"
+                class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+          Simpan Foto Profil
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL TOP UP & MUTASI KREDIT DRIVER -->
   <div id="modalCreditDriver" class="hidden fixed inset-0 z-[2000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-4 flex flex-col max-h-[88vh]">
@@ -205,7 +267,6 @@
         <span id="tvModalSaldoCredit" class="text-lg font-extrabold text-amber-900">Rp 0</span>
       </div>
 
-      <!-- Sub-tab Modal: Ajukan Top Up vs Mutasi Kredit -->
       <div class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl mb-3">
         <button type="button" id="tabModalFormTopup"
                 class="py-2 rounded-lg text-xs font-bold bg-[#00880D] text-white transition">
@@ -217,7 +278,6 @@
         </button>
       </div>
 
-      <!-- KONTEN 1: FORM PENGAJUAN TOP UP -->
       <div id="contentModalFormTopup" class="flex-1 overflow-y-auto pr-1 space-y-3">
         <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 leading-relaxed">
           <span class="font-bold block mb-0.5">🏦 Tujuan Pembayaran Admin:</span>
@@ -291,7 +351,6 @@
         </form>
       </div>
 
-      <!-- KONTEN 2: STATUS PENGAJUAN TOP UP & MUTASI KREDIT -->
       <div id="contentModalMutasiCredit" class="hidden flex-1 overflow-y-auto pr-1 space-y-3 text-xs">
         <div>
           <p class="font-bold text-gray-800 mb-1.5">Status Pengajuan Top Up Anda</p>
@@ -314,9 +373,59 @@
 
   <script src="./js/api.js"></script>
   <script>
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="#E5E7EB"/>
+        <circle cx="50" cy="38" r="18" fill="#9CA3AF"/>
+        <path d="M20 88 C20 66, 80 66, 80 88" fill="#9CA3AF"/>
+      </svg>`
+    );
+
+    window.handleAvatarError = function(img) {
+      img.onerror = null;
+      img.src = DEFAULT_AVATAR_SVG;
+    };
+
+    function formatDirectDrivePhoto(url) {
+      const str = String(url || "").trim();
+      if (!str) return DEFAULT_AVATAR_SVG;
+      const m1 = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w400`;
+      const m2 = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w400`;
+      return str;
+    }
+
+    function buildProfilePopupHtml({ roleLabel, roleColor, nama, fotoUrl, sub1, sub2 }) {
+      const safeFoto = formatDirectDrivePhoto(fotoUrl);
+      return `
+        <div style="min-width:195px;max-width:235px;text-align:center;font-family:system-ui,-apple-system,sans-serif;padding:4px 2px;">
+          <span style="display:inline-block;background:${roleColor}18;color:${roleColor};font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:0.4px;margin-bottom:6px;">
+            ${roleLabel}
+          </span>
+          <div style="display:flex;justify-content:center;margin-bottom:6px;">
+            <img src="${safeFoto}"
+                 onerror="handleAvatarError(this)"
+                 alt="${nama}"
+                 style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid ${roleColor};box-shadow:0 3px 10px rgba(0,0,0,0.2);background:#f3f4f6;" />
+          </div>
+          <div style="font-size:13px;font-weight:800;color:#111827;line-height:1.25;">${nama}</div>
+          ${sub1 ? `<div style="font-size:11px;font-weight:700;color:#374151;margin-top:3px;">${sub1}</div>` : ""}
+          ${sub2 ? `<div style="font-size:10.5px;color:#6b7280;margin-top:2px;line-height:1.3;">${sub2}</div>` : ""}
+        </div>
+      `;
+    }
+
     const currentUser = BeccaSession.requireRole("DRIVER");
+    let driverFotoUrl = currentUser && currentUser.fotoProfilUrl ? currentUser.fotoProfilUrl : "";
+    let driverPlatText = currentUser && currentUser.platBecak ? currentUser.platBecak : "Mitra Becca";
+    let driverRatingText = "★ 5.0";
+
     if (currentUser) {
       document.getElementById("tvDriverNama").textContent = currentUser.nama;
+      document.getElementById("tvProfilModalNama").textContent = currentUser.nama;
+      document.getElementById("imgHeaderDriverAvatar").src = formatDirectDrivePhoto(driverFotoUrl);
+      document.getElementById("imgPreviewProfilDriver").src = formatDirectDrivePhoto(driverFotoUrl);
     }
 
     const map = L.map("map", { zoomControl: false }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 16);
@@ -328,9 +437,9 @@
     function createPinIcon(colorHex, emoji) {
       return L.divIcon({
         className: "custom-div-icon",
-        html: `<div style="background:${colorHex};color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);">${emoji}</div>`,
-        iconSize: [34, 34],
-        iconAnchor: [17, 17]
+        html: `<div style="background:${colorHex};color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.38);cursor:pointer;">${emoji}</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
       });
     }
 
@@ -343,6 +452,7 @@
     let biayaFlatTrip = Number(currentUser && currentUser.biayaFlatTrip ? currentUser.biayaFlatTrip : 150);
     let hasLoadedCreditFromServer = false;
     let compressedBuktiBase64 = "";
+    let compressedProfilBase64 = "";
 
     let hasGpsFix = false;
     let driverLat = BECCA_CONFIG.CENTER_LAT;
@@ -367,7 +477,7 @@
     const switchOnline = document.getElementById("switchOnline");
     const tvStatusBadge = document.getElementById("tvStatusBadge");
 
-    function compressImageToBase64(file, maxWidth = 900, quality = 0.72) {
+    function compressImageToBase64(file, maxWidth = 900, quality = 0.75) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = (ev) => {
@@ -394,6 +504,78 @@
       });
     }
 
+    // Modal Ganti Foto Profil Driver
+    document.getElementById("btnBukaProfilDriver").addEventListener("click", () => {
+      document.getElementById("imgPreviewProfilDriver").src = formatDirectDrivePhoto(driverFotoUrl);
+      document.getElementById("modalProfilDriver").classList.remove("hidden");
+    });
+
+    document.getElementById("btnTutupModalProfil").addEventListener("click", () => {
+      document.getElementById("modalProfilDriver").classList.add("hidden");
+    });
+
+    document.getElementById("fileProfilDriver").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        compressedProfilBase64 = "";
+        return;
+      }
+      try {
+        compressedProfilBase64 = await compressImageToBase64(file, 600, 0.78);
+        document.getElementById("imgPreviewProfilDriver").src = compressedProfilBase64;
+      } catch (err) {
+        alert("Gagal memproses foto profil.");
+      }
+    });
+
+    document.getElementById("formUpdateProfilDriver").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!compressedProfilBase64) {
+        alert("Silakan pilih foto wajah terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnSimpanProfilDriver");
+      btn.disabled = true;
+      btn.textContent = "Mengunggah foto profil...";
+
+      const res = await callBeccaApi("update_profile_photo", {
+        userId: currentUser.userId,
+        fotoProfilBase64: compressedProfilBase64
+      });
+
+      btn.disabled = false;
+      btn.textContent = "Simpan Foto Profil";
+
+      if (res.success && res.data && res.data.fotoProfilUrl) {
+        driverFotoUrl = res.data.fotoProfilUrl;
+        document.getElementById("imgHeaderDriverAvatar").src = formatDirectDrivePhoto(driverFotoUrl);
+        document.getElementById("imgPreviewProfilDriver").src = formatDirectDrivePhoto(driverFotoUrl);
+        document.getElementById("fileProfilDriver").value = "";
+        compressedProfilBase64 = "";
+
+        // Perbarui sesi lokal
+        try {
+          const updatedSession = Object.assign({}, currentUser, { fotoProfilUrl: driverFotoUrl });
+          if (typeof BeccaSession.saveUser === "function") {
+            BeccaSession.saveUser(updatedSession);
+          } else {
+            localStorage.setItem("becca_user", JSON.stringify(updatedSession));
+          }
+        } catch (err) {}
+
+        if (markerDriverPos) {
+          updateMarkerDriver(driverLat, driverLng);
+        }
+
+        alert("Foto profil berhasil diperbarui!");
+        document.getElementById("modalProfilDriver").classList.add("hidden");
+      } else {
+        alert(res.message || "Gagal memperbarui foto profil.");
+      }
+    });
+
+    // Upload Bukti Top Up
     document.getElementById("fileBuktiTopup").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) {
@@ -700,17 +882,28 @@
     }
 
     function updateMarkerDriver(lat, lng) {
+      const popupHtml = buildProfilePopupHtml({
+        roleLabel: "MITRA DRIVER BECCA",
+        roleColor: "#00880D",
+        nama: currentUser.nama,
+        fotoUrl: driverFotoUrl,
+        sub1: `${driverPlatText} • ${driverRatingText}`,
+        sub2: "Posisi Becak Anda Saat Ini"
+      });
+
       if (!markerDriverPos) {
         markerDriverPos = L.marker([lat, lng], { icon: iconDriver }).addTo(map);
+        markerDriverPos.bindPopup(popupHtml, { maxWidth: 250 });
         map.setView([lat, lng], 16);
       } else {
         markerDriverPos.setLatLng([lat, lng]);
+        markerDriverPos.setPopupContent(popupHtml);
       }
-      markerDriverPos.bindPopup("<b>Posisi Becak Saya</b>");
     }
 
     document.getElementById("btnCenterDriver").addEventListener("click", () => {
       map.setView([driverLat, driverLng], 17);
+      if (markerDriverPos) markerDriverPos.openPopup();
     });
 
     switchOnline.addEventListener("change", async () => {
@@ -788,12 +981,18 @@
       if (!res.success || !res.data) return;
 
       const data = res.data;
+      if (data.fotoProfilUrl && data.fotoProfilUrl !== driverFotoUrl) {
+        driverFotoUrl = data.fotoProfilUrl;
+        document.getElementById("imgHeaderDriverAvatar").src = formatDirectDrivePhoto(driverFotoUrl);
+        if (markerDriverPos) updateMarkerDriver(driverLat, driverLng);
+      }
+
       perbaruiTampilanSaldoCredit(data.credit, data.creditLogs, data.topupRequests, data.infoTopup, data.biayaFlatTrip);
 
-      const ratingText = `★ ${Number(data.ratingAvg || 5.0).toFixed(1)} (${data.totalRating || 0})`;
-      document.getElementById("tvDriverPlat").textContent = data.platBecak
-        ? `Plat: ${data.platBecak} • ${ratingText}`
-        : `Mitra Becca • ${ratingText}`;
+      driverPlatText = data.platBecak || "Mitra Becca";
+      driverRatingText = `★ ${Number(data.ratingAvg || 5.0).toFixed(1)} (${data.totalRating || 0})`;
+      document.getElementById("tvDriverPlat").textContent = `${driverPlatText} • ${driverRatingText}`;
+      document.getElementById("tvProfilModalPlat").textContent = `${driverPlatText} • ${driverRatingText}`;
 
       document.getElementById("tvPendapatanHariIni").textContent = formatRupiah(data.pendapatanHariIni);
       document.getElementById("tvTripHariIni").textContent = `${data.tripHariIni || 0} Trip Hari Ini`;
@@ -873,6 +1072,8 @@
       document.getElementById("panelActiveTrip").classList.add("hidden");
       document.getElementById("panelIncomingOrder").classList.remove("hidden");
 
+      document.getElementById("imgIncomingPelanggan").src = formatDirectDrivePhoto(order.pelangganFotoUrl);
+      document.getElementById("tvIncomingPelangganNama").textContent = `Penumpang: ${order.pelangganNama || "Penumpang"}`;
       document.getElementById("tvIncomingTarif").textContent =
         `${formatRupiah(order.tarifTotal)} (${Number(order.jarakKm || 0).toFixed(1)} km)`;
       document.getElementById("tvIncomingJemput").textContent = `● Jemput: ${order.jemputAlamat}`;
@@ -891,6 +1092,7 @@
       document.getElementById("panelIncomingOrder").classList.add("hidden");
       document.getElementById("panelActiveTrip").classList.remove("hidden");
 
+      document.getElementById("imgActivePelanggan").src = formatDirectDrivePhoto(trip.pelangganFotoUrl);
       document.getElementById("tvActiveTripTarif").textContent = formatRupiah(trip.tarifTotal);
       document.getElementById("tvActivePelanggan").textContent = `Penumpang: ${trip.pelangganNama}`;
       document.getElementById("tvActiveJemput").innerHTML = `<span class="text-green-600 font-bold">●</span> Jemput: ${trip.jemputAlamat}`;
@@ -1018,6 +1220,19 @@
     });
 
     async function gambarMarkerDanRuteTrip(trip) {
+      const pelPopupHtml = buildProfilePopupHtml({
+        roleLabel: "PENUMPANG BECCA",
+        roleColor: "#1976D2",
+        nama: trip.pelangganNama || "Penumpang",
+        fotoUrl: trip.pelangganFotoUrl,
+        sub1: trip.pelangganNoHp ? `HP: ${trip.pelangganNoHp}` : "Titik Penjemputan",
+        sub2: trip.jemputAlamat
+      });
+
+      if (markerTripJemput) {
+        markerTripJemput.setPopupContent(pelPopupHtml);
+      }
+
       if (trip.orderId === drawnRouteOrderId) return;
 
       bersihkanOverlayTrip();
@@ -1027,7 +1242,7 @@
       if (trip.jemputLat && trip.jemputLng) {
         markerTripJemput = L.marker([trip.jemputLat, trip.jemputLng], { icon: iconJemput })
           .addTo(map)
-          .bindPopup(`<b>Jemput:</b> ${trip.jemputAlamat}`);
+          .bindPopup(pelPopupHtml, { maxWidth: 250 });
         boundsPoints.push([trip.jemputLat, trip.jemputLng]);
       }
 
