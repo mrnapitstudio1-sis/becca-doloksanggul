@@ -5,7 +5,7 @@
 
 const BECCA_CONFIG = {
   // 1. Ganti dengan URL Deployment Web App Google Apps Script (/exec) milik Anda
-  API_URL: "https://script.google.com/macros/s/PASTE_URL_WEB_APP_GAS_ANDA_DISINI/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbzAuHTnEl7DhMKTFzHlsiSein17Mato-vwGUYAr2NMk7q85dNN84gaBQZ31QDjA6tnm/exec",
 
   // 2. Ganti dengan nilai API_KEY yang sama persis seperti di dalam Code.gs
   API_KEY: "PASTE_API_KEY_DARI_CODE_GS_DISINI",
