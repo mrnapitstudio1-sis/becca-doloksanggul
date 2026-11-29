@@ -168,7 +168,7 @@
           <span id="tvTripTarif" class="text-sm font-extrabold text-[#14532D]">Rp 0</span>
         </div>
 
-        <!-- Info Penumpang + Foto Wajah (Selaras dengan Kartu Driver di pelanggan.html) -->
+        <!-- Info Penumpang + Foto Wajah -->
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
           <img id="imgTripPelangganAvatar" src="./icon.png" alt="Foto Penumpang"
                onerror="handleAvatarError(this)"
@@ -306,7 +306,7 @@
             <span class="text-zinc-600">Saldo Kredit Saat Ini:</span>
             <span id="tvModalSaldoKredit" class="font-extrabold text-sm text-[#14532D]">Rp 0</span>
           </div>
-          <p class="text-[11px] text-zinc-600 leading-snug pt-1 border-t border-emerald-200/70">
+          <p id="tvInfoTopupServer" class="text-[11px] text-zinc-600 leading-snug pt-1 border-t border-emerald-200/70">
             Transfer ke Admin Becca Doloksanggul:<br/>
             <span class="font-bold text-zinc-900">DANA / GoPay / LinkAja: 0822-1497-3655</span>
           </p>
@@ -321,7 +321,7 @@
               <button type="button" data-nominal="20000" class="btn-nominal py-1.5 rounded-lg border border-zinc-300 text-xs font-bold hover:border-[#14532D]">20rb</button>
               <button type="button" data-nominal="50000" class="btn-nominal py-1.5 rounded-lg border border-zinc-300 text-xs font-bold hover:border-[#14532D]">50rb</button>
             </div>
-            <input type="number" id="etNominalTopup" value="10000" min="5000" step="1000" required
+            <input type="number" id="etNominalTopup" value="10000" min="5000" step="5000" required
                    class="w-full px-3 py-2 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
           </div>
 
@@ -361,7 +361,7 @@
   <script src="./js/api.js"></script>
   <script>
     // =========================================================================
-    // 1. AVATAR & POPUP HELPERS (IDENTIK DENGAN pelanggan.html)
+    // 1. AVATAR & POPUP HELPERS
     // =========================================================================
     const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
@@ -426,7 +426,10 @@
     let jenisBecak = (currentUser && (currentUser.jenisBecak || currentUser.Jenis_Becak)) || "Becak Mesin";
     let ratingAvg = Number((currentUser && (currentUser.ratingAvg || currentUser.Rating_Avg)) || 5.0);
     let driverCredit = Number((currentUser && (currentUser.credit !== undefined ? currentUser.credit : currentUser.Credit)) || 0);
-    let isOnline = String((currentUser && (currentUser.statusOnline || currentUser.Status_Online)) || "OFFLINE").toUpperCase() === "ONLINE";
+    let biayaFlatTrip = Number((currentUser && currentUser.biayaFlatTrip) || 150);
+
+    const initStatusRaw = String((currentUser && (currentUser.statusOnline || currentUser.Status_Online)) || "OFFLINE").toUpperCase();
+    let isOnline = (initStatusRaw === "ONLINE" || initStatusRaw === "BUSY");
 
     let driverLat = BECCA_CONFIG.CENTER_LAT;
     let driverLng = BECCA_CONFIG.CENTER_LNG;
@@ -455,7 +458,7 @@
       document.getElementById("imgHeaderDriverAvatar").src = formatDirectDrivePhoto(driverFotoUrl);
       document.getElementById("imgPreviewProfilDriver").src = formatDirectDrivePhoto(driverFotoUrl);
 
-      document.getElementById("boxLowCreditWarning").classList.toggle("hidden", driverCredit >= 500);
+      document.getElementById("boxLowCreditWarning").classList.toggle("hidden", driverCredit >= Math.max(500, biayaFlatTrip));
 
       const btnToggle = document.getElementById("btnToggleOnline");
       const dot = document.getElementById("dotStatusOnline");
@@ -480,6 +483,8 @@
           jenisBecak,
           ratingAvg,
           credit: driverCredit,
+          saldoCredit: driverCredit,
+          biayaFlatTrip,
           statusOnline: isOnline ? "ONLINE" : "OFFLINE"
         }, extraFields);
         if (typeof BeccaSession.saveUser === "function") {
@@ -493,7 +498,7 @@
     sinkronHeaderDriver();
 
     // =========================================================================
-    // 3. PETA LEAFLET, IKON TITIK JEMPUT, DRIVER & TUJUAN (IDENTIK pelanggan.html)
+    // 3. PETA LEAFLET, IKON TITIK JEMPUT, DRIVER & TUJUAN
     // =========================================================================
     const map = L.map("map", { zoomControl: false }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 16);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -517,8 +522,8 @@
     let markerDriver = null;
     let markerJemput = null;
     let markerTujuan = null;
-    let routeTripLayer = null;     // Rute Jemput -> Tujuan (Hijau Tua #14532D)
-    let routePickupLayer = null;   // Rute Driver -> Jemput (Hitam Batak #18181B putus-putus)
+    let routeTripLayer = null;
+    let routePickupLayer = null;
     let lastTripRouteKey = "";
     let lastPickupRouteKey = "";
 
@@ -641,7 +646,6 @@
 
       const status = String(order.statusOrder || "SEARCHING").toUpperCase();
 
-      // 1. Rute Utama Perjalanan: Titik Jemput (🙋) -> Titik Tujuan (🏁)
       const tripKey = `${jLat.toFixed(4)},${jLng.toFixed(4)}->${tLat.toFixed(4)},${tLng.toFixed(4)}`;
       if (tripKey !== lastTripRouteKey || !routeTripLayer) {
         lastTripRouteKey = tripKey;
@@ -655,7 +659,6 @@
         if (autoFit) fitSemuaMarkerRute();
       }
 
-      // 2. Rute Penjemputan: Posisi Becak Driver (🛺) -> Titik Jemput (🙋) saat SEARCHING / ACCEPTED
       if ((status === "SEARCHING" || status === "ACCEPTED") && driverLat && driverLng) {
         const pKey = `${driverLat.toFixed(3)},${driverLng.toFixed(3)}->${jLat.toFixed(4)},${jLng.toFixed(4)}`;
         if (pKey !== lastPickupRouteKey || !routePickupLayer) {
@@ -712,7 +715,6 @@
       return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    // Nada notifikasi ringan tanpa file eksternal
     function bunyikanNotifOrder() {
       if (!soundEnabled) return;
       try {
@@ -740,7 +742,7 @@
     });
 
     // =========================================================================
-    // 5. GPS PELACAKAN DRIVER & SINKRONISASI LOKASI
+    // 5. GPS PELACAKAN DRIVER & SINKRONISASI LOKASI (action: "update_location")
     // =========================================================================
     async function kirimLokasiDriverKeServer(force = false) {
       const now = Date.now();
@@ -748,12 +750,11 @@
       if (!isOnline && !activeOrder) return;
       lastLocSyncMs = now;
 
-      await callBeccaApi("update_driver_location", {
+      await callBeccaApi("update_location", {
         driverId: driverId,
         userId: currentUser.userId,
         lat: driverLat,
-        lng: driverLng,
-        statusOnline: isOnline ? "ONLINE" : "OFFLINE"
+        lng: driverLng
       });
     }
 
@@ -812,7 +813,7 @@
     });
 
     // =========================================================================
-    // 6. KONTROL PANEL UI & STATUS ONLINE/OFFLINE
+    // 6. KONTROL PANEL UI & STATUS ONLINE/OFFLINE (action: "toggle_status")
     // =========================================================================
     function tampilkanPanelDriver(mode) {
       document.getElementById("panelDriverOffline").classList.toggle("hidden", mode !== "OFFLINE");
@@ -832,12 +833,10 @@
       btnToggle.disabled = true;
       btnMulai.disabled = true;
 
-      const res = await callBeccaApi("update_driver_status", {
+      const res = await callBeccaApi("toggle_status", {
         driverId: driverId,
         userId: currentUser.userId,
-        statusOnline: targetOnline ? "ONLINE" : "OFFLINE",
-        lat: driverLat,
-        lng: driverLng
+        statusOnline: targetOnline ? "ONLINE" : "OFFLINE"
       });
 
       btnToggle.disabled = false;
@@ -846,16 +845,16 @@
       if (res.success) {
         isOnline = targetOnline;
         if (res.data) {
-          if (res.data.driverId || res.data.Driver_ID) driverId = res.data.driverId || res.data.Driver_ID;
-          if (res.data.credit !== undefined || res.data.Credit !== undefined) {
-            driverCredit = Number(res.data.credit !== undefined ? res.data.credit : res.data.Credit);
-          }
+          if (res.data.driverId) driverId = res.data.driverId;
+          if (res.data.credit !== undefined) driverCredit = Number(res.data.credit);
+          if (res.data.biayaFlatTrip !== undefined) biayaFlatTrip = Number(res.data.biayaFlatTrip);
         }
         simpanSessionLokal();
         sinkronHeaderDriver();
         setMarkerDriver(driverLat, driverLng);
 
         if (isOnline) {
+          await kirimLokasiDriverKeServer(true);
           tampilkanPanelDriver("ONLINE");
           mulaiPollingDriver();
         } else {
@@ -872,7 +871,7 @@
     document.getElementById("btnMulaiOnline").addEventListener("click", () => ubahStatusOnline(true));
 
     // =========================================================================
-    // 7. POLLING ORDER MASUK & PERJALANAN AKTIF
+    // 7. POLLING TERPADU DRIVER (action: "poll_driver")
     // =========================================================================
     function mulaiPollingDriver() {
       stopPollingDriver();
@@ -887,19 +886,44 @@
       }
     }
 
+    function terapkanSnapshotProfilDariPoll(d) {
+      if (!d) return;
+      if (d.driverId) driverId = d.driverId;
+      if (d.platBecak) platBecak = d.platBecak;
+      if (d.jenisBecak) jenisBecak = d.jenisBecak;
+      if (d.ratingAvg !== undefined) ratingAvg = Number(d.ratingAvg) || 5.0;
+      if (d.credit !== undefined) driverCredit = Number(d.credit);
+      if (d.biayaFlatTrip !== undefined) biayaFlatTrip = Number(d.biayaFlatTrip);
+      if (d.fotoProfilUrl) driverFotoUrl = d.fotoProfilUrl;
+      if (d.infoTopup) {
+        document.getElementById("tvInfoTopupServer").textContent = d.infoTopup;
+      }
+      if (d.statusOnline) {
+        const st = String(d.statusOnline).toUpperCase();
+        isOnline = (st === "ONLINE" || st === "BUSY");
+      }
+      simpanSessionLokal();
+      sinkronHeaderDriver();
+    }
+
     async function siklusPollingDriver() {
       if (isPollingNow) return;
       isPollingNow = true;
 
       try {
-        // 1. Cek apakah driver sedang memiliki order aktif (ACCEPTED / PICKED_UP)
-        const activeRes = await callBeccaApi("get_driver_active_order", {
+        const pollRes = await callBeccaApi("poll_driver", {
           driverId: driverId,
           userId: currentUser.userId
         });
 
-        if (activeRes.success && activeRes.data && (activeRes.data.orderId || activeRes.data.Order_ID)) {
-          const order = normalizeOrder(activeRes.data);
+        if (!pollRes.success || !pollRes.data) return;
+
+        const d = pollRes.data;
+        terapkanSnapshotProfilDariPoll(d);
+
+        // 1. Cek jika ada perjalanan aktif (ACCEPTED / PICKED_UP)
+        if (d.activeOrder && (d.activeOrder.orderId || d.activeOrder.Order_ID)) {
+          const order = normalizeOrder(d.activeOrder);
           if (order.statusOrder === "ACCEPTED" || order.statusOrder === "PICKED_UP") {
             const isNewTrip = !activeOrder || activeOrder.orderId !== order.orderId;
             activeOrder = order;
@@ -909,31 +933,26 @@
           }
         }
 
-        // Jika sebelumnya ada order aktif namun sekarang hilang/dibatalkan pelanggan
+        // Jika sebelumnya ada order aktif namun sekarang hilang/dibatalkan penumpang
         if (activeOrder && activeOrder.statusOrder !== "COMPLETED") {
           activeOrder = null;
           bersihkanRuteDanPinOrder();
           alert("Pesanan telah dibatalkan oleh penumpang.");
         }
 
-        // 2. Jika Online & tidak ada order aktif, ambil daftar order SEARCHING
+        // 2. Jika Online & tidak ada order aktif, tampilkan daftar order SEARCHING
         if (isOnline) {
           tampilkanPanelDriver("ONLINE");
-          const listRes = await callBeccaApi("get_available_orders", {
-            driverId: driverId,
-            userId: currentUser.userId,
-            lat: driverLat,
-            lng: driverLng
-          });
-
-          if (listRes.success) {
-            const rawList = Array.isArray(listRes.data)
-              ? listRes.data
-              : (listRes.data && Array.isArray(listRes.data.orders) ? listRes.data.orders : []);
-            const orders = rawList.map(normalizeOrder).filter((o) => o && o.orderId);
-            renderDaftarOrderMasuk(orders);
+          let rawList = [];
+          if (Array.isArray(d.incomingOrders)) {
+            rawList = d.incomingOrders;
+          } else if (d.incomingOrder && (d.incomingOrder.orderId || d.incomingOrder.Order_ID)) {
+            rawList = [d.incomingOrder];
           }
+          const orders = rawList.map(normalizeOrder).filter((o) => o && o.orderId);
+          renderDaftarOrderMasuk(orders);
         } else {
+          bersihkanRuteDanPinOrder();
           tampilkanPanelDriver("OFFLINE");
         }
       } finally {
@@ -945,7 +964,6 @@
       const container = document.getElementById("listOrderMasuk");
       const currentIds = new Set(orders.map((o) => o.orderId));
 
-      // Bunyikan nada jika ada order baru yang belum pernah dilihat
       let hasBrandNew = false;
       orders.forEach((o) => {
         if (!lastKnownOrderIds.has(o.orderId)) hasBrandNew = true;
@@ -1021,8 +1039,8 @@
     }
 
     async function terimaOrderMasuk(order, btnEl) {
-      if (driverCredit < 150) {
-        alert("Saldo kredit Anda tidak mencukupi. Silakan Top Up terlebih dahulu.");
+      if (driverCredit < biayaFlatTrip) {
+        alert(`Saldo kredit Anda tidak mencukupi (minimal ${formatRupiah(biayaFlatTrip)}). Silakan Top Up terlebih dahulu.`);
         document.getElementById("modalTopupKredit").classList.remove("hidden");
         return;
       }
@@ -1033,9 +1051,7 @@
       const res = await callBeccaApi("accept_order", {
         orderId: order.orderId,
         driverId: driverId,
-        userId: currentUser.userId,
-        driverLat: driverLat,
-        driverLng: driverLng
+        userId: currentUser.userId
       });
 
       btnEl.disabled = false;
@@ -1051,7 +1067,7 @@
     }
 
     // =========================================================================
-    // 8. KELOLA TAHAP PERJALANAN AKTIF (ACCEPTED -> PICKED_UP -> COMPLETED)
+    // 8. KELOLA TAHAP PERJALANAN AKTIF (action: "update_order_status")
     // =========================================================================
     function terapkanTampilanTripAktif(order, autoFit = false) {
       tampilkanPanelDriver("TRIP");
@@ -1072,7 +1088,6 @@
       document.getElementById("tvTripJemput").innerHTML = `<span class="text-[#14532D] font-bold">●</span> Jemput: ${escapeHtml(order.jemputAlamat)}`;
       document.getElementById("tvTripTujuan").innerHTML = `<span class="text-[#B91C1C] font-bold">●</span> Tujuan: ${escapeHtml(order.tujuanAlamat)}`;
 
-      // Link WhatsApp Penumpang
       if (order.pelangganNoHp) {
         const cleanHp = String(order.pelangganNoHp).startsWith("0")
           ? "62" + String(order.pelangganNoHp).substring(1)
@@ -1083,7 +1098,6 @@
         document.getElementById("btnChatPelangganWa").href = `https://wa.me/${cleanHp}?text=${msg}`;
       }
 
-      // Link Navigasi Google Maps Eksternal (Jemput saat ACCEPTED, Tujuan saat PICKED_UP)
       const targetLat = st === "ACCEPTED" ? order.jemputLat : order.tujuanLat;
       const targetLng = st === "ACCEPTED" ? order.jemputLng : order.tujuanLng;
       if (targetLat && targetLng) {
@@ -1105,9 +1119,11 @@
       btn.disabled = true;
       btn.textContent = "Memperbarui status...";
 
-      const res = await callBeccaApi("pickup_order", {
+      const res = await callBeccaApi("update_order_status", {
         orderId: activeOrder.orderId,
-        driverId: driverId
+        driverId: driverId,
+        userId: currentUser.userId,
+        statusOrder: "PICKED_UP"
       });
 
       btn.disabled = false;
@@ -1135,6 +1151,7 @@
         activeOrder = null;
         bersihkanRuteDanPinOrder();
         tampilkanPanelDriver(isOnline ? "ONLINE" : "OFFLINE");
+        if (isOnline) siklusPollingDriver();
       } else {
         alert(res.message || "Gagal membatalkan pesanan.");
       }
@@ -1149,9 +1166,11 @@
       btn.disabled = true;
       btn.textContent = "Menyelesaikan perjalanan...";
 
-      const res = await callBeccaApi("complete_order", {
+      const res = await callBeccaApi("update_order_status", {
         orderId: activeOrder.orderId,
-        driverId: driverId
+        driverId: driverId,
+        userId: currentUser.userId,
+        statusOrder: "COMPLETED"
       });
 
       btn.disabled = false;
@@ -1161,12 +1180,16 @@
         const ongkos = activeOrder.tarifTotal;
         const potongan = res.data && res.data.potonganCredit !== undefined
           ? Number(res.data.potonganCredit)
-          : Math.round(ongkos * 0.03);
+          : biayaFlatTrip;
 
         if (res.data && res.data.sisaCredit !== undefined) {
           driverCredit = Number(res.data.sisaCredit);
         } else {
           driverCredit = Math.max(0, driverCredit - potongan);
+        }
+
+        if (res.data && res.data.statusOnlineBaru) {
+          isOnline = String(res.data.statusOnlineBaru).toUpperCase() === "ONLINE";
         }
 
         simpanSessionLokal();
@@ -1220,7 +1243,6 @@
       });
     }
 
-    // Modal Foto Profil Driver
     document.getElementById("btnBukaProfilDriver").addEventListener("click", () => {
       document.getElementById("imgPreviewProfilDriver").src = formatDirectDrivePhoto(driverFotoUrl);
       document.getElementById("modalProfilDriver").classList.remove("hidden");
@@ -1278,7 +1300,6 @@
       }
     });
 
-    // Modal Top Up Kredit Driver
     function bukaModalTopup() {
       document.getElementById("tvModalSaldoKredit").textContent = formatRupiah(driverCredit);
       document.getElementById("modalTopupKredit").classList.remove("hidden");
@@ -1322,8 +1343,8 @@
       const metodeBayar = document.getElementById("selMetodeTopup").value;
       const catatan = document.getElementById("etCatatanTopup").value.trim();
 
-      if (nominal < 5000) {
-        alert("Minimal top up adalah Rp 5.000.");
+      if (nominal < 5000 || nominal % 5000 !== 0) {
+        alert("Nominal top up minimal Rp 5.000 dan berlaku kelipatannya.");
         return;
       }
 
@@ -1366,53 +1387,11 @@
     async function inisialisasiAwalDriver() {
       mulaiPelacakanGpsDriver();
 
-      // Sinkronkan profil & saldo kredit terbaru driver dari server
-      const profRes = await callBeccaApi("get_driver_profile", {
-        userId: currentUser.userId,
-        driverId: driverId
-      });
+      // Sinkronkan profil, order aktif, dan order masuk langsung via poll_driver
+      await siklusPollingDriver();
 
-      if (profRes.success && profRes.data) {
-        const d = profRes.data;
-        driverId = d.driverId || d.Driver_ID || driverId;
-        platBecak = d.platBecak || d.Plat_Becak || platBecak;
-        jenisBecak = d.jenisBecak || d.Jenis_Becak || jenisBecak;
-        ratingAvg = Number(d.ratingAvg || d.Rating_Avg || ratingAvg);
-        if (d.credit !== undefined || d.Credit !== undefined) {
-          driverCredit = Number(d.credit !== undefined ? d.credit : d.Credit);
-        }
-        if (d.fotoProfilUrl || d.Foto_Profil_Url) {
-          driverFotoUrl = d.fotoProfilUrl || d.Foto_Profil_Url;
-        }
-        if (d.statusOnline || d.Status_Online) {
-          isOnline = String(d.statusOnline || d.Status_Online).toUpperCase() === "ONLINE";
-        }
-        simpanSessionLokal();
-        sinkronHeaderDriver();
-        setMarkerDriver(driverLat, driverLng);
-      }
-
-      // Cek order aktif terlebih dahulu (jika halaman ter-refresh saat sedang mengantar)
-      const activeRes = await callBeccaApi("get_driver_active_order", {
-        driverId: driverId,
-        userId: currentUser.userId
-      });
-
-      if (activeRes.success && activeRes.data && (activeRes.data.orderId || activeRes.data.Order_ID)) {
-        const order = normalizeOrder(activeRes.data);
-        if (order.statusOrder === "ACCEPTED" || order.statusOrder === "PICKED_UP") {
-          activeOrder = order;
-          terapkanTampilanTripAktif(order, true);
-          mulaiPollingDriver();
-          return;
-        }
-      }
-
-      if (isOnline) {
-        tampilkanPanelDriver("ONLINE");
+      if (isOnline || activeOrder) {
         mulaiPollingDriver();
-      } else {
-        tampilkanPanelDriver("OFFLINE");
       }
     }
 
