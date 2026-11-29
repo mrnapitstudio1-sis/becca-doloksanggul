@@ -8,7 +8,7 @@ const BECCA_CONFIG = {
   API_URL: "https://script.google.com/macros/s/AKfycbzAuHTnEl7DhMKTFzHlsiSein17Mato-vwGUYAr2NMk7q85dNN84gaBQZ31QDjA6tnm/exec",
 
   // 2. Ganti dengan nilai API_KEY yang sama persis seperti di dalam Code.gs
-  API_KEY: "PASTE_API_KEY_DARI_CODE_GS_DISINI",
+  API_KEY: "BECCA_DOLOKSANGGUL_2026",
 
   // Koordinat Pusat Kota Doloksanggul, Humbang Hasundutan
   CENTER_LAT: 2.2638,
