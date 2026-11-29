@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pesan Becca - Becca Doloksanggul</title>
+  <title>Pesan Becak - Becca Doloksanggul</title>
 
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#00880D" />
@@ -30,262 +30,270 @@
       background: transparent;
       border: none;
     }
-    @keyframes gpsPulseRing {
-      0% {
-        transform: translate(-50%, -50%) scale(0.75);
-        opacity: 0.8;
-      }
-      75% {
-        transform: translate(-50%, -50%) scale(2.2);
-        opacity: 0;
-      }
-      100% {
-        transform: translate(-50%, -50%) scale(2.2);
-        opacity: 0;
-      }
-    }
-    .gps-blue-pulse {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 28px;
-      height: 28px;
-      border-radius: 9999px;
-      background: rgba(37, 99, 235, 0.38);
-      animation: gpsPulseRing 2s ease-out infinite;
-      pointer-events: none;
-    }
-    .gps-blue-dot {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      transform: translate(-50%, -50%);
-      width: 16px;
-      height: 16px;
-      border-radius: 9999px;
-      background: #2563EB;
-      border: 3px solid #FFFFFF;
-      box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
-    }
   </style>
 </head>
 <body class="bg-gray-100 relative select-none">
 
   <div id="map"></div>
 
-  <!-- Pin Target di Tengah Layar -->
-  <div id="centerPinOverlay" class="pointer-events-none fixed inset-0 flex items-center justify-center z-[500]">
-    <div class="flex flex-col items-center -mt-12">
-      <span id="pinBadge" class="bg-[#00880D] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md mb-1">
-        Titik Jemput
-      </span>
-      <div id="pinIconWrapper" class="text-[#00880D] drop-shadow-md">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" viewBox="0 0 24 24" fill="currentColor">
-          <path fill-rule="evenodd" d="M11.54 22.351l.07.04.028.016a.76.76 0 00.723 0l.028-.015.071-.041a16.975 16.975 0 001.144-.742 19.58 19.58 0 002.683-2.282c1.944-1.99 3.963-4.98 3.963-8.827a8.25 8.25 0 00-16.5 0c0 3.846 2.02 6.837 3.963 8.827a19.58 19.58 0 002.682 2.282 16.975 16.975 0 001.145.742zM12 13.5a3 3 0 100-6 3 3 0 000 6z" clip-rule="evenodd" />
-        </svg>
-      </div>
-    </div>
-  </div>
-
-  <!-- KARTU ATAS -->
+  <!-- HEADER PELANGGAN -->
   <div class="fixed top-3 left-3 right-3 z-[1000] max-w-lg mx-auto">
-    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg p-3.5 border border-gray-100">
-      <div class="flex items-center justify-between mb-2.5">
-        <div class="flex items-center gap-2">
-          <img src="./icon.png" alt="Logo" class="w-6 h-6 rounded-md object-cover" />
-          <span id="tvGreeting" class="text-sm font-bold text-[#00880D] truncate max-w-[170px]">
-            Halo, Penumpang
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg px-3.5 py-2.5 border border-gray-100 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="btnBukaProfilPelanggan" title="Klik untuk ganti Foto Profil"
+                class="relative shrink-0 focus:outline-none">
+          <img id="imgHeaderPelangganAvatar" src="./icon.png" alt="Foto Pelanggan"
+               onerror="handleAvatarError(this)"
+               class="w-10 h-10 rounded-full object-cover border-2 border-[#00880D] shadow-xs" />
+          <span class="absolute -bottom-0.5 -right-0.5 bg-[#00880D] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white shadow">
+            📷
           </span>
-        </div>
-        <div class="flex items-center gap-3 text-xs font-bold">
-          <a href="riwayat.html" class="text-blue-600 hover:underline">Riwayat</a>
-          <button type="button" id="btnLogout" class="text-red-600 hover:underline">Keluar</button>
-        </div>
-      </div>
-
-      <!-- Pencarian Nominatim -->
-      <div id="searchBoxContainer" class="mb-2.5 relative">
-        <div class="flex items-center bg-gray-100 rounded-xl px-3 py-2 border border-gray-200 focus-within:border-[#00880D] focus-within:bg-white transition">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-500 mr-2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
-          </svg>
-          <input type="text" id="etSearchLokasi" autocomplete="off"
-                 placeholder="Cari lokasi jemput di Doloksanggul..."
-                 class="w-full bg-transparent text-xs text-gray-900 focus:outline-none" />
-          <div id="searchSpinner" class="hidden animate-spin h-4 w-4 border-2 border-[#00880D] border-t-transparent rounded-full ml-1.5 shrink-0"></div>
-          <button type="button" id="btnClearSearch" class="hidden text-gray-400 hover:text-gray-700 ml-1.5 text-sm font-bold px-1">
-            ✕
-          </button>
-        </div>
-        <div id="searchResultsList"
-             class="hidden mt-1 max-h-44 overflow-y-auto bg-white rounded-xl shadow-xl border border-gray-200 divide-y divide-gray-100">
+        </button>
+        <div class="min-w-0">
+          <h1 id="tvPelangganNama" class="text-sm font-bold text-gray-900 truncate">Penumpang Becca</h1>
+          <p class="text-[11px] text-gray-500 truncate">Becca Doloksanggul • Ketuk foto untuk profil</p>
         </div>
       </div>
 
-      <div class="flex items-center bg-green-50/80 rounded-xl px-3 py-2 mb-1.5 border border-green-100">
-        <span class="text-[#00880D] text-xs mr-2">●</span>
-        <p id="tvAlamatJemput" class="text-xs text-gray-800 font-medium truncate">
-          Geser peta atau arahkan ke titik biru GPS Anda...
-        </p>
-      </div>
-
-      <div class="flex items-center bg-gray-50 rounded-xl px-3 py-2 border border-gray-200/70">
-        <span class="text-red-600 text-xs mr-2">●</span>
-        <p id="tvAlamatTujuan" class="text-xs text-gray-600 truncate">
-          Belum dipilih
-        </p>
+      <div class="flex items-center gap-3 text-xs font-bold shrink-0">
+        <a href="riwayat.html" class="text-blue-600 hover:underline">Riwayat</a>
+        <button type="button" id="btnLogoutPelanggan" class="text-red-600 hover:underline">Keluar</button>
       </div>
     </div>
   </div>
 
-  <!-- PANEL BAWAH -->
+  <!-- PANEL BAWAH PELANGGAN -->
   <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end">
-    <div class="flex items-center gap-2 mb-2.5">
-      <!-- Tombol Fokus Posisi Driver & Titik Jemput -->
-      <button type="button" id="btnFokusDriverJemput"
-              class="hidden bg-orange-600 hover:bg-orange-700 active:scale-95 text-white px-3.5 py-2.5 rounded-full shadow-lg text-xs font-bold transition flex items-center gap-1.5">
-        <span>🛺</span>
-        <span>Pantau Driver &amp; Jemput</span>
-      </button>
-
-      <!-- Tombol Pusatkan ke Titik Biru GPS Pelanggan -->
-      <button type="button" id="btnMyLocation" title="Ke Titik Biru GPS Saya"
-              class="bg-white hover:bg-blue-50 active:scale-95 text-blue-600 px-3 py-2.5 rounded-full shadow-lg border border-blue-200 transition flex items-center gap-1.5">
-        <span class="inline-block w-3 h-3 rounded-full bg-blue-600 border-2 border-white shadow-xs"></span>
-        <span class="text-xs font-bold text-gray-800">Lokasi Saya</span>
-      </button>
-    </div>
+    <button type="button" id="btnGpsSaya" title="Lokasi GPS Saya"
+            class="mb-2.5 bg-white hover:bg-gray-50 active:scale-95 text-gray-700 p-3 rounded-full shadow-lg border border-gray-200 transition">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#00880D]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+      </svg>
+    </button>
 
     <div class="w-full bg-white rounded-2xl shadow-xl p-4 border border-gray-100">
-      <!-- STEP 1 & 2: Pilih Titik -->
-      <div id="panelPilihTitik">
-        <p id="tvInstruksiPeta" class="text-xs text-gray-600 mb-2.5">
-          Arahkan pin hijau ke <span class="text-blue-600 font-bold">titik biru GPS Anda</span> atau cari lokasi jemput
-        </p>
-        <div class="flex gap-2">
-          <button type="button" id="btnBatalPilihTitik"
-                  class="hidden px-4 py-3.5 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
-            Batal
+      <!-- PANEL 1: FORM PEMESANAN -->
+      <div id="panelFormOrder" class="space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold text-gray-800">Mau ke mana hari ini?</span>
+          <span class="text-[10.5px] text-gray-500">Ketuk peta untuk pilih titik</span>
+        </div>
+
+        <!-- Mode Pilih Titik di Peta -->
+        <div class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl">
+          <button type="button" id="btnModeJemput"
+                  class="py-1.5 rounded-lg text-[11px] font-bold bg-[#00880D] text-white transition">
+            🙋 Pin Jemput
           </button>
-          <button type="button" id="btnSetTitik"
-                  class="flex-1 bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
-            Tetapkan Titik Jemput
+          <button type="button" id="btnModeTujuan"
+                  class="py-1.5 rounded-lg text-[11px] font-semibold text-gray-600 transition">
+            🏁 Pin Tujuan
           </button>
         </div>
-      </div>
 
-      <!-- STEP 3: Konfirmasi Ongkos -->
-      <div id="panelKonfirmasiOrder" class="hidden">
-        <div class="flex items-center justify-between mb-3 pb-2.5 border-b border-gray-100">
+        <div class="space-y-2">
+          <div class="relative">
+            <input type="text" id="etJemputAlamat" placeholder="Titik penjemputan..."
+                   class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#00880D]" />
+            <span class="absolute left-2.5 top-2.5 text-green-600 text-xs font-bold">●</span>
+          </div>
+
+          <div class="flex gap-1.5">
+            <div class="relative flex-1">
+              <input type="text" id="etTujuanAlamat" placeholder="Ketik tujuan di Doloksanggul..."
+                     class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold text-gray-900 focus:outline-none focus:border-[#00880D]" />
+              <span class="absolute left-2.5 top-2.5 text-red-600 text-xs font-bold">●</span>
+            </div>
+            <button type="button" id="btnCariTujuan"
+                    class="px-3.5 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-900 text-white text-xs font-bold shrink-0">
+              Cari
+            </button>
+          </div>
+        </div>
+
+        <!-- Hasil Pencarian Alamat -->
+        <div id="listHasilCari" class="hidden max-h-28 overflow-y-auto bg-gray-50 rounded-xl border border-gray-200 divide-y divide-gray-200 text-xs"></div>
+
+        <!-- Ringkasan Estimasi Tarif -->
+        <div id="boxEstimasiTarif" class="hidden p-3 rounded-xl bg-green-50 border border-green-200 flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-gray-900">🛺 Becca Reguler (Becak)</h3>
-            <p id="tvJarakEstimasi" class="text-xs text-gray-500 mt-0.5">Jarak: 0.0 km • Estimasi 5 mnt</p>
+            <p class="text-[11px] text-green-800 font-semibold">Estimasi Jarak &amp; Ongkos</p>
+            <p id="tvEstimasiJarak" class="text-xs font-bold text-gray-800">0.0 km</p>
           </div>
-          <div class="text-right">
-            <span id="tvTotalTarif" class="text-lg font-extrabold text-[#00880D]">Rp 5.000</span>
-          </div>
+          <span id="tvEstimasiHarga" class="text-lg font-extrabold text-[#00880D]">Rp 5.000</span>
         </div>
 
-        <div class="flex gap-2">
-          <button type="button" id="btnUlangRute"
-                  class="px-3.5 py-3 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
-            Batal Rute
-          </button>
-          <button type="button" id="btnPesanBecca"
-                  class="flex-1 bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-sm shadow-md transition">
-            Pesan Becca Sekarang
-          </button>
-        </div>
+        <button type="button" id="btnPesanBecca"
+                class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md transition">
+          PESAN BECCA SEKARANG
+        </button>
       </div>
 
-      <!-- STEP 4: Live Tracking Driver -->
-      <div id="panelTrackingOrder" class="hidden">
-        <div class="flex items-start justify-between gap-2 mb-1">
-          <h3 id="tvStatusOrder" class="text-sm font-bold text-[#00880D]">
-            Mencari Driver Becca Terdekat...
-          </h3>
-          <span class="inline-flex h-2.5 w-2.5 rounded-full bg-green-500 animate-ping mt-1 shrink-0"></span>
+      <!-- PANEL 2: MENCARI DRIVER -->
+      <div id="panelSearchingDriver" class="hidden text-center py-2 space-y-2.5">
+        <div class="flex items-center justify-center gap-2">
+          <div class="animate-spin h-5 w-5 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
+          <h2 class="text-sm font-extrabold text-gray-900">Mencari Mitra Driver Becca...</h2>
+        </div>
+        <p id="tvSearchingRute" class="text-xs text-gray-500 truncate">Menghubungkan ke driver terdekat di Doloksanggul</p>
+        <p id="tvSearchingTarif" class="text-sm font-extrabold text-[#00880D]">Rp 0</p>
+        <button type="button" id="btnBatalOrderSearching"
+                class="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
+          Batalkan Pesanan
+        </button>
+      </div>
+
+      <!-- PANEL 3: DRIVER DITEMUKAN / DI PERJALANAN -->
+      <div id="panelTrackingDriver" class="hidden space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span id="tvTrackingStatusBadge" class="text-[11px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-md">
+            DRIVER MENUJU TITIK JEMPUT
+          </span>
+          <span id="tvTrackingTarif" class="text-sm font-extrabold text-[#00880D]">Rp 0</span>
         </div>
 
-        <!-- Badge Jarak & Estimasi Tiba Driver ke Titik Jemput -->
-        <div id="tvPickupEtaBadge"
-             class="hidden mb-2 inline-block bg-orange-50 border border-orange-200 text-orange-800 text-[11px] font-bold px-2.5 py-1 rounded-lg">
-          Menghitung jarak driver ke titik jemput...
-        </div>
-
-        <p id="tvDetailDriver" class="text-xs text-gray-600 mb-3 leading-relaxed">
-          Mohon tunggu sebentar, pesanan Anda sedang diteruskan ke mitra di sekitar Doloksanggul.
-        </p>
-
-        <div class="flex gap-2">
-          <a id="btnHubungiDriver" href="#" target="_blank"
-             class="hidden flex-1 bg-[#128C7E] hover:bg-teal-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition">
-            💬 Chat WhatsApp Driver
+        <!-- Info Driver + Foto Wajah -->
+        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-green-50/70 border border-green-200">
+          <img id="imgTrackingDriverAvatar" src="./icon.png" alt="Foto Driver"
+               onerror="handleAvatarError(this)"
+               class="w-13 h-13 w-12 h-12 rounded-full object-cover border-2 border-[#00880D] shrink-0 shadow-xs" />
+          <div class="min-w-0 flex-1">
+            <p id="tvTrackingDriverNama" class="text-sm font-extrabold text-gray-900 truncate">Nama Driver</p>
+            <p id="tvTrackingDriverPlat" class="text-xs font-bold text-[#00880D] truncate">BB 1234 XX • ★ 5.0</p>
+            <p class="text-[10px] text-gray-500">Ketuk ikon 🛺 di peta untuk melihat foto driver</p>
+          </div>
+          <a id="btnChatDriverWa" href="#" target="_blank"
+             class="bg-[#128C7E] hover:bg-teal-800 text-white font-bold px-3 py-2 rounded-xl text-xs shrink-0 shadow">
+            💬 WA
           </a>
-          <button type="button" id="btnBatalkanOrder"
-                  class="px-4 py-2.5 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
-            Batalkan
-          </button>
         </div>
+
+        <div class="text-xs text-gray-600 bg-gray-50 p-2.5 rounded-xl border border-gray-100 space-y-0.5">
+          <p id="tvTrackingJemput" class="truncate"><span class="text-green-600 font-bold">●</span> Jemput: -</p>
+          <p id="tvTrackingTujuan" class="truncate"><span class="text-red-600 font-bold">●</span> Tujuan: -</p>
+        </div>
+
+        <button type="button" id="btnBatalOrderAccepted"
+                class="w-full py-2.5 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
+          Batalkan Pesanan
+        </button>
       </div>
 
-      <!-- Loading -->
-      <div id="panelLoading" class="hidden py-2 flex items-center justify-center gap-2 text-xs text-gray-600">
-        <div class="animate-spin h-4 w-4 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
-        <span id="tvLoadingText">Memproses...</span>
+      <!-- PANEL 4: RATING PERJALANAN SELESAI -->
+      <div id="panelRatingTrip" class="hidden text-center space-y-2.5">
+        <h3 class="text-sm font-extrabold text-gray-900">🎉 Anda Telah Sampai di Tujuan!</h3>
+        <p id="tvRatingDriverInfo" class="text-xs text-gray-500">Beri penilaian untuk Mitra Driver Anda</p>
+
+        <div class="flex justify-center gap-2 py-1" id="starContainer">
+          <button type="button" data-star="1" class="star-btn text-2xl text-amber-400">★</button>
+          <button type="button" data-star="2" class="star-btn text-2xl text-amber-400">★</button>
+          <button type="button" data-star="3" class="star-btn text-2xl text-amber-400">★</button>
+          <button type="button" data-star="4" class="star-btn text-2xl text-amber-400">★</button>
+          <button type="button" data-star="5" class="star-btn text-2xl text-amber-400">★</button>
+        </div>
+
+        <input type="text" id="etUlasanDriver" placeholder="Tulis komentar singkat (opsional)..."
+               class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-[#00880D]" />
+
+        <button type="button" id="btnKirimRating"
+                class="w-full bg-[#00880D] hover:bg-green-800 text-white font-bold py-3 rounded-xl text-xs shadow">
+          Kirim Penilaian &amp; Selesai
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- MODAL RATING -->
-  <div id="modalRating" class="hidden fixed inset-0 z-[2000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6 text-center">
-      <div class="w-12 h-12 bg-green-100 text-[#00880D] rounded-full flex items-center justify-center mx-auto mb-3 text-2xl">
-        🎉
+  <!-- MODAL FOTO PROFIL PELANGGAN -->
+  <div id="modalProfilPelanggan" class="hidden fixed inset-0 z-[2100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center">
+      <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
+        <h3 class="text-base font-bold text-gray-900">🪪 Foto Profil Penumpang</h3>
+        <button type="button" id="btnTutupModalProfilPel" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
       </div>
-      <h2 class="text-lg font-bold text-gray-900">Perjalanan Selesai!</h2>
-      <p id="tvRatingDriverInfo" class="text-xs text-gray-600 mt-1">
-        Beri penilaian pelayanan untuk Bang Driver
+
+      <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">
+        Unggah foto wajah agar Mitra Driver Becca mudah mengenali Anda di lokasi penjemputan.
       </p>
 
-      <div id="starContainer" class="flex justify-center gap-2 my-4">
-        <button type="button" data-star="1" class="star-btn text-3xl text-amber-400 transition transform hover:scale-110">★</button>
-        <button type="button" data-star="2" class="star-btn text-3xl text-amber-400 transition transform hover:scale-110">★</button>
-        <button type="button" data-star="3" class="star-btn text-3xl text-amber-400 transition transform hover:scale-110">★</button>
-        <button type="button" data-star="4" class="star-btn text-3xl text-amber-400 transition transform hover:scale-110">★</button>
-        <button type="button" data-star="5" class="star-btn text-3xl text-amber-400 transition transform hover:scale-110">★</button>
+      <div class="my-4 flex flex-col items-center">
+        <img id="imgPreviewProfilPelanggan" src="./icon.png" alt="Pratinjau Foto Pelanggan"
+             onerror="handleAvatarError(this)"
+             class="w-28 h-28 rounded-full object-cover border-4 border-[#00880D] shadow-md bg-gray-100" />
+        <p id="tvProfilPelModalNama" class="text-sm font-extrabold text-gray-900 mt-2.5">Penumpang</p>
       </div>
-      <p id="tvRatingLabel" class="text-xs font-bold text-amber-600 mb-3">Sangat Memuaskan (5/5)</p>
 
-      <textarea id="etUlasanDriver" rows="2" placeholder="Tulis ulasan singkat (opsional)..."
-                class="w-full px-3 py-2 rounded-xl border border-gray-300 text-xs text-gray-800 focus:outline-none focus:border-[#00880D] mb-4"></textarea>
+      <form id="formUpdateProfilPelanggan" class="space-y-3 text-left">
+        <div>
+          <label for="fileProfilPelanggan" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
+            Pilih Foto / Ambil Selfie Wajah
+          </label>
+          <input type="file" id="fileProfilPelanggan" accept="image/*" required
+                 class="w-full text-xs text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-green-50 file:text-[#00880D] hover:file:bg-green-100 border border-gray-300 rounded-xl p-1.5" />
+        </div>
 
-      <div class="flex gap-2">
-        <button type="button" id="btnLewatiRating"
-                class="flex-1 py-2.5 rounded-xl border border-gray-300 text-gray-600 font-semibold text-xs hover:bg-gray-50">
-          Lewati
+        <button type="submit" id="btnSimpanProfilPelanggan"
+                class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+          Simpan Foto Profil
         </button>
-        <button type="button" id="btnKirimRating"
-                class="flex-1 py-2.5 rounded-xl bg-[#00880D] hover:bg-green-800 text-white font-bold text-xs shadow">
-          Kirim Penilaian
-        </button>
-      </div>
+      </form>
     </div>
   </div>
 
   <script src="./js/api.js"></script>
   <script>
-    const currentUser = BeccaSession.requireRole("PELANGGAN");
-    if (currentUser) {
-      document.getElementById("tvGreeting").textContent = "Halo, " + currentUser.nama;
+    const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+        <rect width="100" height="100" fill="#E5E7EB"/>
+        <circle cx="50" cy="38" r="18" fill="#9CA3AF"/>
+        <path d="M20 88 C20 66, 80 66, 80 88" fill="#9CA3AF"/>
+      </svg>`
+    );
+
+    window.handleAvatarError = function(img) {
+      img.onerror = null;
+      img.src = DEFAULT_AVATAR_SVG;
+    };
+
+    function formatDirectDrivePhoto(url) {
+      const str = String(url || "").trim();
+      if (!str) return DEFAULT_AVATAR_SVG;
+      const m1 = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=w400`;
+      const m2 = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=w400`;
+      return str;
     }
 
-    document.getElementById("btnLogout").addEventListener("click", () => {
-      stopPollingOrder();
-      hentikanPantauGpsPelanggan();
-      localStorage.removeItem("becca_active_order_id");
-      BeccaSession.logout();
-    });
+    function buildProfilePopupHtml({ roleLabel, roleColor, nama, fotoUrl, sub1, sub2 }) {
+      const safeFoto = formatDirectDrivePhoto(fotoUrl);
+      return `
+        <div style="min-width:195px;max-width:235px;text-align:center;font-family:system-ui,-apple-system,sans-serif;padding:4px 2px;">
+          <span style="display:inline-block;background:${roleColor}18;color:${roleColor};font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:0.4px;margin-bottom:6px;">
+            ${roleLabel}
+          </span>
+          <div style="display:flex;justify-content:center;margin-bottom:6px;">
+            <img src="${safeFoto}"
+                 onerror="handleAvatarError(this)"
+                 alt="${nama}"
+                 style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid ${roleColor};box-shadow:0 3px 10px rgba(0,0,0,0.2);background:#f3f4f6;" />
+          </div>
+          <div style="font-size:13px;font-weight:800;color:#111827;line-height:1.25;">${nama}</div>
+          ${sub1 ? `<div style="font-size:11px;font-weight:700;color:#374151;margin-top:3px;">${sub1}</div>` : ""}
+          ${sub2 ? `<div style="font-size:10.5px;color:#6b7280;margin-top:2px;line-height:1.3;">${sub2}</div>` : ""}
+        </div>
+      `;
+    }
+
+    const currentUser = BeccaSession.requireRole("PELANGGAN");
+    let pelangganFotoUrl = currentUser && currentUser.fotoProfilUrl ? currentUser.fotoProfilUrl : "";
+
+    if (currentUser) {
+      document.getElementById("tvPelangganNama").textContent = currentUser.nama;
+      document.getElementById("tvProfilPelModalNama").textContent = currentUser.nama;
+      document.getElementById("imgHeaderPelangganAvatar").src = formatDirectDrivePhoto(pelangganFotoUrl);
+      document.getElementById("imgPreviewProfilPelanggan").src = formatDirectDrivePhoto(pelangganFotoUrl);
+    }
 
     const map = L.map("map", { zoomControl: false }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 16);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
@@ -293,924 +301,562 @@
       attribution: "&copy; OpenStreetMap"
     }).addTo(map);
 
-    function createPinIcon(colorHex, emoji, labelText = "") {
-      const badge = labelText
-        ? `<span style="background:${colorHex};color:#fff;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,0.3);margin-bottom:2px;">${labelText}</span>`
-        : "";
+    function createPinIcon(colorHex, emoji) {
       return L.divIcon({
         className: "custom-div-icon",
-        html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-50%);">
-                 ${badge}
-                 <div style="background:${colorHex};color:#fff;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;border:2.5px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.4);">${emoji}</div>
-               </div>`,
-        iconSize: [0, 0],
-        iconAnchor: [0, 0]
+        html: `<div style="background:${colorHex};color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.38);cursor:pointer;">${emoji}</div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 18]
       });
     }
 
-    const iconUserGps = L.divIcon({
-      className: "custom-div-icon",
-      html: `<div style="position:relative;width:32px;height:32px;transform:translate(-50%,-50%);">
-               <div class="gps-blue-pulse"></div>
-               <div class="gps-blue-dot"></div>
-             </div>`,
-      iconSize: [0, 0],
-      iconAnchor: [0, 0]
-    });
-
-    const iconJemput = createPinIcon("#00880D", "📍", "Titik Jemput");
-    const iconTujuan = createPinIcon("#D32F2F", "🏁", "Tujuan");
-    const iconDriver = createPinIcon("#EF6C00", "🛺", "Driver Becca");
+    const iconJemput = createPinIcon("#1976D2", "🙋");
+    const iconTujuan = createPinIcon("#D32F2F", "🏁");
+    const iconDriver = createPinIcon("#00880D", "🛺");
 
     let tarifDasar = 5000;
     let tarifPerKm = 3000;
+    let mapPinMode = "JEMPUT";
 
-    let selectionStep = 0;
-    let pointJemput = null;
-    let pointTujuan = null;
-    let alamatJemputText = "";
-    let alamatTujuanText = "";
-    let jarakRuteKm = 0.0;
-    let totalOngkos = 0;
-
-    let markerUserGps = null;
-    let circleUserGpsAccuracy = null;
-    let userGpsLatLng = null;
-    let userGeoWatchId = null;
-    let hasInitialGpsCenter = false;
+    let jemputLat = BECCA_CONFIG.CENTER_LAT;
+    let jemputLng = BECCA_CONFIG.CENTER_LNG;
+    let tujuanLat = 0;
+    let tujuanLng = 0;
+    let estimasiJarakKm = 0;
+    let estimasiTarifTotal = 0;
 
     let markerJemput = null;
     let markerTujuan = null;
     let markerDriver = null;
     let routeLayer = null;
-    let pickupRouteLayer = null;
 
-    let activeOrderId = localStorage.getItem("becca_active_order_id") || null;
-    let isCancellingOrder = false;
-    let pollingTimer = null;
-    let geocodeTimer = null;
-    let searchTimer = null;
-    let skipNextReverseGeocode = false;
+    let activeOrderId = "";
+    let selectedRating = 5;
+    let orderPollTimer = null;
+    let compressedProfilPelBase64 = "";
 
-    let hasAutoFittedDriverPickup = false;
-    let hasRestoredTripBounds = false;
-    let isDrawingMainRoute = false;
-    let lastPickupRouteOrigin = null;
-    let lastDriverPos = null;
-
-    async function sinkronkanTarifDariServer() {
-      const res = await callBeccaApi("get_tarif");
-      if (res.success && res.data && res.data.tarifDasar > 0) {
-        tarifDasar = Number(res.data.tarifDasar);
-        tarifPerKm = Number(res.data.tarifPerKm);
-      }
-    }
-
-    // Perbarui posisi Titik Biru GPS Pelanggan di peta
-    function perbaruiTitikBiruGps(lat, lng, accuracyMeters = 25, centerMapIfIdle = false) {
-      userGpsLatLng = L.latLng(lat, lng);
-      const radiusAkurasi = Math.min(Math.max(Number(accuracyMeters) || 20, 12), 150);
-
-      if (!circleUserGpsAccuracy) {
-        circleUserGpsAccuracy = L.circle([lat, lng], {
-          radius: radiusAkurasi,
-          color: "#2563EB",
-          weight: 1,
-          opacity: 0.35,
-          fillColor: "#3B82F6",
-          fillOpacity: 0.12,
-          interactive: false
-        }).addTo(map);
-      } else {
-        circleUserGpsAccuracy.setLatLng([lat, lng]);
-        circleUserGpsAccuracy.setRadius(radiusAkurasi);
-      }
-
-      if (!markerUserGps) {
-        markerUserGps = L.marker([lat, lng], {
-          icon: iconUserGps,
-          zIndexOffset: 800
-        }).addTo(map);
-        markerUserGps.bindPopup("<b>Posisi GPS Anda Saat Ini</b>");
-      } else {
-        markerUserGps.setLatLng([lat, lng]);
-      }
-
-      if (centerMapIfIdle && selectionStep === 0 && !activeOrderId) {
-        hasInitialGpsCenter = true;
-        map.setView([lat, lng], 17);
-      }
-    }
-
-    function mulaiPantauGpsPelanggan() {
-      if (!navigator.geolocation) {
-        reverseGeocode(map.getCenter());
-        return;
-      }
-
-      hentikanPantauGpsPelanggan();
-
-      userGeoWatchId = navigator.geolocation.watchPosition(
-        (pos) => {
-          const shouldCenter = !hasInitialGpsCenter;
-          perbaruiTitikBiruGps(
-            pos.coords.latitude,
-            pos.coords.longitude,
-            pos.coords.accuracy,
-            shouldCenter
-          );
-        },
-        () => {
-          if (!hasInitialGpsCenter && selectionStep === 0 && !activeOrderId) {
-            reverseGeocode(map.getCenter());
-          }
-        },
-        { enableHighAccuracy: true, maximumAge: 3000, timeout: 10000 }
-      );
-    }
-
-    function hentikanPantauGpsPelanggan() {
-      if (userGeoWatchId !== null && navigator.geolocation) {
-        navigator.geolocation.clearWatch(userGeoWatchId);
-        userGeoWatchId = null;
-      }
-    }
-
-    function fokusKeLokasiSaya() {
-      if (userGpsLatLng && selectionStep === 0 && !activeOrderId) {
-        hasInitialGpsCenter = true;
-        map.setView(userGpsLatLng, 17);
-      }
-
-      if (!navigator.geolocation) {
-        if (!userGpsLatLng) reverseGeocode(map.getCenter());
-        return;
-      }
-
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          const shouldCenter = selectionStep === 0 && !activeOrderId;
-          perbaruiTitikBiruGps(
-            pos.coords.latitude,
-            pos.coords.longitude,
-            pos.coords.accuracy,
-            shouldCenter
-          );
-        },
-        () => {
-          if (!userGpsLatLng && selectionStep === 0 && !activeOrderId) {
-            reverseGeocode(map.getCenter());
-          }
-        },
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    }
-
-    document.getElementById("btnMyLocation").addEventListener("click", () => {
-      if (userGpsLatLng) {
-        map.setView(userGpsLatLng, 18);
-      }
-      if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        (pos) => {
-          perbaruiTitikBiruGps(
-            pos.coords.latitude,
-            pos.coords.longitude,
-            pos.coords.accuracy,
-            false
-          );
-          map.setView([pos.coords.latitude, pos.coords.longitude], 18);
-        },
-        null,
-        { enableHighAccuracy: true, timeout: 8000 }
-      );
-    });
-
-    map.on("moveend", () => {
-      if (skipNextReverseGeocode) {
-        skipNextReverseGeocode = false;
-        return;
-      }
-      if ((selectionStep === 0 || selectionStep === 1) && !activeOrderId) {
-        clearTimeout(geocodeTimer);
-        geocodeTimer = setTimeout(() => reverseGeocode(map.getCenter()), 550);
-      }
-    });
-
-    async function reverseGeocode(latlng) {
-      if (activeOrderId) return;
-      const fallbackText = `Titik (${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)})`;
-      try {
-        const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latlng.lat}&lon=${latlng.lng}&zoom=18&addressdetails=1`;
-        const res = await fetch(url);
-        const json = await res.json();
-        let resolvedName = fallbackText;
-        if (json && json.display_name) {
-          const parts = json.display_name.split(",");
-          resolvedName = parts.length >= 2 ? `${parts[0].trim()}, ${parts[1].trim()}` : parts[0].trim();
-        }
-        if (selectionStep === 0) {
-          alamatJemputText = resolvedName;
-          document.getElementById("tvAlamatJemput").textContent = resolvedName;
-        } else if (selectionStep === 1) {
-          alamatTujuanText = resolvedName;
-          document.getElementById("tvAlamatTujuan").textContent = resolvedName;
-        }
-      } catch (e) {
-        if (selectionStep === 0) {
-          alamatJemputText = fallbackText;
-          document.getElementById("tvAlamatJemput").textContent = fallbackText;
-        } else if (selectionStep === 1) {
-          alamatTujuanText = fallbackText;
-          document.getElementById("tvAlamatTujuan").textContent = fallbackText;
-        }
-      }
-    }
-
-    // Pencarian Nominatim
-    const etSearchLokasi = document.getElementById("etSearchLokasi");
-    const btnClearSearch = document.getElementById("btnClearSearch");
-    const searchSpinner = document.getElementById("searchSpinner");
-    const searchResultsList = document.getElementById("searchResultsList");
-
-    etSearchLokasi.addEventListener("input", () => {
-      const query = etSearchLokasi.value.trim();
-      btnClearSearch.classList.toggle("hidden", query.length === 0);
-      clearTimeout(searchTimer);
-      if (query.length < 3) {
-        searchResultsList.classList.add("hidden");
-        searchResultsList.innerHTML = "";
-        return;
-      }
-      searchTimer = setTimeout(() => cariTempatNominatim(query), 500);
-    });
-
-    btnClearSearch.addEventListener("click", () => {
-      etSearchLokasi.value = "";
-      btnClearSearch.classList.add("hidden");
-      searchResultsList.classList.add("hidden");
-      searchResultsList.innerHTML = "";
-    });
-
-    async function cariTempatNominatim(query) {
-      searchSpinner.classList.remove("hidden");
-      try {
-        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&countrycodes=id&viewbox=98.60,2.38,98.90,2.12&bounded=0&limit=5&addressdetails=1`;
-        const res = await fetch(url);
-        const arr = await res.json();
-        searchResultsList.innerHTML = "";
-        if (!arr || arr.length === 0) {
-          searchResultsList.classList.add("hidden");
-          return;
-        }
-        arr.forEach((item) => {
-          const parts = (item.display_name || "").split(",");
-          const title = item.name ? item.name : (parts[0] ? parts[0].trim() : item.display_name);
-          const subtitle = item.display_name || "";
-          const row = document.createElement("button");
-          row.type = "button";
-          row.className = "w-full text-left px-3 py-2.5 hover:bg-green-50 transition block";
-          row.innerHTML = `
-            <p class="text-xs font-bold text-gray-900 truncate">${title}</p>
-            <p class="text-[11px] text-gray-500 truncate">${subtitle}</p>
-          `;
-          row.addEventListener("click", () => {
-            searchResultsList.classList.add("hidden");
-            etSearchLokasi.value = "";
-            btnClearSearch.classList.add("hidden");
-            if (selectionStep === 0) {
-              alamatJemputText = title;
-              document.getElementById("tvAlamatJemput").textContent = title;
-            } else if (selectionStep === 1) {
-              alamatTujuanText = title;
-              document.getElementById("tvAlamatTujuan").textContent = title;
+    function compressImageToBase64(file, maxWidth = 600, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.width;
+            let height = img.height;
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
             }
-            skipNextReverseGeocode = true;
-            map.setView([parseFloat(item.lat), parseFloat(item.lon)], 17);
-          });
-          searchResultsList.appendChild(row);
-        });
-        searchResultsList.classList.remove("hidden");
-      } catch (e) {
-        searchResultsList.classList.add("hidden");
-      } finally {
-        searchSpinner.classList.add("hidden");
-      }
-    }
-
-    // Tetapkan Titik Jemput & Tujuan
-    document.getElementById("btnSetTitik").addEventListener("click", () => {
-      const center = map.getCenter();
-      searchResultsList.classList.add("hidden");
-
-      if (selectionStep === 0) {
-        pointJemput = center;
-        if (!alamatJemputText) {
-          alamatJemputText = `Jemput (${center.lat.toFixed(5)}, ${center.lng.toFixed(5)})`;
-          document.getElementById("tvAlamatJemput").textContent = alamatJemputText;
-        }
-        if (markerJemput) map.removeLayer(markerJemput);
-        markerJemput = L.marker([center.lat, center.lng], { icon: iconJemput }).addTo(map);
-
-        selectionStep = 1;
-        document.getElementById("btnBatalPilihTitik").classList.remove("hidden");
-        etSearchLokasi.value = "";
-        etSearchLokasi.placeholder = "Cari lokasi tujuan di Doloksanggul...";
-        document.getElementById("pinBadge").textContent = "Titik Tujuan";
-        document.getElementById("pinBadge").className = "bg-red-600 text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md mb-1";
-        document.getElementById("pinIconWrapper").className = "text-red-600 drop-shadow-md";
-        document.getElementById("tvInstruksiPeta").textContent = "Cari tujuan di atas atau geser pin merah ke lokasi tujuan";
-
-        const btnSet = document.getElementById("btnSetTitik");
-        btnSet.textContent = "Tetapkan Titik Tujuan";
-        btnSet.className = "flex-1 bg-red-600 hover:bg-red-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition";
-        document.getElementById("tvAlamatTujuan").textContent = "Geser peta atau cari tujuan...";
-        map.panTo([center.lat + 0.002, center.lng + 0.002]);
-
-      } else if (selectionStep === 1) {
-        pointTujuan = center;
-        if (!alamatTujuanText) {
-          alamatTujuanText = `Tujuan (${center.lat.toFixed(5)}, ${center.lng.toFixed(5)})`;
-          document.getElementById("tvAlamatTujuan").textContent = alamatTujuanText;
-        }
-        if (markerTujuan) map.removeLayer(markerTujuan);
-        markerTujuan = L.marker([center.lat, center.lng], { icon: iconTujuan }).addTo(map);
-
-        selectionStep = 2;
-        document.getElementById("centerPinOverlay").classList.add("hidden");
-        document.getElementById("searchBoxContainer").classList.add("hidden");
-        hitungRuteDanTarifOSRM();
-      }
-    });
-
-    // Gambar rute utama Jemput -> Tujuan pada peta
-    async function gambarRuteUtamaOSRM(fitToBounds = true) {
-      if (!pointJemput || !pointTujuan || isDrawingMainRoute) return 0;
-      isDrawingMainRoute = true;
-
-      let routeCoords = [
-        [pointJemput.lat, pointJemput.lng],
-        [pointTujuan.lat, pointTujuan.lng]
-      ];
-      let distanceKm = 0;
-
-      try {
-        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${pointJemput.lng},${pointJemput.lat};${pointTujuan.lng},${pointTujuan.lat}?overview=full&geometries=geojson`;
-        const res = await fetch(osrmUrl);
-        const json = await res.json();
-        if (json && json.routes && json.routes.length > 0) {
-          const route = json.routes[0];
-          distanceKm = Math.round((route.distance / 1000) * 10) / 10;
-          routeCoords = route.geometry.coordinates.map((c) => [c[1], c[0]]);
-        } else {
-          const meters = map.distance(pointJemput, pointTujuan);
-          distanceKm = Math.round(((meters * 1.2) / 1000) * 10) / 10;
-        }
-      } catch (e) {
-        const meters = map.distance(pointJemput, pointTujuan);
-        distanceKm = Math.round(((meters * 1.2) / 1000) * 10) / 10;
-      } finally {
-        isDrawingMainRoute = false;
-      }
-
-      if (activeOrderId === null && selectionStep === 0) {
-        return 0;
-      }
-
-      if (routeLayer) map.removeLayer(routeLayer);
-      routeLayer = L.polyline(routeCoords, {
-        color: "#1976D2",
-        weight: 5,
-        opacity: 0.78
-      }).addTo(map);
-
-      if (fitToBounds && routeLayer) {
-        map.fitBounds(routeLayer.getBounds(), { padding: [115, 145] });
-      }
-
-      return distanceKm;
-    }
-
-    async function hitungRuteDanTarifOSRM() {
-      setLoading(true, "Menghitung jarak & ongkos rute...");
-      jarakRuteKm = await gambarRuteUtamaOSRM(true);
-      setLoading(false);
-
-      const rawTarif = jarakRuteKm <= 1.0
-        ? tarifDasar
-        : tarifDasar + ((jarakRuteKm - 1.0) * tarifPerKm);
-      totalOngkos = Math.ceil(rawTarif / 1000) * 1000;
-
-      const estimasiMenit = Math.max(3, Math.round(jarakRuteKm * 3.5));
-      document.getElementById("tvJarakEstimasi").textContent = `Jarak: ${jarakRuteKm.toFixed(1)} km • Estimasi ${estimasiMenit} mnt`;
-      document.getElementById("tvTotalTarif").textContent = formatRupiah(totalOngkos);
-
-      document.getElementById("panelPilihTitik").classList.add("hidden");
-      document.getElementById("panelKonfirmasiOrder").classList.remove("hidden");
-    }
-
-    // Hapus rute & pin order tanpa menghapus Titik Biru GPS Pelanggan
-    function bersihkanSemuaLayerPeta() {
-      if (markerJemput) { map.removeLayer(markerJemput); markerJemput = null; }
-      if (markerTujuan) { map.removeLayer(markerTujuan); markerTujuan = null; }
-      if (markerDriver) { map.removeLayer(markerDriver); markerDriver = null; }
-      if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
-      if (pickupRouteLayer) { map.removeLayer(pickupRouteLayer); pickupRouteLayer = null; }
-
-      map.eachLayer((layer) => {
-        if (layer === markerUserGps || layer === circleUserGpsAccuracy) return;
-        if (layer instanceof L.Polyline || layer instanceof L.Marker) {
-          map.removeLayer(layer);
-        }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, width, height);
+            resolve(canvas.toDataURL("image/jpeg", quality));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
 
-    function resetPemilihanRute(recenterToUser = true) {
-      selectionStep = 0;
-      pointJemput = null;
-      pointTujuan = null;
-      alamatJemputText = "";
-      alamatTujuanText = "";
-      jarakRuteKm = 0.0;
-      totalOngkos = 0;
-      hasAutoFittedDriverPickup = false;
-      hasRestoredTripBounds = false;
-      lastPickupRouteOrigin = null;
-      lastDriverPos = null;
+    // Modal Foto Profil Pelanggan
+    document.getElementById("btnBukaProfilPelanggan").addEventListener("click", () => {
+      document.getElementById("imgPreviewProfilPelanggan").src = formatDirectDrivePhoto(pelangganFotoUrl);
+      document.getElementById("modalProfilPelanggan").classList.remove("hidden");
+    });
 
-      bersihkanSemuaLayerPeta();
+    document.getElementById("btnTutupModalProfilPel").addEventListener("click", () => {
+      document.getElementById("modalProfilPelanggan").classList.add("hidden");
+    });
 
-      document.getElementById("btnFokusDriverJemput").classList.add("hidden");
-      document.getElementById("tvPickupEtaBadge").classList.add("hidden");
-      document.getElementById("btnBatalPilihTitik").classList.add("hidden");
-      document.getElementById("centerPinOverlay").classList.remove("hidden");
-      document.getElementById("searchBoxContainer").classList.remove("hidden");
-      etSearchLokasi.value = "";
-      etSearchLokasi.placeholder = "Cari lokasi jemput di Doloksanggul...";
+    document.getElementById("fileProfilPelanggan").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        compressedProfilPelBase64 = "";
+        return;
+      }
+      try {
+        compressedProfilPelBase64 = await compressImageToBase64(file, 600, 0.78);
+        document.getElementById("imgPreviewProfilPelanggan").src = compressedProfilPelBase64;
+      } catch (err) {
+        alert("Gagal memproses foto profil.");
+      }
+    });
 
-      document.getElementById("pinBadge").textContent = "Titik Jemput";
-      document.getElementById("pinBadge").className = "bg-[#00880D] text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-md mb-1";
-      document.getElementById("pinIconWrapper").className = "text-[#00880D] drop-shadow-md";
+    document.getElementById("formUpdateProfilPelanggan").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!compressedProfilPelBase64) {
+        alert("Silakan pilih foto wajah terlebih dahulu.");
+        return;
+      }
 
-      document.getElementById("tvInstruksiPeta").innerHTML =
-        `Arahkan pin hijau ke <span class="text-blue-600 font-bold">titik biru GPS Anda</span> atau cari lokasi jemput`;
-      const btnSet = document.getElementById("btnSetTitik");
-      btnSet.textContent = "Tetapkan Titik Jemput";
-      btnSet.className = "flex-1 bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition";
+      const btn = document.getElementById("btnSimpanProfilPelanggan");
+      btn.disabled = true;
+      btn.textContent = "Mengunggah foto profil...";
 
-      document.getElementById("tvAlamatJemput").textContent = "Geser peta atau arahkan ke titik biru GPS Anda...";
-      document.getElementById("tvAlamatTujuan").textContent = "Belum dipilih";
+      const res = await callBeccaApi("update_profile_photo", {
+        userId: currentUser.userId,
+        fotoProfilBase64: compressedProfilPelBase64
+      });
 
-      document.getElementById("panelKonfirmasiOrder").classList.add("hidden");
-      document.getElementById("panelTrackingOrder").classList.add("hidden");
-      document.getElementById("panelPilihTitik").classList.remove("hidden");
+      btn.disabled = false;
+      btn.textContent = "Simpan Foto Profil";
 
-      if (recenterToUser) {
-        fokusKeLokasiSaya();
+      if (res.success && res.data && res.data.fotoProfilUrl) {
+        pelangganFotoUrl = res.data.fotoProfilUrl;
+        document.getElementById("imgHeaderPelangganAvatar").src = formatDirectDrivePhoto(pelangganFotoUrl);
+        document.getElementById("imgPreviewProfilPelanggan").src = formatDirectDrivePhoto(pelangganFotoUrl);
+        document.getElementById("fileProfilPelanggan").value = "";
+        compressedProfilPelBase64 = "";
+
+        try {
+          const updatedSession = Object.assign({}, currentUser, { fotoProfilUrl: pelangganFotoUrl });
+          if (typeof BeccaSession.saveUser === "function") {
+            BeccaSession.saveUser(updatedSession);
+          } else {
+            localStorage.setItem("becca_user", JSON.stringify(updatedSession));
+          }
+        } catch (err) {}
+
+        if (markerJemput) {
+          setMarkerJemput(jemputLat, jemputLng, document.getElementById("etJemputAlamat").value);
+        }
+
+        alert("Foto profil berhasil diperbarui!");
+        document.getElementById("modalProfilPelanggan").classList.add("hidden");
       } else {
-        reverseGeocode(map.getCenter());
+        alert(res.message || "Gagal memperbarui foto profil.");
+      }
+    });
+
+    function setMapPinMode(mode) {
+      mapPinMode = mode;
+      const isJemput = mode === "JEMPUT";
+      document.getElementById("btnModeJemput").className = isJemput
+        ? "py-1.5 rounded-lg text-[11px] font-bold bg-[#00880D] text-white transition"
+        : "py-1.5 rounded-lg text-[11px] font-semibold text-gray-600 transition";
+      document.getElementById("btnModeTujuan").className = !isJemput
+        ? "py-1.5 rounded-lg text-[11px] font-bold bg-red-600 text-white transition"
+        : "py-1.5 rounded-lg text-[11px] font-semibold text-gray-600 transition";
+    }
+
+    document.getElementById("btnModeJemput").addEventListener("click", () => setMapPinMode("JEMPUT"));
+    document.getElementById("btnModeTujuan").addEventListener("click", () => setMapPinMode("TUJUAN"));
+
+    function setMarkerJemput(lat, lng, alamatText = "") {
+      jemputLat = lat;
+      jemputLng = lng;
+      const popupHtml = buildProfilePopupHtml({
+        roleLabel: "PENUMPANG BECCA",
+        roleColor: "#1976D2",
+        nama: currentUser.nama,
+        fotoUrl: pelangganFotoUrl,
+        sub1: "Titik Penjemputan Anda",
+        sub2: alamatText || `${lat.toFixed(5)}, ${lng.toFixed(5)}`
+      });
+
+      if (!markerJemput) {
+        markerJemput = L.marker([lat, lng], { icon: iconJemput }).addTo(map);
+        markerJemput.bindPopup(popupHtml, { maxWidth: 250 });
+      } else {
+        markerJemput.setLatLng([lat, lng]);
+        markerJemput.setPopupContent(popupHtml);
       }
     }
 
-    document.getElementById("btnBatalPilihTitik").addEventListener("click", () => resetPemilihanRute(true));
-    document.getElementById("btnUlangRute").addEventListener("click", () => resetPemilihanRute(true));
+    function setMarkerTujuan(lat, lng, alamatText = "") {
+      tujuanLat = lat;
+      tujuanLng = lng;
+      const popupHtml = `<b>🏁 Tujuan:</b><br/>${alamatText || `${lat.toFixed(5)}, ${lng.toFixed(5)}`}`;
+      if (!markerTujuan) {
+        markerTujuan = L.marker([lat, lng], { icon: iconTujuan }).addTo(map);
+        markerTujuan.bindPopup(popupHtml);
+      } else {
+        markerTujuan.setLatLng([lat, lng]);
+        markerTujuan.setPopupContent(popupHtml);
+      }
+    }
 
-    // Kirim Pesanan
+    async function reverseGeocode(lat, lng) {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18`);
+        const json = await res.json();
+        if (json && json.display_name) {
+          return json.display_name.split(",").slice(0, 3).join(", ");
+        }
+      } catch (e) {}
+      return `Titik (${lat.toFixed(5)}, ${lng.toFixed(5)})`;
+    }
+
+    map.on("click", async (e) => {
+      if (activeOrderId) return;
+      const { lat, lng } = e.latlng;
+      const alamat = await reverseGeocode(lat, lng);
+
+      if (mapPinMode === "JEMPUT") {
+        document.getElementById("etJemputAlamat").value = alamat;
+        setMarkerJemput(lat, lng, alamat);
+        setMapPinMode("TUJUAN");
+      } else {
+        document.getElementById("etTujuanAlamat").value = alamat;
+        setMarkerTujuan(lat, lng, alamat);
+      }
+
+      if (jemputLat && tujuanLat) {
+        hitungRuteDanTarif();
+      }
+    });
+
+    function deteksiLokasiSaya() {
+      if (!navigator.geolocation) {
+        setMarkerJemput(jemputLat, jemputLng, "Pusat Kota Doloksanggul");
+        document.getElementById("etJemputAlamat").value = "Pusat Kota Doloksanggul";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          map.setView([lat, lng], 16);
+          const alamat = await reverseGeocode(lat, lng);
+          document.getElementById("etJemputAlamat").value = alamat;
+          setMarkerJemput(lat, lng, alamat);
+          if (tujuanLat) hitungRuteDanTarif();
+        },
+        () => {
+          setMarkerJemput(jemputLat, jemputLng, "Doloksanggul");
+          document.getElementById("etJemputAlamat").value = "Doloksanggul";
+        },
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    }
+
+    document.getElementById("btnGpsSaya").addEventListener("click", () => {
+      deteksiLokasiSaya();
+      if (markerJemput) markerJemput.openPopup();
+    });
+
+    document.getElementById("btnCariTujuan").addEventListener("click", async () => {
+      const q = document.getElementById("etTujuanAlamat").value.trim();
+      if (!q) return;
+
+      const listEl = document.getElementById("listHasilCari");
+      listEl.classList.remove("hidden");
+      listEl.innerHTML = `<p class="p-2.5 text-gray-500">Mencari lokasi "${q}"...</p>`;
+
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + " Doloksanggul")}&limit=5`;
+        const res = await fetch(url);
+        const results = await res.json();
+        listEl.innerHTML = "";
+
+        if (!results || results.length === 0) {
+          listEl.innerHTML = `<p class="p-2.5 text-gray-500">Lokasi tidak ditemukan. Silakan ketuk langsung di peta.</p>`;
+          return;
+        }
+
+        results.forEach((item) => {
+          const label = item.display_name.split(",").slice(0, 3).join(", ");
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w-full text-left p-2.5 hover:bg-green-50 font-medium text-gray-800 block";
+          btn.textContent = label;
+          btn.addEventListener("click", () => {
+            const lat = Number(item.lat);
+            const lng = Number(item.lon);
+            document.getElementById("etTujuanAlamat").value = label;
+            setMarkerTujuan(lat, lng, label);
+            listEl.classList.add("hidden");
+            hitungRuteDanTarif();
+          });
+          listEl.appendChild(btn);
+        });
+      } catch (e) {
+        listEl.innerHTML = `<p class="p-2.5 text-red-500">Gagal mencari alamat. Ketuk langsung pada peta.</p>`;
+      }
+    });
+
+    function haversineKmLokal(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+    }
+
+    async function hitungRuteDanTarif() {
+      if (!jemputLat || !tujuanLat) return;
+
+      if (routeLayer) {
+        map.removeLayer(routeLayer);
+        routeLayer = null;
+      }
+
+      let jarakKm = haversineKmLokal(jemputLat, jemputLng, tujuanLat, tujuanLng) * 1.2;
+
+      try {
+        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${jemputLng},${jemputLat};${tujuanLng},${tujuanLat}?overview=full&geometries=geojson`;
+        const res = await fetch(osrmUrl);
+        const json = await res.json();
+        if (json && json.routes && json.routes.length > 0) {
+          jarakKm = json.routes[0].distance / 1000;
+          const coords = json.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+          routeLayer = L.polyline(coords, { color: "#00880D", weight: 5, opacity: 0.85 }).addTo(map);
+          map.fitBounds(routeLayer.getBounds(), { padding: [95, 165] });
+        }
+      } catch (e) {}
+
+      estimasiJarakKm = Math.max(0.2, Math.round(jarakKm * 10) / 10);
+      const rawTarif = estimasiJarakKm <= 1
+        ? tarifDasar
+        : tarifDasar + (estimasiJarakKm - 1) * tarifPerKm;
+      estimasiTarifTotal = Math.max(tarifDasar, Math.round(rawTarif / 500) * 500);
+
+      document.getElementById("tvEstimasiJarak").textContent = `${estimasiJarakKm.toFixed(1)} km`;
+      document.getElementById("tvEstimasiHarga").textContent = formatRupiah(estimasiTarifTotal);
+      document.getElementById("boxEstimasiTarif").classList.remove("hidden");
+    }
+
     document.getElementById("btnPesanBecca").addEventListener("click", async () => {
-      if (!pointJemput || !pointTujuan) return;
+      const jemputAlamat = document.getElementById("etJemputAlamat").value.trim();
+      const tujuanAlamat = document.getElementById("etTujuanAlamat").value.trim();
 
-      document.getElementById("panelKonfirmasiOrder").classList.add("hidden");
-      setLoading(true, "Mengirim pesanan ke server...");
+      if (!jemputAlamat || !tujuanAlamat || !tujuanLat) {
+        alert("Silakan tentukan titik jemput dan tujuan terlebih dahulu.");
+        return;
+      }
+
+      const btn = document.getElementById("btnPesanBecca");
+      btn.disabled = true;
+      btn.textContent = "Membuat pesanan...";
 
       const res = await callBeccaApi("create_order", {
         pelangganId: currentUser.userId,
-        jemputAlamat: alamatJemputText,
-        jemputLat: pointJemput.lat,
-        jemputLng: pointJemput.lng,
-        tujuanAlamat: alamatTujuanText,
-        tujuanLat: pointTujuan.lat,
-        tujuanLng: pointTujuan.lng,
-        jarakKm: jarakRuteKm,
-        tarifTotal: totalOngkos
+        jemputAlamat: jemputAlamat,
+        jemputLat: jemputLat,
+        jemputLng: jemputLng,
+        tujuanAlamat: tujuanAlamat,
+        tujuanLat: tujuanLat,
+        tujuanLng: tujuanLng,
+        jarakKm: estimasiJarakKm,
+        tarifTotal: estimasiTarifTotal
       });
 
-      setLoading(false);
+      btn.disabled = false;
+      btn.textContent = "PESAN BECCA SEKARANG";
 
       if (res.success && res.data && res.data.orderId) {
         activeOrderId = res.data.orderId;
-        localStorage.setItem("becca_active_order_id", activeOrderId);
-        tampilkanPanelTracking(activeOrderId);
-        mulaiPollingStatusOrder();
+        mulaiPantauOrder();
       } else {
         alert(res.message || "Gagal membuat pesanan.");
-        document.getElementById("panelKonfirmasiOrder").classList.remove("hidden");
       }
     });
 
-    function tampilkanPanelTracking(orderId) {
-      selectionStep = 2;
-      document.getElementById("centerPinOverlay").classList.add("hidden");
-      document.getElementById("searchBoxContainer").classList.add("hidden");
-      document.getElementById("panelPilihTitik").classList.add("hidden");
-      document.getElementById("panelKonfirmasiOrder").classList.add("hidden");
-      document.getElementById("panelTrackingOrder").classList.remove("hidden");
+    async function batalkanPesananAktif() {
+      if (!activeOrderId) return;
+      if (!confirm("Yakin ingin membatalkan pesanan becak ini?")) return;
 
-      document.getElementById("tvStatusOrder").textContent = "Mencari Driver Becca Terdekat...";
-      document.getElementById("tvDetailDriver").textContent = `Order ID: ${orderId} • Menunggu mitra menerima pesanan.`;
-      document.getElementById("btnHubungiDriver").classList.add("hidden");
-      const btnBatal = document.getElementById("btnBatalkanOrder");
-      btnBatal.disabled = false;
-      btnBatal.textContent = "Batalkan";
-      btnBatal.classList.remove("hidden");
-    }
-
-    function mulaiPollingStatusOrder() {
-      stopPollingOrder();
-      cekStatusOrderKeServer();
-      pollingTimer = setInterval(cekStatusOrderKeServer, 3000);
-    }
-
-    function stopPollingOrder() {
-      if (pollingTimer) {
-        clearInterval(pollingTimer);
-        pollingTimer = null;
+      const res = await callBeccaApi("cancel_order", { orderId: activeOrderId });
+      if (res.success) {
+        resetKeFormPesan();
+      } else {
+        alert(res.message || "Gagal membatalkan pesanan.");
       }
     }
 
-    // Pulihkan marker & garis rute lengkap ketika aplikasi dibuka kembali atau pindah dari app lain
-    async function pastikanMarkerDanRuteOrderTerpasang(data) {
-      if (!pointJemput && data.jemputLat && data.jemputLng) {
-        pointJemput = L.latLng(Number(data.jemputLat), Number(data.jemputLng));
-      }
-      if (data.jemputAlamat) {
-        alamatJemputText = data.jemputAlamat;
-        document.getElementById("tvAlamatJemput").textContent = alamatJemputText;
-      }
-      if (pointJemput && !markerJemput) {
-        markerJemput = L.marker([pointJemput.lat, pointJemput.lng], { icon: iconJemput }).addTo(map);
-      }
+    document.getElementById("btnBatalOrderSearching").addEventListener("click", batalkanPesananAktif);
+    document.getElementById("btnBatalOrderAccepted").addEventListener("click", batalkanPesananAktif);
 
-      if (!pointTujuan && data.tujuanLat && data.tujuanLng) {
-        pointTujuan = L.latLng(Number(data.tujuanLat), Number(data.tujuanLng));
-      }
-      if (data.tujuanAlamat) {
-        alamatTujuanText = data.tujuanAlamat;
-        document.getElementById("tvAlamatTujuan").textContent = alamatTujuanText;
-      }
-      if (pointTujuan && !markerTujuan) {
-        markerTujuan = L.marker([pointTujuan.lat, pointTujuan.lng], { icon: iconTujuan }).addTo(map);
-      }
+    function mulaiPantauOrder() {
+      stopPantauOrder();
+      cekStatusOrderSekarang();
+      orderPollTimer = setInterval(cekStatusOrderSekarang, 3500);
+    }
 
-      if (pointJemput && pointTujuan && !routeLayer) {
-        await gambarRuteUtamaOSRM(!hasRestoredTripBounds);
-        hasRestoredTripBounds = true;
+    function stopPantauOrder() {
+      if (orderPollTimer) {
+        clearInterval(orderPollTimer);
+        orderPollTimer = null;
       }
     }
 
-    async function terapkanDataOrderKeLayar(data) {
-      if (!data || isCancellingOrder) return;
-
-      const status = (data.statusOrder || "").toUpperCase();
-
-      if (status === "CANCELLED") {
-        stopPollingOrder();
-        activeOrderId = null;
-        localStorage.removeItem("becca_active_order_id");
-        resetPemilihanRute(true);
-        return;
-      }
-
-      if (status === "COMPLETED") {
-        stopPollingOrder();
-        const finishedOrderId = activeOrderId || data.orderId;
-        activeOrderId = null;
-        localStorage.removeItem("becca_active_order_id");
-
-        if (!data.isRated && finishedOrderId) {
-          bukaModalRating(finishedOrderId, data.driverNama, data.platBecak);
-        } else {
-          resetPemilihanRute(true);
-        }
-        return;
-      }
-
-      activeOrderId = data.orderId;
-      localStorage.setItem("becca_active_order_id", activeOrderId);
-
-      if (document.getElementById("panelTrackingOrder").classList.contains("hidden")) {
-        tampilkanPanelTracking(activeOrderId);
-      }
-
-      await pastikanMarkerDanRuteOrderTerpasang(data);
-
-      const ratingBadge = `★ ${Number(data.driverRating || 5.0).toFixed(1)}`;
-      const drvLat = Number(data.driverLat || 0);
-      const drvLng = Number(data.driverLng || 0);
-
-      if (status === "SEARCHING") {
-        document.getElementById("tvStatusOrder").textContent = "Mencari Driver Becca Terdekat...";
-        document.getElementById("tvDetailDriver").textContent =
-          `Order ID: ${activeOrderId} (${formatRupiah(data.tarifTotal)}) • Menunggu mitra menerima pesanan.`;
-        document.getElementById("btnHubungiDriver").classList.add("hidden");
-        document.getElementById("btnBatalkanOrder").classList.remove("hidden");
-        document.getElementById("tvPickupEtaBadge").classList.add("hidden");
-        document.getElementById("btnFokusDriverJemput").classList.add("hidden");
-
-      } else if (status === "ACCEPTED") {
-        document.getElementById("tvStatusOrder").textContent = "Driver Sedang Menuju Titik Jemput!";
-        document.getElementById("tvDetailDriver").textContent =
-          `${data.driverNama} (${ratingBadge}) • ${data.platBecak} (${data.jenisBecak})`;
-        document.getElementById("btnBatalkanOrder").classList.remove("hidden");
-        aturTombolWhatsApp(data.driverNoHp);
-
-        if (drvLat && drvLng) {
-          lastDriverPos = L.latLng(drvLat, drvLng);
-          updateMarkerDriver(drvLat, drvLng, data.driverNama);
-          document.getElementById("btnFokusDriverJemput").classList.remove("hidden");
-          await perbaruiRutePenjemputanDriver(drvLat, drvLng);
-
-          if (!hasAutoFittedDriverPickup && pointJemput) {
-            hasAutoFittedDriverPickup = true;
-            fokusKameraDriverDanJemput();
-          }
-        }
-
-      } else if (status === "PICKED_UP") {
-        if (pickupRouteLayer) {
-          map.removeLayer(pickupRouteLayer);
-          pickupRouteLayer = null;
-        }
-        document.getElementById("tvPickupEtaBadge").classList.add("hidden");
-        document.getElementById("btnFokusDriverJemput").classList.add("hidden");
-
-        document.getElementById("tvStatusOrder").textContent = "Dalam Perjalanan Menuju Tujuan";
-        document.getElementById("tvDetailDriver").textContent =
-          `Driver: ${data.driverNama} (${ratingBadge} • ${data.platBecak})`;
-        document.getElementById("btnBatalkanOrder").classList.add("hidden");
-        aturTombolWhatsApp(data.driverNoHp);
-
-        if (drvLat && drvLng) {
-          lastDriverPos = L.latLng(drvLat, drvLng);
-          updateMarkerDriver(drvLat, drvLng, data.driverNama);
-          if (!hasRestoredTripBounds && pointTujuan) {
-            hasRestoredTripBounds = true;
-            map.fitBounds(L.latLngBounds([lastDriverPos, pointTujuan]), { padding: [120, 140], maxZoom: 17 });
-          }
-        }
-      }
-    }
-
-    async function cekStatusOrderKeServer() {
-      if (!activeOrderId || isCancellingOrder) return;
+    async function cekStatusOrderSekarang() {
+      if (!activeOrderId) return;
       const res = await callBeccaApi("check_order", { orderId: activeOrderId });
-      if (!res.success || !res.data || isCancellingOrder) return;
-      await terapkanDataOrderKeLayar(res.data);
+      if (!res.success || !res.data) return;
+      terapkanStateOrder(res.data);
     }
 
-    async function pulihkanPerjalananAktifSaatMasuk() {
-      if (isCancellingOrder) return;
+    function terapkanStateOrder(order) {
+      const st = (order.statusOrder || "").toUpperCase();
 
-      if (activeOrderId) {
-        tampilkanPanelTracking(activeOrderId);
-        mulaiPollingStatusOrder();
+      if (order.jemputLat && order.jemputLng) {
+        setMarkerJemput(order.jemputLat, order.jemputLng, order.jemputAlamat);
+      }
+      if (order.tujuanLat && order.tujuanLng) {
+        setMarkerTujuan(order.tujuanLat, order.tujuanLng, order.tujuanAlamat);
+      }
+
+      if (st === "CANCELLED") {
+        stopPantauOrder();
+        alert("Pesanan telah dibatalkan.");
+        resetKeFormPesan();
         return;
       }
 
-      if (!currentUser || !currentUser.userId) {
-        fokusKeLokasiSaya();
+      if (st === "SEARCHING") {
+        tampilkanPanelPelanggan("SEARCHING");
+        document.getElementById("tvSearchingRute").textContent = `${order.jemputAlamat} → ${order.tujuanAlamat}`;
+        document.getElementById("tvSearchingTarif").textContent = formatRupiah(order.tarifTotal);
         return;
       }
 
-      const res = await callBeccaApi("get_active_order", { pelangganId: currentUser.userId });
-      if (res.success && res.data && res.data.orderId) {
-        activeOrderId = res.data.orderId;
-        localStorage.setItem("becca_active_order_id", activeOrderId);
-        tampilkanPanelTracking(activeOrderId);
-        await terapkanDataOrderKeLayar(res.data);
-        mulaiPollingStatusOrder();
-      } else {
-        localStorage.removeItem("becca_active_order_id");
-        fokusKeLokasiSaya();
-      }
-    }
+      if (st === "ACCEPTED" || st === "PICKED_UP") {
+        tampilkanPanelPelanggan("TRACKING");
 
-    function tanganiKembaliKeAplikasi() {
-      setTimeout(() => map.invalidateSize(), 150);
-      if (isCancellingOrder) return;
+        const badge = document.getElementById("tvTrackingStatusBadge");
+        badge.textContent = st === "ACCEPTED"
+          ? "1. DRIVER MENUJU TITIK JEMPUT"
+          : "2. DALAM PERJALANAN KE TUJUAN";
+        badge.className = st === "ACCEPTED"
+          ? "text-[11px] font-extrabold bg-blue-50 text-blue-700 px-2.5 py-0.5 rounded-md"
+          : "text-[11px] font-extrabold bg-green-50 text-[#00880D] px-2.5 py-0.5 rounded-md";
 
-      if (activeOrderId) {
-        cekStatusOrderKeServer();
-        if (!pollingTimer) mulaiPollingStatusOrder();
-      } else if (selectionStep === 0) {
-        pulihkanPerjalananAktifSaatMasuk();
-      }
-    }
+        document.getElementById("tvTrackingTarif").textContent = formatRupiah(order.tarifTotal);
+        document.getElementById("imgTrackingDriverAvatar").src = formatDirectDrivePhoto(order.driverFotoUrl);
+        document.getElementById("tvTrackingDriverNama").textContent = order.driverNama || "Mitra Driver Becca";
+        document.getElementById("tvTrackingDriverPlat").textContent =
+          `${order.platBecak || "-"} • ${order.jenisBecak || "Becak"} • ★ ${Number(order.driverRating || 5.0).toFixed(1)}`;
+        document.getElementById("tvTrackingJemput").innerHTML = `<span class="text-green-600 font-bold">●</span> Jemput: ${order.jemputAlamat}`;
+        document.getElementById("tvTrackingTujuan").innerHTML = `<span class="text-red-600 font-bold">●</span> Tujuan: ${order.tujuanAlamat}`;
 
-    document.addEventListener("visibilitychange", () => {
-      if (document.visibilityState === "visible") {
-        tanganiKembaliKeAplikasi();
-      }
-    });
-    window.addEventListener("pageshow", tanganiKembaliKeAplikasi);
-    window.addEventListener("focus", tanganiKembaliKeAplikasi);
+        document.getElementById("btnBatalOrderAccepted").classList.toggle("hidden", st === "PICKED_UP");
 
-    async function perbaruiRutePenjemputanDriver(drvLat, drvLng) {
-      if (!pointJemput || isCancellingOrder) return;
-
-      const driverLatLng = L.latLng(drvLat, drvLng);
-      const straightMeters = Math.round(map.distance(driverLatLng, pointJemput));
-
-      if (lastPickupRouteOrigin && map.distance(lastPickupRouteOrigin, driverLatLng) < 20 && pickupRouteLayer) {
-        tampilkanBadgeJarakJemput(straightMeters);
-        return;
-      }
-      lastPickupRouteOrigin = driverLatLng;
-
-      let coords = [
-        [drvLat, drvLng],
-        [pointJemput.lat, pointJemput.lng]
-      ];
-      let roadMeters = straightMeters;
-
-      try {
-        const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${drvLng},${drvLat};${pointJemput.lng},${pointJemput.lat}?overview=full&geometries=geojson`;
-        const res = await fetch(osrmUrl);
-        const json = await res.json();
-        if (json && json.routes && json.routes.length > 0) {
-          roadMeters = Math.round(json.routes[0].distance);
-          coords = json.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
+        if (order.driverNoHp) {
+          const cleanHp = String(order.driverNoHp).startsWith("0")
+            ? "62" + String(order.driverNoHp).substring(1)
+            : String(order.driverNoHp);
+          const msg = encodeURIComponent(`Halo Bang ${order.driverNama}, saya penumpang Becca Doloksanggul di ${order.jemputAlamat}.`);
+          document.getElementById("btnChatDriverWa").href = `https://wa.me/${cleanHp}?text=${msg}`;
         }
-      } catch (e) {}
 
-      if (isCancellingOrder || !activeOrderId) return;
+        // Update Marker Driver + Popup Foto Wajah Driver di Peta
+        if (order.driverLat && order.driverLng) {
+          const driverPopupHtml = buildProfilePopupHtml({
+            roleLabel: "MITRA DRIVER BECCA",
+            roleColor: "#00880D",
+            nama: order.driverNama || "Mitra Driver",
+            fotoUrl: order.driverFotoUrl,
+            sub1: `${order.platBecak || "-"} • ★ ${Number(order.driverRating || 5.0).toFixed(1)}`,
+            sub2: `${order.jenisBecak || "Becak Mesin"} (${st === "ACCEPTED" ? "Menuju Jemput" : "Mengantar"})`
+          });
 
-      if (pickupRouteLayer) map.removeLayer(pickupRouteLayer);
-      pickupRouteLayer = L.polyline(coords, {
-        color: "#EF6C00",
-        weight: 5,
-        opacity: 0.9,
-        dashArray: "10, 8"
-      }).addTo(map);
-
-      tampilkanBadgeJarakJemput(roadMeters);
-    }
-
-    function tampilkanBadgeJarakJemput(meters) {
-      const badge = document.getElementById("tvPickupEtaBadge");
-      const jarakText = meters >= 1000
-        ? `${(meters / 1000).toFixed(1)} km`
-        : `${meters} meter`;
-      const menit = Math.max(1, Math.round((meters / 1000) * 3.5));
-      badge.textContent = `🛺 Jarak driver ke titik jemput: ±${jarakText} (~${menit} mnt)`;
-      badge.classList.remove("hidden");
-    }
-
-    function fokusKameraDriverDanJemput() {
-      if (lastDriverPos && pointJemput) {
-        const bounds = L.latLngBounds([lastDriverPos, pointJemput]);
-        map.fitBounds(bounds, { padding: [130, 150], maxZoom: 17 });
-      }
-    }
-
-    document.getElementById("btnFokusDriverJemput").addEventListener("click", fokusKameraDriverDanJemput);
-
-    function animateMarkerTo(marker, targetLat, targetLng, durationMs = 1000) {
-      const start = marker.getLatLng();
-      const startTime = performance.now();
-
-      function step(now) {
-        const t = Math.min(1, (now - startTime) / durationMs);
-        const lat = start.lat + (targetLat - start.lat) * t;
-        const lng = start.lng + (targetLng - start.lng) * t;
-        marker.setLatLng([lat, lng]);
-        if (t < 1) requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
-    }
-
-    function updateMarkerDriver(lat, lng, nama) {
-      if (!lat || !lng || isCancellingOrder) return;
-      if (!markerDriver) {
-        markerDriver = L.marker([lat, lng], { icon: iconDriver, zIndexOffset: 1000 }).addTo(map);
-      } else {
-        animateMarkerTo(markerDriver, lat, lng, 1000);
-      }
-      markerDriver.bindPopup(`<b>Becak: ${nama}</b>`);
-    }
-
-    function aturTombolWhatsApp(phone) {
-      const btnWa = document.getElementById("btnHubungiDriver");
-      if (!phone) return;
-      const cleanPhone = String(phone).startsWith("0")
-        ? "62" + String(phone).substring(1)
-        : String(phone);
-      const pesan = encodeURIComponent(`Halo Bang Driver Becca, saya sudah menunggu di titik jemput: ${alamatJemputText}`);
-      btnWa.href = `https://wa.me/${cleanPhone}?text=${pesan}`;
-      btnWa.classList.remove("hidden");
-    }
-
-    // Batalkan perjalanan & hapus langsung seluruh rute dari layar
-    document.getElementById("btnBatalkanOrder").addEventListener("click", async () => {
-      if (isCancellingOrder) return;
-
-      if (!activeOrderId) {
-        resetPemilihanRute(true);
+          if (!markerDriver) {
+            markerDriver = L.marker([order.driverLat, order.driverLng], { icon: iconDriver }).addTo(map);
+            markerDriver.bindPopup(driverPopupHtml, { maxWidth: 250 });
+          } else {
+            markerDriver.setLatLng([order.driverLat, order.driverLng]);
+            markerDriver.setPopupContent(driverPopupHtml);
+          }
+        }
         return;
       }
 
-      if (!confirm("Yakin ingin membatalkan pesanan Becca ini?")) return;
+      if (st === "COMPLETED") {
+        stopPantauOrder();
+        if (order.isRated) {
+          resetKeFormPesan();
+        } else {
+          tampilkanPanelPelanggan("RATING");
+          document.getElementById("tvRatingDriverInfo").textContent =
+            `Driver: ${order.driverNama || "Mitra Becca"} (${order.platBecak || "-"}) • Ongkos: ${formatRupiah(order.tarifTotal)}`;
+        }
+      }
+    }
 
-      isCancellingOrder = true;
-      stopPollingOrder();
+    function tampilkanPanelPelanggan(mode) {
+      document.getElementById("panelFormOrder").classList.toggle("hidden", mode !== "FORM");
+      document.getElementById("panelSearchingDriver").classList.toggle("hidden", mode !== "SEARCHING");
+      document.getElementById("panelTrackingDriver").classList.toggle("hidden", mode !== "TRACKING");
+      document.getElementById("panelRatingTrip").classList.toggle("hidden", mode !== "RATING");
+    }
 
-      const orderToCancel = activeOrderId;
-      activeOrderId = null;
-      localStorage.removeItem("becca_active_order_id");
+    function resetKeFormPesan() {
+      stopPantauOrder();
+      activeOrderId = "";
+      tujuanLat = 0;
+      tujuanLng = 0;
+      document.getElementById("etTujuanAlamat").value = "";
+      document.getElementById("boxEstimasiTarif").classList.add("hidden");
+      if (markerTujuan) { map.removeLayer(markerTujuan); markerTujuan = null; }
+      if (markerDriver) { map.removeLayer(markerDriver); markerDriver = null; }
+      if (routeLayer) { map.removeLayer(routeLayer); routeLayer = null; }
+      tampilkanPanelPelanggan("FORM");
+    }
 
-      const btnBatal = document.getElementById("btnBatalkanOrder");
-      btnBatal.disabled = true;
-      btnBatal.textContent = "Membatalkan...";
-      setLoading(true, "Membatalkan perjalanan & menghapus rute...");
-
-      try {
-        await callBeccaApi("cancel_order", { orderId: orderToCancel });
-      } catch (e) {}
-
-      setLoading(false);
-      isCancellingOrder = false;
-      resetPemilihanRute(true);
-    });
-
-    // Dialog Rating Bintang
-    let selectedStarRating = 5;
-    let ratingOrderIdTarget = null;
-    const ratingLabels = [
-      "Sangat Kurang (1/5)",
-      "Kurang Memuaskan (2/5)",
-      "Cukup Baik (3/5)",
-      "Memuaskan (4/5)",
-      "Sangat Memuaskan (5/5)"
-    ];
-
+    // Rating Bintang
     document.querySelectorAll(".star-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        selectedStarRating = Number(btn.dataset.star);
-        document.getElementById("tvRatingLabel").textContent = ratingLabels[selectedStarRating - 1];
-        document.querySelectorAll(".star-btn").forEach((s) => {
-          const val = Number(s.dataset.star);
-          s.classList.toggle("text-amber-400", val <= selectedStarRating);
-          s.classList.toggle("text-gray-300", val > selectedStarRating);
+        selectedRating = Number(btn.dataset.star);
+        document.querySelectorAll(".star-btn").forEach((b) => {
+          b.className = Number(b.dataset.star) <= selectedRating
+            ? "star-btn text-2xl text-amber-400"
+            : "star-btn text-2xl text-gray-300";
         });
       });
     });
 
-    function bukaModalRating(orderId, driverNama, platBecak) {
-      ratingOrderIdTarget = orderId;
-      selectedStarRating = 5;
-      document.getElementById("etUlasanDriver").value = "";
-      document.getElementById("tvRatingLabel").textContent = ratingLabels[4];
-      document.querySelectorAll(".star-btn").forEach((s) => {
-        s.classList.add("text-amber-400");
-        s.classList.remove("text-gray-300");
-      });
-
-      const info = `${driverNama || "Bang Driver"}${platBecak ? ` (${platBecak})` : ""}`;
-      document.getElementById("tvRatingDriverInfo").textContent = `Beri penilaian pelayanan untuk ${info}`;
-      document.getElementById("modalRating").classList.remove("hidden");
-    }
-
-    document.getElementById("btnLewatiRating").addEventListener("click", () => {
-      document.getElementById("modalRating").classList.add("hidden");
-      resetPemilihanRute(true);
-    });
-
     document.getElementById("btnKirimRating").addEventListener("click", async () => {
-      const btnKirim = document.getElementById("btnKirimRating");
-      btnKirim.disabled = true;
-      btnKirim.textContent = "Mengirim...";
-
+      if (!activeOrderId) return;
       const ulasan = document.getElementById("etUlasanDriver").value.trim();
-      await callBeccaApi("submit_rating", {
-        orderId: ratingOrderIdTarget,
-        rating: selectedStarRating,
+      const btn = document.getElementById("btnKirimRating");
+      btn.disabled = true;
+
+      const res = await callBeccaApi("submit_rating", {
+        orderId: activeOrderId,
+        rating: selectedRating,
         ulasan: ulasan
       });
 
-      btnKirim.disabled = false;
-      btnKirim.textContent = "Kirim Penilaian";
-      document.getElementById("modalRating").classList.add("hidden");
-      alert(`Penilaian ★ ${selectedStarRating} terkirim! Terima kasih.`);
-      resetPemilihanRute(true);
+      btn.disabled = false;
+      alert(res.message || "Terima kasih atas penilaian Anda!");
+      document.getElementById("etUlasanDriver").value = "";
+      resetKeFormPesan();
     });
 
-    function setLoading(show, text = "Memproses...") {
-      document.getElementById("tvLoadingText").textContent = text;
-      document.getElementById("panelLoading").classList.toggle("hidden", !show);
+    document.getElementById("btnLogoutPelanggan").addEventListener("click", () => {
+      stopPantauOrder();
+      BeccaSession.logout();
+    });
+
+    async function inisialisasiAwalPelanggan() {
+      const tarifRes = await callBeccaApi("get_tarif");
+      if (tarifRes.success && tarifRes.data) {
+        tarifDasar = Number(tarifRes.data.tarifDasar || 5000);
+        tarifPerKm = Number(tarifRes.data.tarifPerKm || 3000);
+      }
+
+      const activeRes = await callBeccaApi("get_active_order", {
+        pelangganId: currentUser.userId
+      });
+
+      if (activeRes.success && activeRes.data && activeRes.data.orderId) {
+        activeOrderId = activeRes.data.orderId;
+        terapkanStateOrder(activeRes.data);
+        mulaiPantauOrder();
+      } else {
+        deteksiLokasiSaya();
+      }
     }
 
-    sinkronkanTarifDariServer();
-    mulaiPantauGpsPelanggan();
-    pulihkanPerjalananAktifSaatMasuk();
+    inisialisasiAwalPelanggan();
   </script>
 </body>
 </html>
