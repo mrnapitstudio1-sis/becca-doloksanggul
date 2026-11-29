@@ -1,11 +1,14 @@
 /**
- * Konfigurasi Utama & Manajemen Sesi Anti-Loop
+ * Konfigurasi Utama, API Key & Manajemen Sesi Anti-Loop
  * Aplikasi Becca Doloksanggul - Kabupaten Humbang Hasundutan
  */
 
 const BECCA_CONFIG = {
-  // Ganti dengan URL Deployment Web App Google Apps Script (/exec) milik Anda
-  API_URL: "https://script.google.com/macros/s/AKfycbzAuHTnEl7DhMKTFzHlsiSein17Mato-vwGUYAr2NMk7q85dNN84gaBQZ31QDjA6tnm/exec",
+  // 1. Ganti dengan URL Deployment Web App Google Apps Script (/exec) milik Anda
+  API_URL: "https://script.google.com/macros/s/PASTE_URL_WEB_APP_GAS_ANDA_DISINI/exec",
+
+  // 2. Ganti dengan nilai API_KEY yang sama persis seperti di dalam Code.gs
+  API_KEY: "PASTE_API_KEY_DARI_CODE_GS_DISINI",
 
   // Koordinat Pusat Kota Doloksanggul, Humbang Hasundutan
   CENTER_LAT: 2.2638,
@@ -47,7 +50,6 @@ function normalizeBeccaUser(rawUser) {
     noHp: String(rawUser.noHp || rawUser.no_hp || rawUser.hp || "").trim()
   };
 
-  // Jamin driverId selalu terisi untuk role DRIVER agar tidak memicu bounce-back ke login
   if (role === "DRIVER") {
     normalized.driverId = String(
       rawUser.driverId || rawUser.driver_id || rawUser.idDriver || userId
@@ -127,14 +129,10 @@ const BeccaSession = {
     return "pelanggan.html";
   },
 
-  /**
-   * Memastikan halaman hanya diakses oleh role yang sesuai tanpa menyebabkan crash loop
-   */
   requireRole(expectedRole) {
     const user = this.getUser();
     const targetRole = String(expectedRole || "").trim().toUpperCase();
 
-    // Jika sesi kosong atau rusak, bersihkan lalu arahkan ke halaman masuk
     if (!user) {
       this.clear();
       if (checkAndTrackRedirectLoop()) {
@@ -143,20 +141,17 @@ const BeccaSession = {
       return null;
     }
 
-    // Jika role berbeda dengan halaman yang dibuka
     if (targetRole && user.role !== targetRole) {
       if (checkAndTrackRedirectLoop()) {
         const correctPage = this.getTargetPageByRole(user.role);
         window.location.replace(buildSafeAppUrl(correctPage));
       } else {
-        // Jika tetap berputar, paksa reset sesi agar browser tidak membeku
         this.clear();
         window.location.replace(buildSafeAppUrl("index.html?reset=1"));
       }
       return null;
     }
 
-    // Halaman cocok dan valid: reset penghitung loop
     try {
       sessionStorage.removeItem("becca_redirect_count");
       sessionStorage.removeItem("becca_last_redirect");
@@ -172,24 +167,42 @@ const BeccaSession = {
 };
 
 /**
- * Penghubung standar ke backend Google Apps Script (GAS)
+ * Penghubung standar ke backend Google Apps Script (GAS) dengan API Key
  */
 async function callBeccaApi(action, payload = {}) {
+  if (!BECCA_CONFIG.API_URL || BECCA_CONFIG.API_URL.includes("PASTE_URL")) {
+    return {
+      success: false,
+      message: "Konfigurasi API_URL di js/api.js belum diisi dengan URL Web App GAS.",
+      data: null
+    };
+  }
+
+  if (!BECCA_CONFIG.API_KEY || BECCA_CONFIG.API_KEY.includes("PASTE_API_KEY")) {
+    return {
+      success: false,
+      message: "Konfigurasi API_KEY di js/api.js belum diisi sesuai Code.gs.",
+      data: null
+    };
+  }
+
   const controller = new AbortController();
   const timeoutId = setTimeout(() => controller.abort(), BECCA_CONFIG.REQUEST_TIMEOUT_MS);
 
   try {
     const url = new URL(BECCA_CONFIG.API_URL);
     url.searchParams.set("action", action);
+    url.searchParams.set("apiKey", BECCA_CONFIG.API_KEY);
 
     const response = await fetch(url.toString(), {
       method: "POST",
       headers: {
-        // text/plain mencegah browser mengirim preflight OPTIONS yang sering ditolak GAS
         "Content-Type": "text/plain;charset=utf-8"
       },
       body: JSON.stringify({
         action: action,
+        apiKey: BECCA_CONFIG.API_KEY,
+        key: BECCA_CONFIG.API_KEY,
         ...payload
       }),
       signal: controller.signal
@@ -204,7 +217,7 @@ async function callBeccaApi(action, payload = {}) {
     } catch (parseErr) {
       return {
         success: false,
-        message: "Respon server tidak valid. Pastikan URL Web App GAS sudah benar.",
+        message: "Respon server tidak valid. Pastikan URL Web App GAS berakhiran /exec.",
         data: null
       };
     }
