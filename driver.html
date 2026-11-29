@@ -47,7 +47,8 @@
             <p id="tvDriverPlat" class="text-[11px] text-gray-500 truncate">Mitra Becca • ★ 5.0 (0)</p>
           </div>
         </div>
-        <div class="flex items-center gap-3 text-xs font-bold shrink-0 pt-0.5">
+        <div class="flex items-center gap-2.5 text-xs font-bold shrink-0 pt-0.5">
+          <button type="button" id="btnBukaRiwayatKredit" class="text-amber-700 hover:underline">Kredit</button>
           <a href="riwayat.html" class="text-blue-600 hover:underline">Riwayat</a>
           <button type="button" id="btnLogout" class="text-red-600 hover:underline">Keluar</button>
         </div>
@@ -56,15 +57,24 @@
       <hr class="my-2.5 border-gray-100" />
 
       <div class="flex items-center justify-between gap-2">
-        <label class="inline-flex items-center cursor-pointer gap-2.5">
+        <label class="inline-flex items-center cursor-pointer gap-2">
           <input type="checkbox" id="switchOnline" class="sr-only peer" />
           <div class="relative w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00880D]"></div>
           <span id="tvStatusBadge" class="text-xs font-extrabold text-red-600 tracking-wide">OFFLINE</span>
         </label>
 
-        <div class="text-right">
-          <p id="tvPendapatanHariIni" class="text-sm font-extrabold text-[#00880D]">Rp 0</p>
-          <p id="tvTripHariIni" class="text-[11px] text-gray-500">0 Trip Hari Ini</p>
+        <div class="flex items-center gap-3 text-right">
+          <!-- Badge Saldo Credit -->
+          <button type="button" id="badgeCreditBox"
+                  class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-right transition hover:bg-amber-100">
+            <p class="text-[10px] font-bold text-amber-800 uppercase leading-none">Saldo Kredit</p>
+            <p id="tvSaldoCredit" class="text-xs font-extrabold text-amber-900 mt-0.5">Rp 0</p>
+          </button>
+
+          <div>
+            <p id="tvPendapatanHariIni" class="text-sm font-extrabold text-[#00880D] leading-tight">Rp 0</p>
+            <p id="tvTripHariIni" class="text-[11px] text-gray-500">0 Trip Hari Ini</p>
+          </div>
         </div>
       </div>
     </div>
@@ -81,7 +91,7 @@
 
     <div class="w-full bg-white rounded-2xl shadow-xl p-4 border border-gray-100">
       <!-- STANDBY -->
-      <div id="panelDriverStandby" class="text-center py-2">
+      <div id="panelDriverStandby" class="text-center py-1.5">
         <div class="flex items-center justify-center gap-2">
           <span id="standbyPulse" class="hidden inline-flex h-2.5 w-2.5 rounded-full bg-green-500 animate-ping"></span>
           <h2 id="tvStatusStandbyTitle" class="text-sm font-bold text-gray-800">Anda Sedang Offline</h2>
@@ -89,6 +99,14 @@
         <p id="tvStatusStandbySub" class="text-xs text-gray-500 mt-1 leading-relaxed">
           Geser tombol di atas menjadi ONLINE untuk mulai memancarkan GPS dan menerima pesanan penumpang.
         </p>
+
+        <!-- Peringatan Jika Saldo Kredit Habis (Rp 0) -->
+        <div id="boxCreditHabisAlert" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-left">
+          <p class="text-xs font-extrabold text-red-700">⚠️ Saldo Kredit Anda Rp 0 (Habis)</p>
+          <p class="text-[11px] text-red-600 mt-0.5 leading-relaxed">
+            Mitra wajib memiliki Kredit minimal <b>Rp 1</b> untuk dapat ONLINE dan melihat pesanan. Minimal Top Up <b>Rp 5.000</b> (berlaku kelipatannya).
+          </p>
+        </div>
       </div>
 
       <!-- ORDER MASUK -->
@@ -162,6 +180,32 @@
     </div>
   </div>
 
+  <!-- MODAL INFO & MUTASI KREDIT DRIVER -->
+  <div id="modalCreditDriver" class="hidden fixed inset-0 z-[2000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 flex flex-col max-h-[82vh]">
+      <div class="flex items-center justify-between pb-3 border-b border-gray-100">
+        <div>
+          <h3 class="text-base font-bold text-gray-900">💳 Dompet Kredit Mitra</h3>
+          <p class="text-[11px] text-gray-500">Potongan 2% dari setiap ongkos trip selesai</p>
+        </div>
+        <button type="button" id="btnTutupModalCredit" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
+      </div>
+
+      <div class="my-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-bold text-amber-800 uppercase">Saldo Kredit Aktif</p>
+          <p class="text-[11px] text-amber-700 mt-0.5">Top Up via Admin min. Rp 5.000 &amp; kelipatannya</p>
+        </div>
+        <span id="tvModalSaldoCredit" class="text-lg font-extrabold text-amber-900">Rp 0</span>
+      </div>
+
+      <p class="text-xs font-bold text-gray-700 mb-2">Mutasi Kredit Terakhir</p>
+      <div id="listDriverCreditLogs" class="flex-1 overflow-y-auto space-y-2 pr-1 text-xs">
+        <p class="text-center text-gray-400 py-4">Belum ada riwayat mutasi kredit.</p>
+      </div>
+    </div>
+  </div>
+
   <script src="./js/api.js"></script>
   <script>
     const currentUser = BeccaSession.requireRole("DRIVER");
@@ -189,6 +233,9 @@
     const iconTujuan = createPinIcon("#D32F2F", "🏁");
 
     let isDriverOnline = false;
+    let driverCreditBalance = Number(currentUser && currentUser.credit ? currentUser.credit : 0);
+    let hasLoadedCreditFromServer = false;
+
     let hasGpsFix = false;
     let driverLat = BECCA_CONFIG.CENTER_LAT;
     let driverLng = BECCA_CONFIG.CENTER_LNG;
@@ -211,6 +258,68 @@
 
     const switchOnline = document.getElementById("switchOnline");
     const tvStatusBadge = document.getElementById("tvStatusBadge");
+
+    function perbaruiTampilanSaldoCredit(creditVal, logs = []) {
+      driverCreditBalance = Number(creditVal || 0);
+      hasLoadedCreditFromServer = true;
+
+      const box = document.getElementById("badgeCreditBox");
+      const tvSaldo = document.getElementById("tvSaldoCredit");
+      const tvModalSaldo = document.getElementById("tvModalSaldoCredit");
+      const alertHabis = document.getElementById("boxCreditHabisAlert");
+
+      tvSaldo.textContent = formatRupiah(driverCreditBalance);
+      tvModalSaldo.textContent = formatRupiah(driverCreditBalance);
+
+      if (driverCreditBalance < 1) {
+        box.className = "px-2.5 py-1 rounded-xl bg-red-50 border border-red-300 text-right transition hover:bg-red-100";
+        tvSaldo.className = "text-xs font-extrabold text-red-700 mt-0.5";
+        alertHabis.classList.remove("hidden");
+      } else if (driverCreditBalance < 1000) {
+        box.className = "px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-right transition hover:bg-amber-100";
+        tvSaldo.className = "text-xs font-extrabold text-amber-800 mt-0.5";
+        alertHabis.classList.add("hidden");
+      } else {
+        box.className = "px-2.5 py-1 rounded-xl bg-green-50 border border-green-200 text-right transition hover:bg-green-100";
+        tvSaldo.className = "text-xs font-extrabold text-[#00880D] mt-0.5";
+        alertHabis.classList.add("hidden");
+      }
+
+      if (Array.isArray(logs)) {
+        const listEl = document.getElementById("listDriverCreditLogs");
+        listEl.innerHTML = "";
+        if (logs.length === 0) {
+          listEl.innerHTML = `<p class="text-center text-gray-400 py-4">Belum ada riwayat mutasi kredit.</p>`;
+        } else {
+          logs.forEach((lg) => {
+            const isPlus = Number(lg.nominal) >= 0;
+            const nominalText = (isPlus ? "+" : "-") + formatRupiah(Math.abs(lg.nominal));
+            const row = document.createElement("div");
+            row.className = "p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-2";
+            row.innerHTML = `
+              <div class="min-w-0">
+                <p class="font-bold text-gray-800 truncate">${lg.keterangan}</p>
+                <p class="text-[10px] text-gray-500 mt-0.5">${lg.createdAt} • Sisa: ${formatRupiah(lg.saldoSesudah)}</p>
+              </div>
+              <span class="font-extrabold shrink-0 ${isPlus ? "text-[#00880D]" : "text-red-600"}">
+                ${nominalText}
+              </span>
+            `;
+            listEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    document.getElementById("badgeCreditBox").addEventListener("click", () => {
+      document.getElementById("modalCreditDriver").classList.remove("hidden");
+    });
+    document.getElementById("btnBukaRiwayatKredit").addEventListener("click", () => {
+      document.getElementById("modalCreditDriver").classList.remove("hidden");
+    });
+    document.getElementById("btnTutupModalCredit").addEventListener("click", () => {
+      document.getElementById("modalCreditDriver").classList.add("hidden");
+    });
 
     function bunyikanNotifikasiOrder() {
       try {
@@ -250,7 +359,6 @@
       }
     }
 
-    // Kirim posisi GPS terbaru ke Google Sheets (baik saat berjalan maupun diam di pangkalan)
     function kirimLokasiDriverSekarang(force = false) {
       if (!isDriverOnline && !force) return;
       if (!navigator.geolocation) return;
@@ -288,8 +396,6 @@
         return;
       }
       hentikanRadarGps();
-
-      // Kirim titik awal pangkalan seketika
       kirimLokasiDriverSekarang(true);
 
       geoWatchId = navigator.geolocation.watchPosition(
@@ -313,7 +419,6 @@
         { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
       );
 
-      // Heartbeat tiap 5 detik memastikan posisi driver selalu segar meski belum berpindah
       locationHeartbeatTimer = setInterval(() => {
         if (isDriverOnline) kirimLokasiDriverSekarang(false);
       }, 5000);
@@ -344,10 +449,19 @@
       map.setView([driverLat, driverLng], 17);
     });
 
+    // Switch ONLINE / OFFLINE dengan validasi Kredit >= 1
     switchOnline.addEventListener("change", async () => {
       const targetOnline = switchOnline.checked;
+
+      if (targetOnline && hasLoadedCreditFromServer && driverCreditBalance < 1) {
+        switchOnline.checked = false;
+        terapkanStatusOnlineLokal(false);
+        alert("Saldo Kredit Anda Rp 0 (Habis).\n\nMitra wajib memiliki Kredit minimal Rp 1 untuk dapat ONLINE dan melihat pesanan. Silakan hubungi Admin untuk Top Up (minimal Rp 5.000 & kelipatannya).");
+        return;
+      }
+
       switchOnline.disabled = true;
-      setDriverLoading(true, targetOnline ? "Mengaktifkan radar ONLINE..." : "Menonaktifkan status...");
+      setDriverLoading(true, targetOnline ? "Memeriksa saldo kredit & mengaktifkan ONLINE..." : "Menonaktifkan status...");
 
       const res = await callBeccaApi("toggle_status", {
         driverId: currentUser.driverId,
@@ -358,18 +472,23 @@
       setDriverLoading(false);
 
       if (res.success) {
+        if (res.data && res.data.credit !== undefined) {
+          perbaruiTampilanSaldoCredit(res.data.credit);
+        }
         terapkanStatusOnlineLokal(targetOnline);
       } else {
         switchOnline.checked = !targetOnline;
-        alert(res.message || "Gagal mengubah status online ke server.");
+        terapkanStatusOnlineLokal(false);
+        alert(res.message || "Gagal mengubah status online.");
       }
     });
 
     function terapkanStatusOnlineLokal(online) {
-      isDriverOnline = online;
-      switchOnline.checked = online;
+      const allowedOnline = online && (!hasLoadedCreditFromServer || driverCreditBalance >= 1);
+      isDriverOnline = allowedOnline;
+      switchOnline.checked = allowedOnline;
 
-      if (online) {
+      if (allowedOnline) {
         tvStatusBadge.textContent = "ONLINE";
         tvStatusBadge.className = "text-xs font-extrabold text-[#00880D] tracking-wide";
         mulaiRadarGps();
@@ -406,6 +525,8 @@
       if (!res.success || !res.data) return;
 
       const data = res.data;
+      perbaruiTampilanSaldoCredit(data.credit, data.creditLogs);
+
       const ratingText = `★ ${Number(data.ratingAvg || 5.0).toFixed(1)} (${data.totalRating || 0})`;
       document.getElementById("tvDriverPlat").textContent = data.platBecak
         ? `Plat: ${data.platBecak} • ${ratingText}`
@@ -415,10 +536,7 @@
       document.getElementById("tvTripHariIni").textContent = `${data.tripHariIni || 0} Trip Hari Ini`;
 
       const serverStatus = (data.statusOnline || "").toUpperCase();
-      const serverOnline = serverStatus === "ONLINE" || serverStatus === "BUSY";
-      if (serverOnline && !isDriverOnline) {
-        terapkanStatusOnlineLokal(true);
-      }
+      const hasEnoughCredit = Number(data.credit || 0) >= 1;
 
       if (data.activeOrder) {
         currentActiveTrip = data.activeOrder;
@@ -429,7 +547,26 @@
         currentActiveTrip = null;
       }
 
-      if (isDriverOnline && data.incomingOrder) {
+      // Jika kredit habis (< 1), paksa OFFLINE dan sembunyikan seluruh pesanan masuk
+      if (!hasEnoughCredit) {
+        currentIncomingOrder = null;
+        bersihkanOverlayTrip();
+        if (isDriverOnline || switchOnline.checked) {
+          terapkanStatusOnlineLokal(false);
+        } else {
+          tampilkanPanelStandby();
+        }
+        return;
+      }
+
+      const serverOnline = serverStatus === "ONLINE" || serverStatus === "BUSY";
+      if (serverOnline && !isDriverOnline) {
+        terapkanStatusOnlineLokal(true);
+      } else if (!serverOnline && isDriverOnline) {
+        terapkanStatusOnlineLokal(false);
+      }
+
+      if (isDriverOnline && hasEnoughCredit && data.incomingOrder) {
         const incoming = data.incomingOrder;
         if (!ignoredOrderIds.has(incoming.orderId)) {
           currentIncomingOrder = incoming;
@@ -452,7 +589,7 @@
       const title = document.getElementById("tvStatusStandbyTitle");
       const sub = document.getElementById("tvStatusStandbySub");
 
-      if (isDriverOnline) {
+      if (isDriverOnline && driverCreditBalance >= 1) {
         pulse.classList.remove("hidden");
         title.textContent = "Mencari Penumpang di Doloksanggul...";
         title.className = "text-sm font-bold text-[#00880D]";
@@ -461,11 +598,15 @@
         pulse.classList.add("hidden");
         title.textContent = "Anda Sedang Offline";
         title.className = "text-sm font-bold text-gray-800";
-        sub.textContent = "Geser tombol di atas menjadi ONLINE untuk mulai memancarkan GPS dan menerima pesanan.";
+        sub.textContent = driverCreditBalance < 1
+          ? "Isi ulang Kredit melalui Admin (min. Rp 5.000) untuk mengaktifkan tombol ONLINE."
+          : "Geser tombol di atas menjadi ONLINE untuk mulai memancarkan GPS dan menerima pesanan.";
       }
     }
 
     function tampilkanPanelOrderMasuk(order) {
+      if (driverCreditBalance < 1) return;
+
       document.getElementById("panelDriverStandby").classList.add("hidden");
       document.getElementById("panelActiveTrip").classList.add("hidden");
       document.getElementById("panelIncomingOrder").classList.remove("hidden");
@@ -547,7 +688,6 @@
       btnTerima.disabled = true;
       setDriverLoading(true, "Mengambil order & mengirim posisi GPS...");
 
-      // Kirim koordinat pangkalan terbaru seketika agar pelanggan langsung melihat driver bergerak
       kirimLokasiDriverSekarang(true);
 
       const res = await callBeccaApi("accept_order", {
@@ -579,7 +719,7 @@
 
       const btnAksi = document.getElementById("btnAksiTrip");
       btnAksi.disabled = true;
-      setDriverLoading(true, isAccepted ? "Memperbarui status penjemputan..." : "Menyelesaikan perjalanan...");
+      setDriverLoading(true, isAccepted ? "Memperbarui status penjemputan..." : "Menyelesaikan perjalanan & menghitung kredit...");
 
       const res = await callBeccaApi("update_order_status", {
         driverId: currentUser.driverId,
@@ -592,7 +732,14 @@
 
       if (res.success) {
         if (nextStatus === "COMPLETED") {
-          alert("Perjalanan selesai! Ongkos telah ditambahkan ke rekap pendapatan hari ini.");
+          const info = res.data || {};
+          const potText = formatRupiah(info.potonganCredit || 0);
+          const sisaText = formatRupiah(info.sisaCredit || 0);
+          const extraMsg = (info.sisaCredit || 0) < 1
+            ? "\n\n⚠️ Saldo Kredit Anda kini Rp 0 sehingga status otomatis diubah ke OFFLINE. Silakan hubungi Admin untuk Top Up."
+            : "";
+
+          alert(`Perjalanan selesai!\n• Ongkos Diterima: ${formatRupiah(info.tarifTotal || 0)}\n• Potongan Kredit (2%): -${potText}\n• Sisa Saldo Kredit: ${sisaText}${extraMsg}`);
           currentActiveTrip = null;
           bersihkanOverlayTrip();
         }
@@ -663,6 +810,13 @@
       matikanWakeLock();
       stopPollingDriver();
       BeccaSession.logout();
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        setTimeout(() => map.invalidateSize(), 150);
+        pollServerDriver();
+      }
     });
 
     mulaiPollingDriver();
