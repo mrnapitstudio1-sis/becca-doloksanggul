@@ -1397,5 +1397,36 @@
 
     inisialisasiAwalDriver();
   </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    let refreshing = false;
+
+    // Otomatis muat ulang halaman saat versi sw.js baru mengambil alih
+    navigator.serviceWorker.addEventListener("controllerchange", () => {
+      if (refreshing) return;
+      // Tunda reload jika driver sedang dalam perjalanan aktif agar tidak mengganggu navigasi
+      if (typeof activeOrder !== "undefined" && activeOrder) return;
+      refreshing = true;
+      window.location.reload();
+    });
+
+    window.addEventListener("load", async () => {
+      try {
+        const reg = await navigator.serviceWorker.register("./sw.js");
+        // Cek pembaruan segera saat halaman dibuka
+        reg.update();
+
+        // Cek pembaruan setiap kali mitra kembali membuka layar aplikasi
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible") {
+            reg.update();
+          }
+        });
+      } catch (err) {
+        console.warn("Gagal mendaftarkan Service Worker:", err);
+      }
+    });
+  }
+</script>
 </body>
 </html>
