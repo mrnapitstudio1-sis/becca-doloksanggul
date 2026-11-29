@@ -5,16 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mitra Driver - Becca Doloksanggul</title>
 
-  <!-- Konfigurasi PWA & Ikon -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#00880D" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Leaflet.js CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -38,13 +34,11 @@
 </head>
 <body class="bg-gray-100 relative select-none">
 
-  <!-- Peta Leaflet Layar Penuh -->
   <div id="map"></div>
 
-  <!-- KARTU ATAS: Identitas Driver, Saklar Online/Offline, & Rekap Pendapatan -->
+  <!-- KARTU ATAS -->
   <div class="fixed top-3 left-3 right-3 z-[1000] max-w-lg mx-auto">
     <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg p-3.5 border border-gray-100">
-      <!-- Baris Nama Driver, Plat, Rating & Menu -->
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <img src="./icon.png" alt="Logo" class="w-9 h-9 rounded-xl object-cover shrink-0 border border-gray-200" />
@@ -61,7 +55,6 @@
 
       <hr class="my-2.5 border-gray-100" />
 
-      <!-- Baris Saklar Online/Offline & Rekap Pendapatan Hari Ini -->
       <div class="flex items-center justify-between gap-2">
         <label class="inline-flex items-center cursor-pointer gap-2.5">
           <input type="checkbox" id="switchOnline" class="sr-only peer" />
@@ -77,9 +70,8 @@
     </div>
   </div>
 
-  <!-- PANEL BAWAH: Standby / Order Masuk / Trip Berjalan -->
+  <!-- PANEL BAWAH -->
   <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end">
-    <!-- Tombol Fokus Posisi Becak Saya -->
     <button type="button" id="btnCenterDriver" title="Posisi Becak Saya"
             class="mb-2.5 bg-white hover:bg-gray-50 active:scale-95 text-gray-700 p-3 rounded-full shadow-lg border border-gray-200 transition">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#00880D]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -88,7 +80,7 @@
     </button>
 
     <div class="w-full bg-white rounded-2xl shadow-xl p-4 border border-gray-100">
-      <!-- MODE 1: STANDBY -->
+      <!-- STANDBY -->
       <div id="panelDriverStandby" class="text-center py-2">
         <div class="flex items-center justify-center gap-2">
           <span id="standbyPulse" class="hidden inline-flex h-2.5 w-2.5 rounded-full bg-green-500 animate-ping"></span>
@@ -99,7 +91,7 @@
         </p>
       </div>
 
-      <!-- MODE 2: ORDER BARU MASUK -->
+      <!-- ORDER MASUK -->
       <div id="panelIncomingOrder" class="hidden">
         <div class="flex items-center justify-between mb-2">
           <span class="bg-green-100 text-[#00880D] text-[11px] font-extrabold px-2.5 py-1 rounded-lg animate-pulse">
@@ -129,7 +121,7 @@
         </div>
       </div>
 
-      <!-- MODE 3: PERJALANAN SEDANG BERLANGSUNG -->
+      <!-- TRIP BERJALAN -->
       <div id="panelActiveTrip" class="hidden">
         <div class="flex items-center justify-between mb-1.5">
           <span id="tvActiveTripBadge" class="text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md">
@@ -144,7 +136,6 @@
           <p id="tvActiveTujuan" class="truncate"><span class="text-red-600 font-bold">●</span> Tujuan: ...</p>
         </div>
 
-        <!-- Baris Tombol Pendukung: Chat WA & Buka Navigasi Rute -->
         <div class="grid grid-cols-2 gap-2 mb-2.5">
           <a id="btnChatPelanggan" href="#" target="_blank"
              class="bg-[#128C7E] hover:bg-teal-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5">
@@ -158,14 +149,12 @@
           </a>
         </div>
 
-        <!-- Tombol Utama Pembaruan Tahap Perjalanan -->
         <button type="button" id="btnAksiTrip"
                 class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
           Penumpang Sudah Naik
         </button>
       </div>
 
-      <!-- Indikator Loading -->
       <div id="panelDriverLoading" class="hidden pt-2 flex items-center justify-center gap-2 text-xs text-gray-600">
         <div class="animate-spin h-4 w-4 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
         <span id="tvDriverLoadingText">Menyinkronkan data...</span>
@@ -175,17 +164,12 @@
 
   <script src="./js/api.js"></script>
   <script>
-    // 1. Cek Autentikasi Role Driver
     const currentUser = BeccaSession.requireRole("DRIVER");
     if (currentUser) {
       document.getElementById("tvDriverNama").textContent = currentUser.nama;
     }
 
-    // 2. Inisialisasi Peta Leaflet
-    const map = L.map("map", {
-      zoomControl: false
-    }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 16);
-
+    const map = L.map("map", { zoomControl: false }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 16);
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "&copy; OpenStreetMap"
@@ -204,12 +188,13 @@
     const iconJemput = createPinIcon("#1976D2", "🙋");
     const iconTujuan = createPinIcon("#D32F2F", "🏁");
 
-    // 3. State & Referensi UI
     let isDriverOnline = false;
+    let hasGpsFix = false;
     let driverLat = BECCA_CONFIG.CENTER_LAT;
     let driverLng = BECCA_CONFIG.CENTER_LNG;
     let lastLocationSentAt = 0;
     let geoWatchId = null;
+    let locationHeartbeatTimer = null;
     let wakeLock = null;
 
     let markerDriverPos = null;
@@ -227,16 +212,13 @@
     const switchOnline = document.getElementById("switchOnline");
     const tvStatusBadge = document.getElementById("tvStatusBadge");
 
-    // 4. Bunyi Notifikasi Order Masuk (Web Audio API tanpa perlu file MP3 eksternal)
     function bunyikanNotifikasiOrder() {
       try {
-        if (navigator.vibrate) {
-          navigator.vibrate([400, 200, 400]);
-        }
+        if (navigator.vibrate) navigator.vibrate([400, 200, 400]);
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (!AudioCtx) return;
         const ctx = new AudioCtx();
-        const notes = [659.25, 880.00, 1046.50]; // Nada E5 -> A5 -> C6
+        const notes = [659.25, 880.00, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -252,7 +234,6 @@
       } catch (e) {}
     }
 
-    // 5. Screen Wake Lock (Mencegah layar HP mati saat driver sedang narik)
     async function aktifkanWakeLock() {
       try {
         if ("wakeLock" in navigator && !wakeLock) {
@@ -269,7 +250,38 @@
       }
     }
 
-    // 6. Pelacakan GPS Live & Pengiriman Koordinat ke Spreadsheet
+    // Kirim posisi GPS terbaru ke Google Sheets (baik saat berjalan maupun diam di pangkalan)
+    function kirimLokasiDriverSekarang(force = false) {
+      if (!isDriverOnline && !force) return;
+      if (!navigator.geolocation) return;
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          hasGpsFix = true;
+          driverLat = pos.coords.latitude;
+          driverLng = pos.coords.longitude;
+          updateMarkerDriver(driverLat, driverLng);
+
+          lastLocationSentAt = Date.now();
+          callBeccaApi("update_location", {
+            driverId: currentUser.driverId,
+            lat: driverLat,
+            lng: driverLng
+          });
+        },
+        () => {
+          if (hasGpsFix) {
+            callBeccaApi("update_location", {
+              driverId: currentUser.driverId,
+              lat: driverLat,
+              lng: driverLng
+            });
+          }
+        },
+        { enableHighAccuracy: true, maximumAge: 3000, timeout: 8000 }
+      );
+    }
+
     function mulaiRadarGps() {
       if (!navigator.geolocation) {
         alert("Browser HP Anda tidak mendukung fitur GPS.");
@@ -277,14 +289,18 @@
       }
       hentikanRadarGps();
 
+      // Kirim titik awal pangkalan seketika
+      kirimLokasiDriverSekarang(true);
+
       geoWatchId = navigator.geolocation.watchPosition(
         (pos) => {
+          hasGpsFix = true;
           driverLat = pos.coords.latitude;
           driverLng = pos.coords.longitude;
           updateMarkerDriver(driverLat, driverLng);
 
           const now = Date.now();
-          if (isDriverOnline && now - lastLocationSentAt >= 6000) {
+          if (isDriverOnline && now - lastLocationSentAt >= 4000) {
             lastLocationSentAt = now;
             callBeccaApi("update_location", {
               driverId: currentUser.driverId,
@@ -293,21 +309,24 @@
             });
           }
         },
-        (err) => {
-          console.warn("GPS Warning:", err.message);
-        },
-        {
-          enableHighAccuracy: true,
-          maximumAge: 3000,
-          timeout: 10000
-        }
+        (err) => console.warn("GPS Warning:", err.message),
+        { enableHighAccuracy: true, maximumAge: 2000, timeout: 10000 }
       );
+
+      // Heartbeat tiap 5 detik memastikan posisi driver selalu segar meski belum berpindah
+      locationHeartbeatTimer = setInterval(() => {
+        if (isDriverOnline) kirimLokasiDriverSekarang(false);
+      }, 5000);
     }
 
     function hentikanRadarGps() {
       if (geoWatchId !== null) {
         navigator.geolocation.clearWatch(geoWatchId);
         geoWatchId = null;
+      }
+      if (locationHeartbeatTimer !== null) {
+        clearInterval(locationHeartbeatTimer);
+        locationHeartbeatTimer = null;
       }
     }
 
@@ -325,7 +344,6 @@
       map.setView([driverLat, driverLng], 17);
     });
 
-    // 7. Kontrol Saklar Online / Offline
     switchOnline.addEventListener("change", async () => {
       const targetOnline = switchOnline.checked;
       switchOnline.disabled = true;
@@ -368,11 +386,10 @@
       }
     }
 
-    // 8. Polling Server Driver (Cek Order Masuk, Trip Aktif, & Rekap Harian)
     function mulaiPollingDriver() {
       stopPollingDriver();
       pollServerDriver();
-      pollTimer = setInterval(pollServerDriver, 4500);
+      pollTimer = setInterval(pollServerDriver, 4000);
     }
 
     function stopPollingDriver() {
@@ -403,7 +420,6 @@
         terapkanStatusOnlineLokal(true);
       }
 
-      // Prioritas 1: Perjalanan yang sedang berjalan
       if (data.activeOrder) {
         currentActiveTrip = data.activeOrder;
         currentIncomingOrder = null;
@@ -413,7 +429,6 @@
         currentActiveTrip = null;
       }
 
-      // Prioritas 2: Order baru masuk saat driver ONLINE
       if (isDriverOnline && data.incomingOrder) {
         const incoming = data.incomingOrder;
         if (!ignoredOrderIds.has(incoming.orderId)) {
@@ -423,7 +438,6 @@
         }
       }
 
-      // Prioritas 3: Standby
       currentIncomingOrder = null;
       bersihkanOverlayTrip();
       tampilkanPanelStandby();
@@ -479,7 +493,6 @@
       document.getElementById("tvActiveJemput").innerHTML = `<span class="text-green-600 font-bold">●</span> Jemput: ${trip.jemputAlamat}`;
       document.getElementById("tvActiveTujuan").innerHTML = `<span class="text-red-600 font-bold">●</span> Tujuan: ${trip.tujuanAlamat}`;
 
-      // Tautan WhatsApp Penumpang
       const btnChat = document.getElementById("btnChatPelanggan");
       if (trip.pelangganNoHp) {
         const cleanPhone = String(trip.pelangganNoHp).startsWith("0")
@@ -518,7 +531,6 @@
       gambarMarkerDanRuteTrip(trip);
     }
 
-    // 9. Aksi Terima Order, Abaikan, & Perbarui Status Trip
     document.getElementById("btnAbaikanOrder").addEventListener("click", () => {
       if (currentIncomingOrder) {
         ignoredOrderIds.add(currentIncomingOrder.orderId);
@@ -533,7 +545,10 @@
 
       const btnTerima = document.getElementById("btnTerimaOrder");
       btnTerima.disabled = true;
-      setDriverLoading(true, "Mengambil order...");
+      setDriverLoading(true, "Mengambil order & mengirim posisi GPS...");
+
+      // Kirim koordinat pangkalan terbaru seketika agar pelanggan langsung melihat driver bergerak
+      kirimLokasiDriverSekarang(true);
 
       const res = await callBeccaApi("accept_order", {
         driverId: currentUser.driverId,
@@ -587,7 +602,6 @@
       }
     });
 
-    // 10. Gambar Marker & Rute OSRM di Peta Driver
     async function gambarMarkerDanRuteTrip(trip) {
       if (trip.orderId === drawnRouteOrderId) return;
 
@@ -651,7 +665,6 @@
       BeccaSession.logout();
     });
 
-    // 11. Jalankan Polling Awal
     mulaiPollingDriver();
   </script>
 </body>
