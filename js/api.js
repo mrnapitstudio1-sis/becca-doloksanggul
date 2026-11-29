@@ -5,7 +5,7 @@
 
 const BECCA_CONFIG = {
   // Ganti dengan URL Deployment Web App Google Apps Script (/exec) milik Anda
-  API_URL: "https://script.google.com/macros/s/PASTE_URL_WEB_APP_GAS_ANDA_DISINI/exec",
+  API_URL: "https://script.google.com/macros/s/AKfycbzAuHTnEl7DhMKTFzHlsiSein17Mato-vwGUYAr2NMk7q85dNN84gaBQZ31QDjA6tnm/exec",
 
   // Koordinat Pusat Kota Doloksanggul, Humbang Hasundutan
   CENTER_LAT: 2.2638,
