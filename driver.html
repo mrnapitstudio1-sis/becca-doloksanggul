@@ -6,7 +6,7 @@
   <title>Mitra Driver - Becca Doloksanggul</title>
 
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#00880D" />
+  <meta name="theme-color" content="#14532D" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
 
@@ -32,55 +32,64 @@
     }
   </style>
 </head>
-<body class="bg-gray-100 relative select-none">
+<body class="bg-zinc-100 relative select-none">
 
   <div id="map"></div>
 
-  <!-- KARTU ATAS -->
+  <!-- KARTU ATAS (AKSENTUASI BATAK MERAH-HITAM-PUTIH & HIJAU TUA HUMBAHAS) -->
   <div class="fixed top-3 left-3 right-3 z-[1000] max-w-lg mx-auto">
-    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg p-3.5 border border-gray-100">
-      <div class="flex items-start justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <button type="button" id="btnBukaProfilDriver" title="Klik untuk ganti Foto Profil"
-                  class="relative shrink-0 group focus:outline-none">
-            <img id="imgHeaderDriverAvatar" src="./icon.png" alt="Foto Driver"
-                 onerror="handleAvatarError(this)"
-                 class="w-10 h-10 rounded-full object-cover border-2 border-[#00880D] shadow-xs" />
-            <span class="absolute -bottom-0.5 -right-0.5 bg-[#00880D] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white shadow">
-              📷
-            </span>
-          </button>
-          <div class="min-w-0">
-            <h1 id="tvDriverNama" class="text-sm font-bold text-gray-900 truncate">Bang Driver Becca</h1>
-            <p id="tvDriverPlat" class="text-[11px] text-gray-500 truncate">Mitra Becca • ★ 5.0 (0)</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-2.5 text-xs font-bold shrink-0 pt-0.5">
-          <button type="button" id="btnBukaTopupModal" class="text-[#00880D] hover:underline">+ Top Up</button>
-          <a href="riwayat.html" class="text-blue-600 hover:underline">Riwayat</a>
-          <button type="button" id="btnLogout" class="text-red-600 hover:underline">Keluar</button>
-        </div>
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden border border-zinc-200">
+      <!-- Strip Tiga Bolit Batak + Hijau Tua Humbahas -->
+      <div class="h-1.5 w-full flex">
+        <div class="w-1/3 bg-[#B91C1C]"></div>
+        <div class="w-1/3 bg-[#18181B]"></div>
+        <div class="w-1/3 bg-[#14532D]"></div>
       </div>
 
-      <hr class="my-2.5 border-gray-100" />
+      <div class="p-3.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button type="button" id="btnBukaProfilDriver" title="Klik untuk ganti Foto Profil"
+                    class="relative shrink-0 group focus:outline-none">
+              <img id="imgHeaderDriverAvatar" src="./icon.png" alt="Foto Driver"
+                   onerror="handleAvatarError(this)"
+                   class="w-10 h-10 rounded-full object-cover border-2 border-[#14532D] shadow-xs" />
+              <span class="absolute -bottom-0.5 -right-0.5 bg-[#18181B] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center border border-white shadow">
+                📷
+              </span>
+            </button>
+            <div class="min-w-0">
+              <h1 id="tvDriverNama" class="text-sm font-bold text-zinc-900 truncate">Bang Driver Becca</h1>
+              <p id="tvDriverPlat" class="text-[11px] text-zinc-600 truncate">Mitra Becca • ★ 5.0 (0)</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2.5 text-xs font-bold shrink-0 pt-0.5">
+            <button type="button" id="btnBukaTopupModal" class="text-[#14532D] hover:underline">+ Top Up</button>
+            <a href="riwayat.html" class="text-zinc-800 hover:underline">Riwayat</a>
+            <button type="button" id="btnLogout" class="text-[#B91C1C] hover:underline">Keluar</button>
+          </div>
+        </div>
 
-      <div class="flex items-center justify-between gap-2">
-        <label class="inline-flex items-center cursor-pointer gap-2">
-          <input type="checkbox" id="switchOnline" class="sr-only peer" />
-          <div class="relative w-12 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#00880D]"></div>
-          <span id="tvStatusBadge" class="text-xs font-extrabold text-red-600 tracking-wide">OFFLINE</span>
-        </label>
+        <hr class="my-2.5 border-zinc-100" />
 
-        <div class="flex items-center gap-2.5 text-right">
-          <button type="button" id="badgeCreditBox"
-                  class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-right transition hover:bg-amber-100">
-            <p class="text-[10px] font-bold text-amber-800 uppercase leading-none">Kredit (+TopUp)</p>
-            <p id="tvSaldoCredit" class="text-xs font-extrabold text-amber-900 mt-0.5">Rp 0</p>
-          </button>
+        <div class="flex items-center justify-between gap-2">
+          <label class="inline-flex items-center cursor-pointer gap-2">
+            <input type="checkbox" id="switchOnline" class="sr-only peer" />
+            <div class="relative w-12 h-6 bg-zinc-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full rtl:peer-checked:after:-translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:start-[2px] after:bg-white after:border-zinc-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#14532D]"></div>
+            <span id="tvStatusBadge" class="text-xs font-extrabold text-[#B91C1C] tracking-wide">OFFLINE</span>
+          </label>
 
-          <div>
-            <p id="tvPendapatanHariIni" class="text-sm font-extrabold text-[#00880D] leading-tight">Rp 0</p>
-            <p id="tvTripHariIni" class="text-[11px] text-gray-500">0 Trip Hari Ini</p>
+          <div class="flex items-center gap-2.5 text-right">
+            <button type="button" id="badgeCreditBox"
+                    class="px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-200 text-right transition hover:bg-amber-100">
+              <p class="text-[10px] font-bold text-amber-800 uppercase leading-none">Kredit (+TopUp)</p>
+              <p id="tvSaldoCredit" class="text-xs font-extrabold text-amber-900 mt-0.5">Rp 0</p>
+            </button>
+
+            <div>
+              <p id="tvPendapatanHariIni" class="text-sm font-extrabold text-[#14532D] leading-tight">Rp 0</p>
+              <p id="tvTripHariIni" class="text-[11px] text-zinc-500">0 Trip Hari Ini</p>
+            </div>
           </div>
         </div>
       </div>
@@ -90,32 +99,32 @@
   <!-- PANEL BAWAH -->
   <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end">
     <button type="button" id="btnCenterDriver" title="Posisi Becak Saya"
-            class="mb-2.5 bg-white hover:bg-gray-50 active:scale-95 text-gray-700 p-3 rounded-full shadow-lg border border-gray-200 transition">
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#00880D]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            class="mb-2.5 bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white p-3 rounded-full shadow-lg border border-white/20 transition">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
       </svg>
     </button>
 
-    <div class="w-full bg-white rounded-2xl shadow-xl p-4 border border-gray-100">
+    <div class="w-full bg-white rounded-2xl shadow-xl p-4 border border-zinc-200">
       <!-- STANDBY -->
       <div id="panelDriverStandby" class="text-center py-1.5">
         <div class="flex items-center justify-center gap-2">
-          <span id="standbyPulse" class="hidden inline-flex h-2.5 w-2.5 rounded-full bg-green-500 animate-ping"></span>
-          <h2 id="tvStatusStandbyTitle" class="text-sm font-bold text-gray-800">Anda Sedang Offline</h2>
+          <span id="standbyPulse" class="hidden inline-flex h-2.5 w-2.5 rounded-full bg-[#14532D] animate-ping"></span>
+          <h2 id="tvStatusStandbyTitle" class="text-sm font-bold text-zinc-900">Anda Sedang Offline</h2>
         </div>
-        <p id="tvStatusStandbySub" class="text-xs text-gray-500 mt-1 leading-relaxed">
+        <p id="tvStatusStandbySub" class="text-xs text-zinc-600 mt-1 leading-relaxed">
           Geser tombol di atas menjadi ONLINE untuk mulai memancarkan GPS dan menerima pesanan penumpang.
         </p>
 
         <div id="boxCreditHabisAlert" class="hidden mt-3 p-3 rounded-xl bg-red-50 border border-red-200 text-left flex items-center justify-between gap-2.5">
           <div>
-            <p id="tvCreditHabisTitle" class="text-xs font-extrabold text-red-700">⚠️ Saldo Kredit Kurang (< Rp 150)</p>
-            <p id="tvCreditHabisDesc" class="text-[11px] text-red-600 mt-0.5 leading-snug">
+            <p id="tvCreditHabisTitle" class="text-xs font-extrabold text-[#B91C1C]">⚠️ Saldo Kredit Kurang (< Rp 150)</p>
+            <p id="tvCreditHabisDesc" class="text-[11px] text-red-800 mt-0.5 leading-snug">
               Minimal Kredit Rp 150 (flat 3% tarif dasar) untuk ONLINE. Ajukan Top Up min. Rp 5.000.
             </p>
           </div>
           <button type="button" id="btnQuickTopupAlert"
-                  class="shrink-0 bg-red-600 hover:bg-red-700 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">
+                  class="shrink-0 bg-[#B91C1C] hover:bg-red-800 text-white text-xs font-bold px-3 py-2 rounded-xl shadow">
             + Top Up
           </button>
         </div>
@@ -124,38 +133,38 @@
       <!-- ORDER MASUK -->
       <div id="panelIncomingOrder" class="hidden">
         <div class="flex items-center justify-between mb-2">
-          <span class="bg-green-100 text-[#00880D] text-[11px] font-extrabold px-2.5 py-1 rounded-lg animate-pulse">
+          <span class="bg-red-50 text-[#B91C1C] border border-red-200 text-[11px] font-extrabold px-2.5 py-1 rounded-lg animate-pulse">
             🔔 ORDERAN BARU MASUK!
           </span>
-          <span id="tvIncomingTarif" class="text-sm font-extrabold text-[#00880D]">Rp 8.000 (2.1 km)</span>
+          <span id="tvIncomingTarif" class="text-sm font-extrabold text-[#14532D]">Rp 8.000 (2.1 km)</span>
         </div>
 
-        <div class="flex items-center gap-2.5 mb-2.5 p-2 rounded-xl bg-blue-50/70 border border-blue-100">
+        <div class="flex items-center gap-2.5 mb-2.5 p-2 rounded-xl bg-zinc-50 border border-zinc-200">
           <img id="imgIncomingPelanggan" src="./icon.png" alt="Foto Penumpang"
                onerror="handleAvatarError(this)"
-               class="w-11 h-11 rounded-full object-cover border-2 border-blue-600 shrink-0" />
+               class="w-11 h-11 rounded-full object-cover border-2 border-[#18181B] shrink-0" />
           <div class="min-w-0">
-            <p id="tvIncomingPelangganNama" class="text-xs font-extrabold text-gray-900 truncate">Penumpang: -</p>
-            <p class="text-[10.5px] text-blue-700">Ketuk ikon 🙋 di peta untuk melihat foto wajah jelas</p>
+            <p id="tvIncomingPelangganNama" class="text-xs font-extrabold text-zinc-900 truncate">Penumpang: -</p>
+            <p class="text-[10.5px] text-zinc-600">Ketuk ikon 🙋 di peta untuk melihat foto wajah jelas</p>
           </div>
         </div>
 
-        <div class="bg-gray-50 rounded-xl p-3 mb-3 space-y-1.5 border border-gray-100">
-          <p id="tvIncomingJemput" class="text-xs font-bold text-gray-900 truncate">
+        <div class="bg-zinc-50 rounded-xl p-3 mb-3 space-y-1.5 border border-zinc-200">
+          <p id="tvIncomingJemput" class="text-xs font-bold text-zinc-900 truncate">
             ● Jemput: Pasar Doloksanggul
           </p>
-          <p id="tvIncomingTujuan" class="text-xs text-gray-700 truncate">
+          <p id="tvIncomingTujuan" class="text-xs text-zinc-700 truncate">
             ● Tujuan: RSUD Doloksanggul
           </p>
         </div>
 
         <div class="flex gap-2.5">
           <button type="button" id="btnAbaikanOrder"
-                  class="px-4 py-3 rounded-xl border border-red-200 text-red-600 font-bold text-xs hover:bg-red-50 transition">
+                  class="px-4 py-3 rounded-xl border border-zinc-300 text-zinc-700 font-bold text-xs hover:bg-zinc-100 transition">
             Abaikan
           </button>
           <button type="button" id="btnTerimaOrder"
-                  class="flex-1 bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
+                  class="flex-1 bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
             TERIMA ORDER
           </button>
         </div>
@@ -164,207 +173,223 @@
       <!-- TRIP BERJALAN -->
       <div id="panelActiveTrip" class="hidden">
         <div class="flex items-center justify-between mb-2">
-          <span id="tvActiveTripBadge" class="text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md">
+          <span id="tvActiveTripBadge" class="text-[11px] font-extrabold text-white bg-[#18181B] px-2.5 py-0.5 rounded-md">
             1. MENUJU TITIK JEMPUT
           </span>
-          <span id="tvActiveTripTarif" class="text-base font-extrabold text-[#00880D]">Rp 8.000</span>
+          <span id="tvActiveTripTarif" class="text-base font-extrabold text-[#14532D]">Rp 8.000</span>
         </div>
 
         <div class="flex items-center gap-2.5 mb-2">
           <img id="imgActivePelanggan" src="./icon.png" alt="Foto Penumpang"
                onerror="handleAvatarError(this)"
-               class="w-11 h-11 rounded-full object-cover border-2 border-blue-600 shrink-0" />
+               class="w-11 h-11 rounded-full object-cover border-2 border-[#18181B] shrink-0" />
           <div class="min-w-0">
-            <p id="tvActivePelanggan" class="text-sm font-bold text-gray-900 truncate">Penumpang: Budi</p>
-            <p class="text-[10.5px] text-gray-500">Klik ikon 🙋 di peta untuk melihat foto wajah penumpang</p>
+            <p id="tvActivePelanggan" class="text-sm font-bold text-zinc-900 truncate">Penumpang: Budi</p>
+            <p class="text-[10.5px] text-zinc-500">Klik ikon 🙋 di peta untuk melihat foto wajah penumpang</p>
           </div>
         </div>
 
-        <div class="text-xs text-gray-600 mt-1 mb-3 space-y-0.5 bg-gray-50 p-2.5 rounded-xl border border-gray-100">
-          <p id="tvActiveJemput" class="truncate"><span class="text-green-600 font-bold">●</span> Jemput: ...</p>
-          <p id="tvActiveTujuan" class="truncate"><span class="text-red-600 font-bold">●</span> Tujuan: ...</p>
+        <div class="text-xs text-zinc-700 mt-1 mb-3 space-y-0.5 bg-zinc-50 p-2.5 rounded-xl border border-zinc-200">
+          <p id="tvActiveJemput" class="truncate"><span class="text-[#14532D] font-bold">●</span> Jemput: ...</p>
+          <p id="tvActiveTujuan" class="truncate"><span class="text-[#B91C1C] font-bold">●</span> Tujuan: ...</p>
         </div>
 
         <div class="grid grid-cols-2 gap-2 mb-2.5">
           <a id="btnChatPelanggan" href="#" target="_blank"
-             class="bg-[#128C7E] hover:bg-teal-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5">
+             class="bg-[#14532D] hover:bg-[#0F3D21] text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5">
             <span>💬</span>
             <span>Chat WA</span>
           </a>
           <a id="btnNavigasiRute" href="#" target="_blank"
-             class="bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5">
+             class="bg-[#18181B] hover:bg-zinc-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5">
             <span>🧭</span>
             <span id="tvNavigasiLabel">Navigasi Jemput</span>
           </a>
         </div>
 
         <button type="button" id="btnAksiTrip"
-                class="w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
+                class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
           Penumpang Sudah Naik
         </button>
       </div>
 
-      <div id="panelDriverLoading" class="hidden pt-2 flex items-center justify-center gap-2 text-xs text-gray-600">
-        <div class="animate-spin h-4 w-4 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
+      <div id="panelDriverLoading" class="hidden pt-2 flex items-center justify-center gap-2 text-xs text-zinc-600">
+        <div class="animate-spin h-4 w-4 border-2 border-[#14532D] border-t-transparent rounded-full"></div>
         <span id="tvDriverLoadingText">Menyinkronkan data...</span>
       </div>
     </div>
   </div>
 
   <!-- MODAL FOTO PROFIL DRIVER -->
-  <div id="modalProfilDriver" class="hidden fixed inset-0 z-[2100] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-5 text-center">
-      <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
-        <h3 class="text-base font-bold text-gray-900">🪪 Foto Profil Mitra Driver</h3>
-        <button type="button" id="btnTutupModalProfil" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
+  <div id="modalProfilDriver" class="hidden fixed inset-0 z-[2100] bg-black/65 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden text-center">
+      <div class="h-1.5 w-full flex">
+        <div class="w-1/3 bg-[#B91C1C]"></div>
+        <div class="w-1/3 bg-[#18181B]"></div>
+        <div class="w-1/3 bg-[#14532D]"></div>
       </div>
 
-      <p class="text-xs text-gray-500 mt-2.5 leading-relaxed">
-        Unggah foto wajah yang jelas agar penumpang mudah mengenali Anda saat penjemputan.
-      </p>
-
-      <div class="my-4 flex flex-col items-center">
-        <img id="imgPreviewProfilDriver" src="./icon.png" alt="Pratinjau Foto Driver"
-             onerror="handleAvatarError(this)"
-             class="w-28 h-28 rounded-full object-cover border-4 border-[#00880D] shadow-md bg-gray-100" />
-        <p id="tvProfilModalNama" class="text-sm font-extrabold text-gray-900 mt-2.5">Mitra Driver</p>
-        <p id="tvProfilModalPlat" class="text-xs text-gray-500">-</p>
-      </div>
-
-      <form id="formUpdateProfilDriver" class="space-y-3 text-left">
-        <div>
-          <label for="fileProfilDriver" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-            Pilih Foto / Ambil Selfie Wajah
-          </label>
-          <input type="file" id="fileProfilDriver" accept="image/*" required
-                 class="w-full text-xs text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-green-50 file:text-[#00880D] hover:file:bg-green-100 border border-gray-300 rounded-xl p-1.5" />
+      <div class="p-5">
+        <div class="flex items-center justify-between pb-2.5 border-b border-zinc-100">
+          <h3 class="text-base font-bold text-zinc-900">🪪 Foto Profil Mitra Driver</h3>
+          <button type="button" id="btnTutupModalProfil" class="text-zinc-400 hover:text-zinc-700 font-bold text-lg px-2">✕</button>
         </div>
 
-        <button type="submit" id="btnSimpanProfilDriver"
-                class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
-          Simpan Foto Profil
-        </button>
-      </form>
+        <p class="text-xs text-zinc-600 mt-2.5 leading-relaxed">
+          Unggah foto wajah yang jelas agar penumpang mudah mengenali Anda saat penjemputan.
+        </p>
+
+        <div class="my-4 flex flex-col items-center">
+          <img id="imgPreviewProfilDriver" src="./icon.png" alt="Pratinjau Foto Driver"
+               onerror="handleAvatarError(this)"
+               class="w-28 h-28 rounded-full object-cover border-4 border-[#14532D] shadow-md bg-zinc-100" />
+          <p id="tvProfilModalNama" class="text-sm font-extrabold text-zinc-900 mt-2.5">Mitra Driver</p>
+          <p id="tvProfilModalPlat" class="text-xs text-zinc-500">-</p>
+        </div>
+
+        <form id="formUpdateProfilDriver" class="space-y-3 text-left">
+          <div>
+            <label for="fileProfilDriver" class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">
+              Pilih Foto / Ambil Selfie Wajah
+            </label>
+            <input type="file" id="fileProfilDriver" accept="image/*" required
+                   class="w-full text-xs text-zinc-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-[#14532D] hover:file:bg-emerald-100 border border-zinc-300 rounded-xl p-1.5" />
+          </div>
+
+          <button type="submit" id="btnSimpanProfilDriver"
+                  class="w-full bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+            Simpan Foto Profil
+          </button>
+        </form>
+      </div>
     </div>
   </div>
 
   <!-- MODAL TOP UP & MUTASI KREDIT DRIVER -->
-  <div id="modalCreditDriver" class="hidden fixed inset-0 z-[2000] bg-black/60 backdrop-blur-xs flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl p-4 flex flex-col max-h-[88vh]">
-      <div class="flex items-center justify-between pb-2.5 border-b border-gray-100">
-        <div>
-          <h3 class="text-base font-bold text-gray-900">💳 Dompet Kredit Mitra</h3>
-          <p id="tvModalCreditSubtitle" class="text-[11px] text-gray-500">Potongan flat 3% tarif dasar (Rp 150 / trip, jauh maupun dekat)</p>
-        </div>
-        <button type="button" id="btnTutupModalCredit" class="text-gray-400 hover:text-gray-700 font-bold text-lg px-2">✕</button>
+  <div id="modalCreditDriver" class="hidden fixed inset-0 z-[2000] bg-black/65 backdrop-blur-xs flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[88vh]">
+      <div class="h-1.5 w-full flex shrink-0">
+        <div class="w-1/3 bg-[#B91C1C]"></div>
+        <div class="w-1/3 bg-[#18181B]"></div>
+        <div class="w-1/3 bg-[#14532D]"></div>
       </div>
 
-      <div class="my-2.5 p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
-        <div>
-          <p class="text-[10px] font-bold text-amber-800 uppercase">Saldo Kredit Aktif</p>
-          <p id="tvModalMinCreditInfo" class="text-[11px] text-amber-700">Min. Rp 150 untuk dapat ONLINE</p>
-        </div>
-        <span id="tvModalSaldoCredit" class="text-lg font-extrabold text-amber-900">Rp 0</span>
-      </div>
-
-      <div class="grid grid-cols-2 gap-1.5 bg-gray-100 p-1 rounded-xl mb-3">
-        <button type="button" id="tabModalFormTopup"
-                class="py-2 rounded-lg text-xs font-bold bg-[#00880D] text-white transition">
-          + Ajukan Top Up
-        </button>
-        <button type="button" id="tabModalMutasiCredit"
-                class="py-2 rounded-lg text-xs font-semibold text-gray-600 transition">
-          📜 Riwayat &amp; Mutasi
-        </button>
-      </div>
-
-      <div id="contentModalFormTopup" class="flex-1 overflow-y-auto pr-1 space-y-3">
-        <div class="p-2.5 rounded-xl bg-blue-50 border border-blue-200 text-[11px] text-blue-900 leading-relaxed">
-          <span class="font-bold block mb-0.5">🏦 Tujuan Pembayaran Admin:</span>
-          <span id="tvInfoRekeningAdmin">Transfer ke DANA / Rekening Admin Becca Doloksanggul, lalu unggah bukti transfer di bawah ini.</span>
+      <div class="p-4 flex flex-col flex-1 overflow-hidden">
+        <div class="flex items-center justify-between pb-2.5 border-b border-zinc-100">
+          <div>
+            <h3 class="text-base font-bold text-zinc-900">💳 Dompet Kredit Mitra</h3>
+            <p id="tvModalCreditSubtitle" class="text-[11px] text-zinc-500">Potongan flat 3% tarif dasar (Rp 150 / trip, jauh maupun dekat)</p>
+          </div>
+          <button type="button" id="btnTutupModalCredit" class="text-zinc-400 hover:text-zinc-700 font-bold text-lg px-2">✕</button>
         </div>
 
-        <form id="driverTopupForm" class="space-y-3">
+        <div class="my-2.5 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
           <div>
-            <label class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-              Pilih Nominal (Minimal Rp 5.000 &amp; Kelipatannya)
-            </label>
-            <div class="grid grid-cols-3 gap-1.5 mb-2">
-              <button type="button" data-nominal="5000" class="drv-preset-topup py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-800 hover:border-[#00880D] hover:bg-green-50">
-                Rp 5.000
-              </button>
-              <button type="button" data-nominal="10000" class="drv-preset-topup py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-800 hover:border-[#00880D] hover:bg-green-50">
-                Rp 10.000
-              </button>
-              <button type="button" data-nominal="15000" class="drv-preset-topup py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-800 hover:border-[#00880D] hover:bg-green-50">
-                Rp 15.000
-              </button>
-              <button type="button" data-nominal="20000" class="drv-preset-topup py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-800 hover:border-[#00880D] hover:bg-green-50">
-                Rp 20.000
-              </button>
-              <button type="button" data-nominal="25000" class="drv-preset-topup py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-800 hover:border-[#00880D] hover:bg-green-50">
-                Rp 25.000
-              </button>
-              <button type="button" data-nominal="50000" class="drv-preset-topup py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-800 hover:border-[#00880D] hover:bg-green-50">
-                Rp 50.000
-              </button>
-            </div>
-            <input type="number" id="etDrvNominalTopup" required min="5000" step="5000" value="5000"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm font-extrabold text-[#00880D] focus:outline-none focus:border-[#00880D]" />
+            <p class="text-[10px] font-bold text-[#14532D] uppercase">Saldo Kredit Aktif</p>
+            <p id="tvModalMinCreditInfo" class="text-[11px] text-emerald-800">Min. Rp 150 untuk dapat ONLINE</p>
           </div>
+          <span id="tvModalSaldoCredit" class="text-lg font-extrabold text-[#14532D]">Rp 0</span>
+        </div>
 
-          <div>
-            <label for="selectDrvMetodeBayar" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-              Metode Pembayaran
-            </label>
-            <select id="selectDrvMetodeBayar"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-xs font-semibold text-gray-900 bg-white focus:outline-none focus:border-[#00880D]">
-              <option value="DANA / E-Wallet">DANA / E-Wallet</option>
-              <option value="Transfer Bank">Transfer Bank</option>
-              <option value="Tunai ke Admin">Tunai Langsung ke Admin</option>
-            </select>
-          </div>
-
-          <div id="boxUploadBuktiTopup">
-            <label for="fileBuktiTopup" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-              Foto Bukti Transfer / Pembayaran
-            </label>
-            <input type="file" id="fileBuktiTopup" accept="image/*"
-                   class="w-full text-xs text-gray-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-green-50 file:text-[#00880D] hover:file:bg-green-100 border border-gray-300 rounded-xl p-1.5" />
-            <div id="previewBuktiWrapper" class="hidden mt-2 relative">
-              <img id="imgPreviewBukti" src="" alt="Preview Bukti" class="w-full max-h-36 object-contain rounded-xl border border-gray-200 bg-gray-50" />
-            </div>
-          </div>
-
-          <div>
-            <label for="etDrvCatatanTopup" class="block text-[11px] font-bold text-gray-700 uppercase mb-1">
-              Catatan (Opsional)
-            </label>
-            <input type="text" id="etDrvCatatanTopup" placeholder="Misal: Transfer a.n. Budi Siregar"
-                   class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-xs text-gray-900 focus:outline-none focus:border-[#00880D]" />
-          </div>
-
-          <button type="submit" id="btnKirimRequestTopup"
-                  class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
-            Kirim Pengajuan Top Up ke Admin
+        <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-xl mb-3">
+          <button type="button" id="tabModalFormTopup"
+                  class="py-2 rounded-lg text-xs font-bold bg-[#14532D] text-white transition">
+            + Ajukan Top Up
           </button>
-        </form>
-      </div>
-
-      <div id="contentModalMutasiCredit" class="hidden flex-1 overflow-y-auto pr-1 space-y-3 text-xs">
-        <div>
-          <p class="font-bold text-gray-800 mb-1.5">Status Pengajuan Top Up Anda</p>
-          <div id="listDriverTopupRequests" class="space-y-2">
-            <p class="text-center text-gray-400 py-3">Belum ada pengajuan Top Up.</p>
-          </div>
+          <button type="button" id="tabModalMutasiCredit"
+                  class="py-2 rounded-lg text-xs font-semibold text-zinc-600 transition">
+            📜 Riwayat &amp; Mutasi
+          </button>
         </div>
 
-        <hr class="border-gray-100" />
+        <div id="contentModalFormTopup" class="flex-1 overflow-y-auto pr-1 space-y-3">
+          <div class="p-2.5 rounded-xl bg-zinc-900 text-white text-[11px] leading-relaxed">
+            <span class="font-bold text-amber-300 block mb-0.5">🏦 Tujuan Pembayaran Admin:</span>
+            <span id="tvInfoRekeningAdmin">Transfer ke DANA / Rekening Admin Becca Doloksanggul, lalu unggah bukti transfer di bawah ini.</span>
+          </div>
 
-        <div>
-          <p class="font-bold text-gray-800 mb-1.5">Mutasi Kredit (Top Up &amp; Potongan Flat 3%)</p>
-          <div id="listDriverCreditLogs" class="space-y-2">
-            <p class="text-center text-gray-400 py-3">Belum ada riwayat mutasi kredit.</p>
+          <form id="driverTopupForm" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">
+                Pilih Nominal (Minimal Rp 5.000 &amp; Kelipatannya)
+              </label>
+              <div class="grid grid-cols-3 gap-1.5 mb-2">
+                <button type="button" data-nominal="5000" class="drv-preset-topup py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-800 hover:border-[#14532D] hover:bg-emerald-50">
+                  Rp 5.000
+                </button>
+                <button type="button" data-nominal="10000" class="drv-preset-topup py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-800 hover:border-[#14532D] hover:bg-emerald-50">
+                  Rp 10.000
+                </button>
+                <button type="button" data-nominal="15000" class="drv-preset-topup py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-800 hover:border-[#14532D] hover:bg-emerald-50">
+                  Rp 15.000
+                </button>
+                <button type="button" data-nominal="20000" class="drv-preset-topup py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-800 hover:border-[#14532D] hover:bg-emerald-50">
+                  Rp 20.000
+                </button>
+                <button type="button" data-nominal="25000" class="drv-preset-topup py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-800 hover:border-[#14532D] hover:bg-emerald-50">
+                  Rp 25.000
+                </button>
+                <button type="button" data-nominal="50000" class="drv-preset-topup py-2 rounded-xl border border-zinc-200 text-xs font-bold text-zinc-800 hover:border-[#14532D] hover:bg-emerald-50">
+                  Rp 50.000
+                </button>
+              </div>
+              <input type="number" id="etDrvNominalTopup" required min="5000" step="5000" value="5000"
+                     class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-extrabold text-[#14532D] focus:outline-none focus:border-[#14532D]" />
+            </div>
+
+            <div>
+              <label for="selectDrvMetodeBayar" class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">
+                Metode Pembayaran
+              </label>
+              <select id="selectDrvMetodeBayar"
+                      class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 bg-white focus:outline-none focus:border-[#14532D]">
+                <option value="DANA / E-Wallet">DANA / E-Wallet</option>
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="Tunai ke Admin">Tunai Langsung ke Admin</option>
+              </select>
+            </div>
+
+            <div id="boxUploadBuktiTopup">
+              <label for="fileBuktiTopup" class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">
+                Foto Bukti Transfer / Pembayaran
+              </label>
+              <input type="file" id="fileBuktiTopup" accept="image/*"
+                     class="w-full text-xs text-zinc-700 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-[#14532D] hover:file:bg-emerald-100 border border-zinc-300 rounded-xl p-1.5" />
+              <div id="previewBuktiWrapper" class="hidden mt-2 relative">
+                <img id="imgPreviewBukti" src="" alt="Preview Bukti" class="w-full max-h-36 object-contain rounded-xl border border-zinc-200 bg-zinc-50" />
+              </div>
+            </div>
+
+            <div>
+              <label for="etDrvCatatanTopup" class="block text-[11px] font-bold text-zinc-700 uppercase mb-1">
+                Catatan (Opsional)
+              </label>
+              <input type="text" id="etDrvCatatanTopup" placeholder="Misal: Transfer a.n. Budi Siregar"
+                     class="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+            </div>
+
+            <button type="submit" id="btnKirimRequestTopup"
+                    class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-bold py-3 rounded-xl text-xs shadow-md transition">
+              Kirim Pengajuan Top Up ke Admin
+            </button>
+          </form>
+        </div>
+
+        <div id="contentModalMutasiCredit" class="hidden flex-1 overflow-y-auto pr-1 space-y-3 text-xs">
+          <div>
+            <p class="font-bold text-zinc-800 mb-1.5">Status Pengajuan Top Up Anda</p>
+            <div id="listDriverTopupRequests" class="space-y-2">
+              <p class="text-center text-zinc-400 py-3">Belum ada pengajuan Top Up.</p>
+            </div>
+          </div>
+
+          <hr class="border-zinc-100" />
+
+          <div>
+            <p class="font-bold text-zinc-800 mb-1.5">Mutasi Kredit (Top Up &amp; Potongan Flat 3%)</p>
+            <div id="listDriverCreditLogs" class="space-y-2">
+              <p class="text-center text-zinc-400 py-3">Belum ada riwayat mutasi kredit.</p>
+            </div>
           </div>
         </div>
       </div>
@@ -375,9 +400,9 @@
   <script>
     const DEFAULT_AVATAR_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-        <rect width="100" height="100" fill="#E5E7EB"/>
-        <circle cx="50" cy="38" r="18" fill="#9CA3AF"/>
-        <path d="M20 88 C20 66, 80 66, 80 88" fill="#9CA3AF"/>
+        <rect width="100" height="100" fill="#E4E4E7"/>
+        <circle cx="50" cy="38" r="18" fill="#71717A"/>
+        <path d="M20 88 C20 66, 80 66, 80 88" fill="#71717A"/>
       </svg>`
     );
 
@@ -407,11 +432,11 @@
             <img src="${safeFoto}"
                  onerror="handleAvatarError(this)"
                  alt="${nama}"
-                 style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid ${roleColor};box-shadow:0 3px 10px rgba(0,0,0,0.2);background:#f3f4f6;" />
+                 style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid ${roleColor};box-shadow:0 3px 10px rgba(0,0,0,0.25);background:#f4f4f5;" />
           </div>
-          <div style="font-size:13px;font-weight:800;color:#111827;line-height:1.25;">${nama}</div>
-          ${sub1 ? `<div style="font-size:11px;font-weight:700;color:#374151;margin-top:3px;">${sub1}</div>` : ""}
-          ${sub2 ? `<div style="font-size:10.5px;color:#6b7280;margin-top:2px;line-height:1.3;">${sub2}</div>` : ""}
+          <div style="font-size:13px;font-weight:800;color:#18181B;line-height:1.25;">${nama}</div>
+          ${sub1 ? `<div style="font-size:11px;font-weight:700;color:#3f3f46;margin-top:3px;">${sub1}</div>` : ""}
+          ${sub2 ? `<div style="font-size:10.5px;color:#71717a;margin-top:2px;line-height:1.3;">${sub2}</div>` : ""}
         </div>
       `;
     }
@@ -437,15 +462,16 @@
     function createPinIcon(colorHex, emoji) {
       return L.divIcon({
         className: "custom-div-icon",
-        html: `<div style="background:${colorHex};color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.38);cursor:pointer;">${emoji}</div>`,
+        html: `<div style="background:${colorHex};color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,0.42);cursor:pointer;">${emoji}</div>`,
         iconSize: [36, 36],
         iconAnchor: [18, 18]
       });
     }
 
-    const iconDriver = createPinIcon("#00880D", "🛺");
-    const iconJemput = createPinIcon("#1976D2", "🙋");
-    const iconTujuan = createPinIcon("#D32F2F", "🏁");
+    // Hijau Tua Humbahas (#14532D), Hitam Batak (#18181B), Merah Batak (#B91C1C)
+    const iconDriver = createPinIcon("#14532D", "🛺");
+    const iconJemput = createPinIcon("#18181B", "🙋");
+    const iconTujuan = createPinIcon("#B91C1C", "🏁");
 
     let isDriverOnline = false;
     let driverCreditBalance = Number(currentUser && currentUser.credit ? currentUser.credit : 0);
@@ -504,7 +530,6 @@
       });
     }
 
-    // Modal Ganti Foto Profil Driver
     document.getElementById("btnBukaProfilDriver").addEventListener("click", () => {
       document.getElementById("imgPreviewProfilDriver").src = formatDirectDrivePhoto(driverFotoUrl);
       document.getElementById("modalProfilDriver").classList.remove("hidden");
@@ -554,7 +579,6 @@
         document.getElementById("fileProfilDriver").value = "";
         compressedProfilBase64 = "";
 
-        // Perbarui sesi lokal
         try {
           const updatedSession = Object.assign({}, currentUser, { fotoProfilUrl: driverFotoUrl });
           if (typeof BeccaSession.saveUser === "function") {
@@ -575,7 +599,6 @@
       }
     });
 
-    // Upload Bukti Top Up
     document.getElementById("fileBuktiTopup").addEventListener("change", async (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) {
@@ -611,11 +634,11 @@
     function pindahTabModalCredit(tab) {
       const isForm = tab === "FORM";
       document.getElementById("tabModalFormTopup").className = isForm
-        ? "py-2 rounded-lg text-xs font-bold bg-[#00880D] text-white transition"
-        : "py-2 rounded-lg text-xs font-semibold text-gray-600 transition";
+        ? "py-2 rounded-lg text-xs font-bold bg-[#14532D] text-white transition"
+        : "py-2 rounded-lg text-xs font-semibold text-zinc-600 transition";
       document.getElementById("tabModalMutasiCredit").className = !isForm
-        ? "py-2 rounded-lg text-xs font-bold bg-[#00880D] text-white transition"
-        : "py-2 rounded-lg text-xs font-semibold text-gray-600 transition";
+        ? "py-2 rounded-lg text-xs font-bold bg-[#14532D] text-white transition"
+        : "py-2 rounded-lg text-xs font-semibold text-zinc-600 transition";
 
       document.getElementById("contentModalFormTopup").classList.toggle("hidden", !isForm);
       document.getElementById("contentModalMutasiCredit").classList.toggle("hidden", isForm);
@@ -703,15 +726,15 @@
 
       if (driverCreditBalance < biayaFlatTrip) {
         box.className = "px-2.5 py-1 rounded-xl bg-red-50 border border-red-300 text-right transition hover:bg-red-100";
-        tvSaldo.className = "text-xs font-extrabold text-red-700 mt-0.5";
+        tvSaldo.className = "text-xs font-extrabold text-[#B91C1C] mt-0.5";
         alertHabis.classList.remove("hidden");
       } else if (driverCreditBalance < biayaFlatTrip * 5) {
         box.className = "px-2.5 py-1 rounded-xl bg-amber-50 border border-amber-300 text-right transition hover:bg-amber-100";
         tvSaldo.className = "text-xs font-extrabold text-amber-800 mt-0.5";
         alertHabis.classList.add("hidden");
       } else {
-        box.className = "px-2.5 py-1 rounded-xl bg-green-50 border border-green-200 text-right transition hover:bg-green-100";
-        tvSaldo.className = "text-xs font-extrabold text-[#00880D] mt-0.5";
+        box.className = "px-2.5 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-right transition hover:bg-emerald-100";
+        tvSaldo.className = "text-xs font-extrabold text-[#14532D] mt-0.5";
         alertHabis.classList.add("hidden");
       }
 
@@ -719,20 +742,20 @@
         const reqListEl = document.getElementById("listDriverTopupRequests");
         reqListEl.innerHTML = "";
         if (topupRequests.length === 0) {
-          reqListEl.innerHTML = `<p class="text-center text-gray-400 py-3">Belum ada pengajuan Top Up.</p>`;
+          reqListEl.innerHTML = `<p class="text-center text-zinc-400 py-3">Belum ada pengajuan Top Up.</p>`;
         } else {
           topupRequests.forEach((rq) => {
             const st = (rq.statusRequest || "PENDING").toUpperCase();
             let badgeHtml = `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">MENUNGGU ADMIN</span>`;
-            if (st === "APPROVED") badgeHtml = `<span class="bg-green-100 text-[#00880D] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DISETUJUI</span>`;
-            if (st === "REJECTED") badgeHtml = `<span class="bg-red-100 text-red-700 text-[10px] font-extrabold px-2 py-0.5 rounded-md">DITOLAK</span>`;
+            if (st === "APPROVED") badgeHtml = `<span class="bg-emerald-100 text-[#14532D] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DISETUJUI</span>`;
+            if (st === "REJECTED") badgeHtml = `<span class="bg-red-100 text-[#B91C1C] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DITOLAK</span>`;
 
             const row = document.createElement("div");
-            row.className = "p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-2";
+            row.className = "p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2";
             row.innerHTML = `
               <div class="min-w-0">
-                <p class="font-bold text-gray-900">${formatRupiah(rq.nominal)} • ${rq.metodeBayar}</p>
-                <p class="text-[10px] text-gray-500 truncate">${rq.createdAt}${rq.catatan ? " • " + rq.catatan : ""}</p>
+                <p class="font-bold text-zinc-900">${formatRupiah(rq.nominal)} • ${rq.metodeBayar}</p>
+                <p class="text-[10px] text-zinc-500 truncate">${rq.createdAt}${rq.catatan ? " • " + rq.catatan : ""}</p>
               </div>
               <div class="shrink-0">${badgeHtml}</div>
             `;
@@ -745,19 +768,19 @@
         const listEl = document.getElementById("listDriverCreditLogs");
         listEl.innerHTML = "";
         if (logs.length === 0) {
-          listEl.innerHTML = `<p class="text-center text-gray-400 py-3">Belum ada riwayat mutasi kredit.</p>`;
+          listEl.innerHTML = `<p class="text-center text-zinc-400 py-3">Belum ada riwayat mutasi kredit.</p>`;
         } else {
           logs.forEach((lg) => {
             const isPlus = Number(lg.nominal) >= 0;
             const nominalText = (isPlus ? "+" : "-") + formatRupiah(Math.abs(lg.nominal));
             const row = document.createElement("div");
-            row.className = "p-2.5 rounded-xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-2";
+            row.className = "p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2";
             row.innerHTML = `
               <div class="min-w-0">
-                <p class="font-bold text-gray-800 truncate">${lg.keterangan}</p>
-                <p class="text-[10px] text-gray-500 mt-0.5">${lg.createdAt} • Sisa: ${formatRupiah(lg.saldoSesudah)}</p>
+                <p class="font-bold text-zinc-800 truncate">${lg.keterangan}</p>
+                <p class="text-[10px] text-zinc-500 mt-0.5">${lg.createdAt} • Sisa: ${formatRupiah(lg.saldoSesudah)}</p>
               </div>
-              <span class="font-extrabold shrink-0 ${isPlus ? "text-[#00880D]" : "text-red-600"}">
+              <span class="font-extrabold shrink-0 ${isPlus ? "text-[#14532D]" : "text-[#B91C1C]"}">
                 ${nominalText}
               </span>
             `;
@@ -884,7 +907,7 @@
     function updateMarkerDriver(lat, lng) {
       const popupHtml = buildProfilePopupHtml({
         roleLabel: "MITRA DRIVER BECCA",
-        roleColor: "#00880D",
+        roleColor: "#14532D",
         nama: currentUser.nama,
         fotoUrl: driverFotoUrl,
         sub1: `${driverPlatText} • ${driverRatingText}`,
@@ -946,12 +969,12 @@
 
       if (allowedOnline) {
         tvStatusBadge.textContent = "ONLINE";
-        tvStatusBadge.className = "text-xs font-extrabold text-[#00880D] tracking-wide";
+        tvStatusBadge.className = "text-xs font-extrabold text-[#14532D] tracking-wide";
         mulaiRadarGps();
         aktifkanWakeLock();
       } else {
         tvStatusBadge.textContent = "OFFLINE";
-        tvStatusBadge.className = "text-xs font-extrabold text-red-600 tracking-wide";
+        tvStatusBadge.className = "text-xs font-extrabold text-[#B91C1C] tracking-wide";
         hentikanRadarGps();
         matikanWakeLock();
       }
@@ -1053,12 +1076,12 @@
       if (isDriverOnline && driverCreditBalance >= biayaFlatTrip) {
         pulse.classList.remove("hidden");
         title.textContent = "Mencari Penumpang di Doloksanggul...";
-        title.className = "text-sm font-bold text-[#00880D]";
+        title.className = "text-sm font-bold text-[#14532D]";
         sub.textContent = `GPS aktif memancarkan lokasi. Potongan kredit flat ${formatRupiah(biayaFlatTrip)} per trip selesai.`;
       } else {
         pulse.classList.add("hidden");
         title.textContent = "Anda Sedang Offline";
-        title.className = "text-sm font-bold text-gray-800";
+        title.className = "text-sm font-bold text-zinc-900";
         sub.textContent = driverCreditBalance < biayaFlatTrip
           ? `Ajukan Top Up Kredit (min. Rp 5.000) agar saldo minimal ${formatRupiah(biayaFlatTrip)} untuk ONLINE.`
           : "Geser tombol di atas menjadi ONLINE untuk mulai memancarkan GPS dan menerima pesanan.";
@@ -1095,8 +1118,8 @@
       document.getElementById("imgActivePelanggan").src = formatDirectDrivePhoto(trip.pelangganFotoUrl);
       document.getElementById("tvActiveTripTarif").textContent = formatRupiah(trip.tarifTotal);
       document.getElementById("tvActivePelanggan").textContent = `Penumpang: ${trip.pelangganNama}`;
-      document.getElementById("tvActiveJemput").innerHTML = `<span class="text-green-600 font-bold">●</span> Jemput: ${trip.jemputAlamat}`;
-      document.getElementById("tvActiveTujuan").innerHTML = `<span class="text-red-600 font-bold">●</span> Tujuan: ${trip.tujuanAlamat}`;
+      document.getElementById("tvActiveJemput").innerHTML = `<span class="text-[#14532D] font-bold">●</span> Jemput: ${trip.jemputAlamat}`;
+      document.getElementById("tvActiveTujuan").innerHTML = `<span class="text-[#B91C1C] font-bold">●</span> Tujuan: ${trip.tujuanAlamat}`;
 
       const btnChat = document.getElementById("btnChatPelanggan");
       if (trip.pelangganNoHp) {
@@ -1115,22 +1138,22 @@
 
       if (status === "ACCEPTED") {
         badge.textContent = "1. MENUJU TITIK JEMPUT";
-        badge.className = "text-[11px] font-extrabold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md";
+        badge.className = "text-[11px] font-extrabold text-white bg-[#18181B] px-2.5 py-0.5 rounded-md";
         navLabel.textContent = "Navigasi Jemput";
-        btnNav.className = "bg-orange-600 hover:bg-orange-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5";
+        btnNav.className = "bg-[#18181B] hover:bg-zinc-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5";
         btnNav.href = `https://www.google.com/maps/dir/?api=1&destination=${trip.jemputLat},${trip.jemputLng}&travelmode=driving`;
 
         btnAksi.textContent = "Penumpang Sudah Naik";
-        btnAksi.className = "w-full bg-blue-600 hover:bg-blue-700 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition";
+        btnAksi.className = "w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition";
       } else if (status === "PICKED_UP") {
         badge.textContent = "2. MENGANTAR KE TUJUAN";
-        badge.className = "text-[11px] font-extrabold text-[#00880D] bg-green-50 px-2.5 py-0.5 rounded-md";
+        badge.className = "text-[11px] font-extrabold text-white bg-[#14532D] px-2.5 py-0.5 rounded-md";
         navLabel.textContent = "Navigasi Tujuan";
-        btnNav.className = "bg-sky-600 hover:bg-sky-700 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5";
+        btnNav.className = "bg-[#18181B] hover:bg-zinc-800 text-white font-bold py-2.5 px-3 rounded-xl text-xs text-center shadow transition flex items-center justify-center gap-1.5";
         btnNav.href = `https://www.google.com/maps/dir/?api=1&destination=${trip.tujuanLat},${trip.tujuanLng}&travelmode=driving`;
 
         btnAksi.textContent = "Selesaikan Perjalanan";
-        btnAksi.className = "w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition";
+        btnAksi.className = "w-full bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition";
       }
 
       gambarMarkerDanRuteTrip(trip);
@@ -1222,7 +1245,7 @@
     async function gambarMarkerDanRuteTrip(trip) {
       const pelPopupHtml = buildProfilePopupHtml({
         roleLabel: "PENUMPANG BECCA",
-        roleColor: "#1976D2",
+        roleColor: "#18181B",
         nama: trip.pelangganNama || "Penumpang",
         fotoUrl: trip.pelangganFotoUrl,
         sub1: trip.pelangganNoHp ? `HP: ${trip.pelangganNoHp}` : "Titik Penjemputan",
@@ -1261,9 +1284,9 @@
           if (json && json.routes && json.routes.length > 0) {
             const coords = json.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
             tripRouteLayer = L.polyline(coords, {
-              color: "#1976D2",
+              color: "#14532D",
               weight: 5,
-              opacity: 0.85
+              opacity: 0.88
             }).addTo(map);
             map.fitBounds(tripRouteLayer.getBounds(), { padding: [110, 140] });
             return;
