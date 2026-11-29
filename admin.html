@@ -32,7 +32,7 @@
 
   <style>
     #adminMap {
-      height: 350px;
+      height: 340px;
       width: 100%;
       z-index: 1;
     }
@@ -51,7 +51,7 @@
 </head>
 <body class="bg-zinc-100 min-h-screen text-zinc-900 select-none pb-12">
 
-  <!-- TOAST NOTIFIKASI PENGANTI ALERT() -->
+  <!-- TOAST NOTIFIKASI -->
   <div id="toastAdmin" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[3000] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center justify-between gap-3 transition-all">
     <span id="toastAdminText" class="leading-relaxed">Notifikasi</span>
     <button type="button" id="btnCloseToast" class="text-sm opacity-80 hover:opacity-100 px-1">✕</button>
@@ -101,6 +101,25 @@
 
   <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
 
+    <!-- BANNER PERINGATAN PENGAJUAN MITRA BARU (MUNCUL OTOMATIS JIKA ADA PENDING) -->
+    <div id="bannerPendingMitra" class="hidden p-3.5 rounded-2xl bg-[#B91C1C] text-white shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5">
+        <span class="text-xl">🔔</span>
+        <div>
+          <p id="tvBannerPendingTitle" class="text-xs sm:text-sm font-extrabold">
+            Ada Pengajuan Mitra Driver Baru Menunggu Verifikasi!
+          </p>
+          <p class="text-[11px] text-red-100">
+            Periksa kelengkapan foto KTP &amp; unit becak lalu setujui agar mitra dapat beroperasi.
+          </p>
+        </div>
+      </div>
+      <button type="button" id="btnBukaTabPendingDriver"
+              class="px-3.5 py-2 rounded-xl bg-white text-[#B91C1C] hover:bg-zinc-100 font-extrabold text-xs shadow-xs shrink-0 transition">
+        Lihat Pengajuan →
+      </button>
+    </div>
+
     <!-- RINGKASAN KPI -->
     <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
       <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-zinc-200">
@@ -121,7 +140,7 @@
         <p class="text-[10.5px] text-zinc-500 mt-0.5">Akumulasi potongan kredit</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-3.5 shadow-xs border border-zinc-200">
+      <div id="cardKpiPending" class="bg-white rounded-2xl p-3.5 shadow-xs border border-zinc-200 cursor-pointer hover:border-[#B91C1C] transition">
         <p class="text-[10.5px] font-bold text-zinc-500 uppercase">Menunggu Verifikasi</p>
         <p id="statPendingTotal" class="text-xl font-extrabold text-[#B91C1C] mt-1">0</p>
         <p id="statPendingDetail" class="text-[10.5px] text-zinc-500 mt-0.5">0 Driver • 0 Top Up</p>
@@ -283,7 +302,7 @@
 
   </main>
 
-  <!-- MODAL KONFIRMASI KUSTOM PENGGANTI CONFIRM() -->
+  <!-- MODAL KONFIRMASI KUSTOM -->
   <div id="modalKonfirmasiAdmin" class="hidden fixed inset-0 z-[2500] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
       <div class="h-1.5 w-full flex">
@@ -379,7 +398,7 @@
 
   <script src="./js/api.js"></script>
   <script>
-    // 1. SISTEM TOAST & MODAL KONFIRMASI KUSTOM (BEBAS BLOKIR WEBVIEW)
+    // 1. TOAST & MODAL KONFIRMASI KUSTOM
     let toastTimer = null;
     function showToast(message, type = "success") {
       const box = document.getElementById("toastAdmin");
@@ -432,17 +451,16 @@
       }
     });
 
-    // 2. UTILITAS DATA & FORMAT
-    function formatRupiahSafe(val) {
-      if (typeof formatRupiah === "function") return formatRupiah(val);
-      const num = parseNumericValue(val);
-      return "Rp " + num.toLocaleString("id-ID");
-    }
-
+    // 2. UTILITAS NORMALISASI DATA MITRA DRIVER
     function parseNumericValue(val) {
       if (typeof val === "number") return isNaN(val) ? 0 : val;
       const cleaned = String(val || "0").replace(/[^0-9-]/g, "");
       return Number(cleaned) || 0;
+    }
+
+    function formatRupiahSafe(val) {
+      if (typeof formatRupiah === "function") return formatRupiah(val);
+      return "Rp " + parseNumericValue(val).toLocaleString("id-ID");
     }
 
     function escapeHtml(str) {
@@ -464,6 +482,116 @@
       return str;
     }
 
+    function normalisasiStatusVerifikasi(raw) {
+      const kandidat = [
+        raw.statusVerifikasi,
+        raw.status_verifikasi,
+        raw.verifikasi,
+        raw.approvalStatus,
+        raw.statusApproval
+      ];
+
+      for (const item of kandidat) {
+        const val = String(item || "").trim().toUpperCase();
+        if (["PENDING", "MENUNGGU", "NEW", "BARU", "UNVERIFIED"].includes(val)) return "PENDING";
+        if (["APPROVED", "DISETUJUI", "ACTIVE", "AKTIF", "VERIFIED"].includes(val)) return "APPROVED";
+        if (["REJECTED", "DITOLAK", "NONAKTIF", "BANNED", "SUSPENDED"].includes(val)) return "REJECTED";
+      }
+
+      // Cek kolom 'status' hanya jika nilainya jelas merupakan status verifikasi (bukan ONLINE/OFFLINE)
+      const fallbackSt = String(raw.status || "").trim().toUpperCase();
+      if (["PENDING", "MENUNGGU", "BARU"].includes(fallbackSt)) return "PENDING";
+      if (["APPROVED", "DISETUJUI"].includes(fallbackSt)) return "APPROVED";
+      if (["REJECTED", "DITOLAK"].includes(fallbackSt)) return "REJECTED";
+
+      return "PENDING";
+    }
+
+    function normalisasiObjekDriver(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const driverId = String(raw.driverId || raw.driver_id || raw.idDriver || raw.userId || raw.id || "").trim();
+      const userId = String(raw.userId || raw.user_id || driverId).trim();
+
+      return {
+        ...raw,
+        driverId: driverId,
+        userId: userId,
+        nama: String(raw.nama || raw.namaLengkap || raw.nama_lengkap || raw.name || "Calon Mitra Driver").trim(),
+        noHp: String(raw.noHp || raw.no_hp || raw.hp || raw.telepon || "-").trim(),
+        platBecak: String(raw.platBecak || raw.plat_becak || raw.noPlat || raw.plat || "-").trim(),
+        jenisBecak: String(raw.jenisBecak || raw.jenis_becak || raw.kendaraan || "Becak").trim(),
+        statusVerifikasi: normalisasiStatusVerifikasi(raw),
+        statusOnline: String(raw.statusOnline || raw.status_online || "OFFLINE").trim().toUpperCase(),
+        credit: parseNumericValue(raw.credit !== undefined ? raw.credit : (raw.saldoKredit || raw.saldo || 0)),
+        ratingAvg: Number(raw.ratingAvg || raw.rating || 5.0) || 5.0,
+        lat: Number(raw.lat || raw.latitude || 0) || 0,
+        lng: Number(raw.lng || raw.longitude || 0) || 0,
+        fotoProfilUrl: String(raw.fotoProfilUrl || raw.foto_profil_url || raw.fotoProfil || raw.foto_profil || "").trim(),
+        fotoKtpUrl: String(raw.fotoKtpUrl || raw.foto_ktp_url || raw.fotoKtp || raw.foto_ktp || "").trim(),
+        fotoBecakUrl: String(raw.fotoBecakUrl || raw.foto_becak_url || raw.fotoBecak || raw.foto_becak || "").trim(),
+        createdAt: String(raw.createdAt || raw.tanggalDaftar || raw.tanggal || "").trim()
+      };
+    }
+
+    function ekstrakSemuaDriver(d) {
+      const gabungan = [];
+      const sumberArray = [
+        d.drivers,
+        d.driverList,
+        d.allDrivers,
+        d.pendingDrivers,
+        d.mitra,
+        d.mitraDrivers
+      ];
+
+      sumberArray.forEach((arr) => {
+        if (Array.isArray(arr)) {
+          arr.forEach((item) => {
+            const norm = normalisasiObjekDriver(item);
+            if (norm) gabungan.push(norm);
+          });
+        }
+      });
+
+      // Jika backend juga mengirim daftar users, ambil yang role === DRIVER
+      if (Array.isArray(d.users)) {
+        d.users.forEach((u) => {
+          if (String(u.role || "").trim().toUpperCase() === "DRIVER") {
+            const norm = normalisasiObjekDriver(u);
+            if (norm) gabungan.push(norm);
+          }
+        });
+      }
+
+      // Hilangkan duplikat berdasarkan driverId / userId / noHp
+      const mapUnik = new Map();
+      gabungan.forEach((drv) => {
+        const kunci = drv.driverId || drv.userId || drv.noHp;
+        if (!kunci) return;
+        if (!mapUnik.has(kunci)) {
+          mapUnik.set(kunci, drv);
+        } else {
+          // Gabungkan kelengkapan foto/plat jika salah satu sumber lebih lengkap
+          const existing = mapUnik.get(kunci);
+          mapUnik.set(kunci, {
+            ...existing,
+            ...drv,
+            platBecak: drv.platBecak !== "-" ? drv.platBecak : existing.platBecak,
+            fotoProfilUrl: drv.fotoProfilUrl || existing.fotoProfilUrl,
+            fotoKtpUrl: drv.fotoKtpUrl || existing.fotoKtpUrl,
+            fotoBecakUrl: drv.fotoBecakUrl || existing.fotoBecakUrl
+          });
+        }
+      });
+
+      // Urutkan agar status PENDING selalu tampil paling atas
+      return Array.from(mapUnik.values()).sort((a, b) => {
+        if (a.statusVerifikasi === "PENDING" && b.statusVerifikasi !== "PENDING") return -1;
+        if (a.statusVerifikasi !== "PENDING" && b.statusVerifikasi === "PENDING") return 1;
+        return 0;
+      });
+    }
+
     // 3. CEK SESI ADMIN
     const currentUser = (typeof BeccaSession !== "undefined")
       ? BeccaSession.requireRole("ADMIN")
@@ -473,7 +601,7 @@
       document.getElementById("tvAdminNama").textContent = `Admin: ${currentUser.nama} • Becca Doloksanggul`;
     }
 
-    // 4. INISIALISASI PETA DENGAN PENGAMAN TRY-CATCH
+    // 4. INISIALISASI PETA
     let adminMap = null;
     let driverMarkersLayer = null;
 
@@ -510,24 +638,42 @@
     let filteredTopups = [];
     let cachedOrders = [];
 
-    // 5. NAVIGASI TAB
-    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        document.querySelectorAll(".admin-tab-btn").forEach((b) => {
-          b.className = b.dataset.tab === target
-            ? "admin-tab-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#18181B] text-white transition"
-            : "admin-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 transition";
-        });
-
-        ["RADAR", "DRIVER", "TOPUP", "TARIF"].forEach((t) => {
-          document.getElementById(`secTab${t}`).classList.toggle("hidden", t !== target);
-        });
-
-        if (target === "RADAR" && adminMap) {
-          setTimeout(() => adminMap.invalidateSize(), 150);
-        }
+    // 5. FUNGSI PINDAH TAB
+    function bukaTabAdmin(targetTab) {
+      document.querySelectorAll(".admin-tab-btn").forEach((b) => {
+        b.className = b.dataset.tab === targetTab
+          ? "admin-tab-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-[#18181B] text-white transition"
+          : "admin-tab-btn py-2.5 px-3 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 transition";
       });
+
+      ["RADAR", "DRIVER", "TOPUP", "TARIF"].forEach((t) => {
+        document.getElementById(`secTab${t}`).classList.toggle("hidden", t !== targetTab);
+      });
+
+      if (targetTab === "RADAR" && adminMap) {
+        setTimeout(() => adminMap.invalidateSize(), 150);
+      }
+    }
+
+    document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => bukaTabAdmin(btn.dataset.tab));
+    });
+
+    document.getElementById("btnBukaTabPendingDriver").addEventListener("click", () => {
+      document.getElementById("filterStatusDriver").value = "PENDING";
+      renderDaftarDriver();
+      bukaTabAdmin("DRIVER");
+    });
+
+    document.getElementById("cardKpiPending").addEventListener("click", () => {
+      const hasPendingDriver = cachedDrivers.some((x) => x.statusVerifikasi === "PENDING");
+      if (hasPendingDriver) {
+        document.getElementById("filterStatusDriver").value = "PENDING";
+        renderDaftarDriver();
+        bukaTabAdmin("DRIVER");
+      } else {
+        bukaTabAdmin("TOPUP");
+      }
     });
 
     // 6. MODAL PRATINJAU FOTO & ADJUST CREDIT
@@ -599,7 +745,7 @@
       }
     });
 
-    // 7. EVENT DELEGATION UNTUK TOMBOL DI DAFTAR MITRA DRIVER
+    // 7. EVENT DELEGATION TOMBOL MITRA DRIVER
     document.getElementById("listAdminDrivers").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
@@ -609,8 +755,9 @@
       if (!drv) return;
 
       const action = btn.dataset.action;
-      const dId = String(drv.driverId || drv.id || drv.userId || "").trim();
-      const nama = drv.nama || "Mitra Driver";
+      const dId = drv.driverId;
+      const uId = drv.userId;
+      const nama = drv.nama;
 
       if (action === "preview-photo") {
         const jenis = btn.dataset.jenis || "Dokumen";
@@ -636,24 +783,26 @@
           confirmText: isApprove ? "✓ Ya, Setujui" : "✕ Ya, Tolak",
           danger: !isApprove,
           onConfirm: async () => {
-            showToast("Memproses perubahan status driver...", "info");
+            showToast("Memproses perubahan status mitra...", "info");
             const res = await callBeccaApi("verify_driver", {
               driverId: dId,
-              userId: drv.userId || dId,
-              status: statusBaru
+              userId: uId,
+              noHp: drv.noHp,
+              status: statusBaru,
+              statusVerifikasi: statusBaru
             });
             if (res.success) {
               showToast(res.message || `Status ${nama} diperbarui menjadi ${statusBaru}.`, "success");
               muatDataAdmin();
             } else {
-              showToast(res.message || "Gagal memverifikasi driver.", "error");
+              showToast(res.message || "Gagal memverifikasi mitra.", "error");
             }
           }
         });
       }
     });
 
-    // 8. EVENT DELEGATION UNTUK TOMBOL DI DAFTAR TOP UP
+    // 8. EVENT DELEGATION TOMBOL TOP UP
     document.getElementById("listAdminTopups").addEventListener("click", (e) => {
       const btn = e.target.closest("[data-action]");
       if (!btn) return;
@@ -709,28 +858,24 @@
       driverMarkersLayer.clearLayers();
 
       drivers.forEach((drv) => {
-        const lat = Number(drv.lat || 0);
-        const lng = Number(drv.lng || 0);
-        if (!lat || !lng) return;
-
-        const stOnline = String(drv.statusOnline || "").toUpperCase();
-        const isOnline = stOnline === "ONLINE" || stOnline === "BUSY";
-        const foto = formatDirectDrivePhoto(drv.fotoProfilUrl || drv.fotoProfil);
+        if (!drv.lat || !drv.lng) return;
+        const isOnline = drv.statusOnline === "ONLINE" || drv.statusOnline === "BUSY";
+        const foto = formatDirectDrivePhoto(drv.fotoProfilUrl);
 
         const popupHtml = `
           <div style="min-width:190px;text-align:center;font-family:system-ui,sans-serif;padding:4px;">
             <span style="display:inline-block;background:${isOnline ? "#14532D" : "#71717A"};color:#fff;font-size:10px;font-weight:800;padding:2px 8px;border-radius:999px;margin-bottom:6px;">
-              ${escapeHtml(stOnline || "OFFLINE")}
+              ${escapeHtml(drv.statusOnline)}
             </span>
             <img src="${foto}" onerror="handleAvatarError(this)"
                  style="width:64px;height:64px;border-radius:50%;object-fit:cover;margin:0 auto 6px;border:2.5px solid #14532D;" />
             <div style="font-size:13px;font-weight:800;color:#18181B;">${escapeHtml(drv.nama)}</div>
-            <div style="font-size:11px;color:#3f3f46;font-weight:700;">${escapeHtml(drv.platBecak || "-")}</div>
-            <div style="font-size:11px;color:#14532D;font-weight:800;margin-top:2px;">Kredit: ${formatRupiahSafe(drv.credit || 0)}</div>
+            <div style="font-size:11px;color:#3f3f46;font-weight:700;">${escapeHtml(drv.platBecak)}</div>
+            <div style="font-size:11px;color:#14532D;font-weight:800;margin-top:2px;">Kredit: ${formatRupiahSafe(drv.credit)}</div>
           </div>
         `;
 
-        L.marker([lat, lng], { icon: createDriverPinIcon(isOnline) })
+        L.marker([drv.lat, drv.lng], { icon: createDriverPinIcon(isOnline) })
           .bindPopup(popupHtml)
           .addTo(driverMarkersLayer);
       });
@@ -742,65 +887,63 @@
 
       filteredDrivers = cachedDrivers.filter((d) => {
         if (filter === "ALL") return true;
-        const st = String(d.statusVerifikasi || d.status || "PENDING").toUpperCase();
-        return st === filter;
+        return d.statusVerifikasi === filter;
       });
 
       if (filteredDrivers.length === 0) {
-        container.innerHTML = `<p class="text-center text-zinc-400 py-6">Tidak ada data mitra driver pada filter ini.</p>`;
+        container.innerHTML = `<p class="text-center text-zinc-400 py-6">Tidak ada data mitra driver pada filter "${escapeHtml(filter)}".</p>`;
         return;
       }
 
       container.innerHTML = "";
       filteredDrivers.forEach((drv, idx) => {
-        const stVerif = String(drv.statusVerifikasi || drv.status || "PENDING").toUpperCase();
-        const stOnline = String(drv.statusOnline || "OFFLINE").toUpperCase();
-        const fotoProfil = drv.fotoProfilUrl || drv.fotoProfil || "";
-        const fotoKtp = drv.fotoKtpUrl || drv.fotoKtp || "";
-        const fotoBecak = drv.fotoBecakUrl || drv.fotoBecak || "";
+        const stVerif = drv.statusVerifikasi;
 
-        let badgeVerif = `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">PENDING</span>`;
-        if (stVerif === "APPROVED") badgeVerif = `<span class="bg-emerald-100 text-[#14532D] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DISETUJUI</span>`;
-        if (stVerif === "REJECTED") badgeVerif = `<span class="bg-red-100 text-[#B91C1C] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DITOLAK</span>`;
+        let badgeVerif = `<span class="bg-amber-100 text-amber-800 border border-amber-300 text-[10px] font-extrabold px-2 py-0.5 rounded-md">⏳ PENDING</span>`;
+        if (stVerif === "APPROVED") badgeVerif = `<span class="bg-emerald-100 text-[#14532D] border border-emerald-300 text-[10px] font-extrabold px-2 py-0.5 rounded-md">✓ DISETUJUI</span>`;
+        if (stVerif === "REJECTED") badgeVerif = `<span class="bg-red-100 text-[#B91C1C] border border-red-300 text-[10px] font-extrabold px-2 py-0.5 rounded-md">✕ DITOLAK</span>`;
 
         const card = document.createElement("div");
-        card.className = "p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2.5";
+        card.className = stVerif === "PENDING"
+          ? "p-3.5 rounded-2xl bg-amber-50/60 border-2 border-amber-300 space-y-2.5"
+          : "p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2.5";
+
         card.innerHTML = `
           <div class="flex items-start justify-between gap-2.5">
             <div class="flex items-center gap-3 min-w-0">
-              <img src="${formatDirectDrivePhoto(fotoProfil)}"
+              <img src="${formatDirectDrivePhoto(drv.fotoProfilUrl)}"
                    onerror="handleAvatarError(this)"
                    data-action="preview-photo"
                    data-idx="${idx}"
                    data-jenis="Foto Profil"
-                   data-url="${escapeHtml(fotoProfil)}"
+                   data-url="${escapeHtml(drv.fotoProfilUrl)}"
                    class="w-12 h-12 rounded-full object-cover border-2 border-[#14532D] cursor-pointer shrink-0 bg-white" />
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <p class="font-extrabold text-zinc-900 text-sm truncate">${escapeHtml(drv.nama)}</p>
                   ${badgeVerif}
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${stOnline === "ONLINE" ? "bg-[#14532D] text-white" : "bg-zinc-200 text-zinc-700"}">
-                    ${escapeHtml(stOnline)}
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${drv.statusOnline === "ONLINE" ? "bg-[#14532D] text-white" : "bg-zinc-200 text-zinc-700"}">
+                    ${escapeHtml(drv.statusOnline)}
                   </span>
                 </div>
                 <p class="text-[11px] text-zinc-600 mt-0.5">
-                  HP: <b>${escapeHtml(drv.noHp || "-")}</b> • Plat: <b>${escapeHtml(drv.platBecak || "-")}</b> (${escapeHtml(drv.jenisBecak || "Becak")})
+                  HP: <b>${escapeHtml(drv.noHp)}</b> • Plat: <b>${escapeHtml(drv.platBecak)}</b> (${escapeHtml(drv.jenisBecak)})
                 </p>
                 <p class="text-[11px] font-extrabold text-[#14532D] mt-0.5">
-                  Saldo Kredit: ${formatRupiahSafe(drv.credit || 0)} • Rating: ★ ${Number(drv.ratingAvg || 5.0).toFixed(1)}
+                  Saldo Kredit: ${formatRupiahSafe(drv.credit)} • Rating: ★ ${drv.ratingAvg.toFixed(1)}
                 </p>
               </div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-zinc-200">
-            ${fotoKtp ? `<button type="button" data-action="preview-photo" data-idx="${idx}" data-jenis="KTP" data-url="${escapeHtml(fotoKtp)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-300 text-[11px] font-bold text-zinc-800 hover:bg-zinc-100">🪪 Lihat KTP</button>` : ""}
-            ${fotoBecak ? `<button type="button" data-action="preview-photo" data-idx="${idx}" data-jenis="Unit Becak" data-url="${escapeHtml(fotoBecak)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-300 text-[11px] font-bold text-zinc-800 hover:bg-zinc-100">🛺 Lihat Becak</button>` : ""}
+            ${drv.fotoKtpUrl ? `<button type="button" data-action="preview-photo" data-idx="${idx}" data-jenis="KTP" data-url="${escapeHtml(drv.fotoKtpUrl)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-300 text-[11px] font-bold text-zinc-800 hover:bg-zinc-100">🪪 Lihat KTP</button>` : ""}
+            ${drv.fotoBecakUrl ? `<button type="button" data-action="preview-photo" data-idx="${idx}" data-jenis="Unit Becak" data-url="${escapeHtml(drv.fotoBecakUrl)}" class="px-2.5 py-1.5 rounded-lg bg-white border border-zinc-300 text-[11px] font-bold text-zinc-800 hover:bg-zinc-100">🛺 Lihat Becak</button>` : ""}
             <button type="button" data-action="adjust-credit" data-idx="${idx}"
                     class="px-2.5 py-1.5 rounded-lg bg-[#18181B] text-white text-[11px] font-bold hover:bg-zinc-800">
               💳 + Kredit Manual
             </button>
-            ${stVerif !== "APPROVED" ? `<button type="button" data-action="verify-driver" data-idx="${idx}" data-status="APPROVED" class="px-3 py-1.5 rounded-lg bg-[#14532D] hover:bg-[#0F3D21] text-white text-[11px] font-extrabold">✓ Setujui</button>` : ""}
+            ${stVerif !== "APPROVED" ? `<button type="button" data-action="verify-driver" data-idx="${idx}" data-status="APPROVED" class="px-3 py-1.5 rounded-lg bg-[#14532D] hover:bg-[#0F3D21] text-white text-[11px] font-extrabold">✓ Setujui Mitra</button>` : ""}
             ${stVerif !== "REJECTED" ? `<button type="button" data-action="verify-driver" data-idx="${idx}" data-status="REJECTED" class="px-3 py-1.5 rounded-lg bg-[#B91C1C] hover:bg-red-800 text-white text-[11px] font-extrabold">✕ Tolak / Nonaktifkan</button>` : ""}
           </div>
         `;
@@ -814,7 +957,7 @@
 
       filteredTopups = cachedTopups.filter((tp) => {
         if (filter === "ALL") return true;
-        const st = String(tp.statusRequest || tp.status || "PENDING").toUpperCase();
+        const st = String(tp.statusRequest || tp.status || "PENDING").trim().toUpperCase();
         return st === filter;
       });
 
@@ -825,7 +968,7 @@
 
       container.innerHTML = "";
       filteredTopups.forEach((tp, idx) => {
-        const st = String(tp.statusRequest || tp.status || "PENDING").toUpperCase();
+        const st = String(tp.statusRequest || tp.status || "PENDING").trim().toUpperCase();
         let badge = `<span class="bg-amber-100 text-amber-800 text-[10px] font-extrabold px-2 py-0.5 rounded-md">PENDING</span>`;
         if (st === "APPROVED") badge = `<span class="bg-emerald-100 text-[#14532D] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DISETUJUI</span>`;
         if (st === "REJECTED") badge = `<span class="bg-red-100 text-[#B91C1C] text-[10px] font-extrabold px-2 py-0.5 rounded-md">DITOLAK</span>`;
@@ -924,13 +1067,13 @@
       }
 
       const d = res.data;
-      cachedDrivers = Array.isArray(d.drivers) ? d.drivers : (Array.isArray(d.mitra) ? d.mitra : []);
+      cachedDrivers = ekstrakSemuaDriver(d);
       cachedTopups = Array.isArray(d.topupRequests) ? d.topupRequests : (Array.isArray(d.topups) ? d.topups : []);
       cachedOrders = Array.isArray(d.orders) ? d.orders : [];
 
-      const onlineCount = cachedDrivers.filter((x) => ["ONLINE", "BUSY"].includes(String(x.statusOnline || "").toUpperCase())).length;
-      const pendingDrivers = cachedDrivers.filter((x) => String(x.statusVerifikasi || x.status || "PENDING").toUpperCase() === "PENDING").length;
-      const pendingTopups = cachedTopups.filter((x) => String(x.statusRequest || x.status || "PENDING").toUpperCase() === "PENDING").length;
+      const onlineCount = cachedDrivers.filter((x) => ["ONLINE", "BUSY"].includes(x.statusOnline)).length;
+      const pendingDrivers = cachedDrivers.filter((x) => x.statusVerifikasi === "PENDING").length;
+      const pendingTopups = cachedTopups.filter((x) => String(x.statusRequest || x.status || "PENDING").trim().toUpperCase() === "PENDING").length;
       const completedOrders = cachedOrders.filter((x) => String(x.statusOrder || "").toUpperCase() === "COMPLETED");
 
       document.getElementById("statDriverOnline").textContent = `${onlineCount} / ${cachedDrivers.length}`;
@@ -939,6 +1082,15 @@
       document.getElementById("statPendapatanFee").textContent = formatRupiahSafe(d.totalFee || 0);
       document.getElementById("statPendingTotal").textContent = pendingDrivers + pendingTopups;
       document.getElementById("statPendingDetail").textContent = `${pendingDrivers} Driver • ${pendingTopups} Top Up`;
+
+      // Tampilkan banner merah mencolok di layar utama jika ada pengajuan mitra baru
+      const bannerMitra = document.getElementById("bannerPendingMitra");
+      if (pendingDrivers > 0) {
+        document.getElementById("tvBannerPendingTitle").textContent = `Ada ${pendingDrivers} Pengajuan Mitra Driver Baru Menunggu Verifikasi!`;
+        bannerMitra.classList.remove("hidden");
+      } else {
+        bannerMitra.classList.add("hidden");
+      }
 
       const badgeDrv = document.getElementById("badgeTabDriver");
       badgeDrv.textContent = pendingDrivers;
