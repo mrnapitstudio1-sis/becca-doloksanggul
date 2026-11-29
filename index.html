@@ -5,154 +5,190 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Masuk - Becca Doloksanggul</title>
 
-  <!-- Konfigurasi PWA & Ikon Layar Utama -->
   <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#00880D" />
+  <meta name="theme-color" content="#14532D" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen flex flex-col justify-center items-center p-4">
+<body class="bg-zinc-100 min-h-screen flex flex-col justify-center px-4 py-6 select-none">
 
-  <div class="w-full max-w-md bg-white rounded-2xl shadow-lg overflow-hidden">
-    <!-- Header Hijau Khas Becca -->
-    <div class="bg-[#00880D] px-6 py-8 text-center text-white">
-      <img src="./icon.png" alt="Logo Becca Doloksanggul"
-           class="w-24 h-24 mx-auto rounded-2xl shadow-md border-2 border-white/30 object-cover mb-3" />
-      <h1 class="text-2xl font-bold tracking-wide">Becca Doloksanggul</h1>
-      <p class="text-green-100 text-xs mt-1">Layanan Becak Online Kabupaten Humbang Hasundutan</p>
+  <div class="w-full max-w-md mx-auto bg-white rounded-2xl shadow-xl overflow-hidden border border-zinc-200">
+    <!-- Strip Tiga Bolit Batak (Merah-Hitam) + Hijau Tua Humbang Hasundutan -->
+    <div class="h-2 w-full flex">
+      <div class="w-1/3 bg-[#B91C1C]"></div>
+      <div class="w-1/3 bg-[#18181B]"></div>
+      <div class="w-1/3 bg-[#14532D]"></div>
     </div>
 
-    <!-- Form Login -->
-    <div class="p-6">
-      <!-- Kotak Notifikasi Error / Info -->
-      <div id="alertBox" class="hidden mb-4 p-3 rounded-xl text-sm font-medium"></div>
+    <div class="p-6 sm:p-7">
+      <!-- Identitas Aplikasi -->
+      <div class="text-center mb-6">
+        <div class="relative inline-block">
+          <img src="./icon.png" alt="Logo Becca Doloksanggul"
+               class="w-20 h-20 rounded-2xl mx-auto shadow-md border-2 border-[#14532D] object-cover bg-white" />
+          <span class="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-[#18181B] text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-full tracking-wider uppercase shadow">
+            Humbahas
+          </span>
+        </div>
 
+        <h1 class="text-xl font-extrabold text-zinc-900 mt-4 tracking-tight">
+          Becca Doloksanggul
+        </h1>
+        <p class="text-xs text-zinc-500 mt-1">
+          Transportasi Becak Online Kabupaten Humbang Hasundutan
+        </p>
+      </div>
+
+      <!-- Notifikasi Error Login -->
+      <div id="boxLoginError" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-[#B91C1C] leading-relaxed">
+      </div>
+
+      <!-- Form Masuk -->
       <form id="loginForm" class="space-y-4">
         <div>
-          <label for="noHp" class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+          <label for="etNoHp" class="block text-xs font-bold text-zinc-800 uppercase mb-1.5">
             Nomor HP / WhatsApp
           </label>
-          <input type="tel" id="noHp" required autocomplete="tel"
-                 placeholder="Contoh: 08221497xxxx"
-                 class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm focus:outline-none focus:border-[#00880D] focus:ring-2 focus:ring-green-200" />
+          <input type="tel" id="etNoHp" required autocomplete="tel"
+                 placeholder="Contoh: 081234567890"
+                 class="w-full px-3.5 py-3 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-900 placeholder:font-normal focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition" />
         </div>
 
         <div>
-          <label for="password" class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+          <label for="etPassword" class="block text-xs font-bold text-zinc-800 uppercase mb-1.5">
             Kata Sandi
           </label>
           <div class="relative">
-            <input type="password" id="password" required autocomplete="current-password"
-                   placeholder="Masukkan kata sandi"
-                   class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm pr-12 focus:outline-none focus:border-[#00880D] focus:ring-2 focus:ring-green-200" />
-            <button type="button" id="togglePassword"
-                    class="absolute inset-y-0 right-0 px-3.5 flex items-center text-xs font-semibold text-gray-500 hover:text-[#00880D]">
-              Lihat
+            <input type="password" id="etPassword" required autocomplete="current-password"
+                   placeholder="Masukkan kata sandi Anda"
+                   class="w-full pl-3.5 pr-11 py-3 rounded-xl border border-zinc-300 text-sm font-semibold text-zinc-900 placeholder:font-normal focus:outline-none focus:border-[#14532D] focus:ring-2 focus:ring-[#14532D]/15 transition" />
+            <button type="button" id="btnTogglePassword" title="Lihat/Sembunyikan Kata Sandi"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-900 text-xs font-bold px-1">
+              👁️
             </button>
           </div>
         </div>
 
-        <button type="submit" id="btnLogin"
-                class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl shadow-md transition flex justify-center items-center gap-2">
-          <span id="btnLoginText">Masuk Sekarang</span>
-          <svg id="btnLoginSpinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
-          </svg>
+        <button type="submit" id="btnLoginSubmit"
+                class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md transition flex items-center justify-center gap-2">
+          <span>MASUK SEKARANG</span>
         </button>
       </form>
 
-      <!-- Tombol Install PWA (Muncul otomatis jika browser mendukung) -->
+      <!-- Pembatas -->
+      <div class="my-5 flex items-center gap-3">
+        <div class="h-px flex-1 bg-zinc-200"></div>
+        <span class="text-[11px] font-semibold text-zinc-400 uppercase">Pengguna Baru?</span>
+        <div class="h-px flex-1 bg-zinc-200"></div>
+      </div>
+
+      <!-- Tombol Daftar -->
+      <a href="register.html"
+         class="w-full block text-center py-3 rounded-xl border-2 border-[#14532D] text-[#14532D] hover:bg-[#14532D] hover:text-white font-extrabold text-xs tracking-wide transition">
+        DAFTAR AKUN PENUMPANG / MITRA DRIVER
+      </a>
+
+      <!-- Tombol Install PWA (Muncul Otomatis Jika Didukung Browser) -->
       <button type="button" id="btnInstallPwa"
-              class="hidden mt-4 w-full bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-semibold py-2.5 px-4 rounded-xl text-xs transition flex items-center justify-center gap-2">
-        <span>📲</span>
-        <span>Pasang Aplikasi Becca di Layar Utama HP</span>
+              class="hidden mt-3 w-full py-2.5 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white font-bold text-xs shadow transition">
+        📲 Pasang Aplikasi Becca di Layar Utama HP
       </button>
 
-      <!-- Tautan Daftar Akun Baru -->
-      <div class="mt-6 pt-5 border-t border-gray-100 text-center">
-        <p class="text-sm text-gray-600">
-          Belum punya akun Becca?
-          <a href="register.html" class="text-[#00880D] font-bold hover:underline ml-1">
-            Daftar Sekarang
-          </a>
+      <!-- Footer -->
+      <div class="mt-6 pt-4 border-t border-zinc-100 text-center">
+        <p class="text-[11px] text-zinc-500">
+          Horas! Melayani wilayah <span class="font-bold text-zinc-800">Doloksanggul</span> &amp; sekitarnya.
         </p>
       </div>
     </div>
   </div>
 
-  <p class="text-xs text-gray-400 mt-6 text-center">
-    &copy; 2026 Becca Doloksanggul • Humbang Hasundutan
-  </p>
-
   <script src="./js/api.js"></script>
   <script>
-    // 1. Cek sesi aktif: jika sudah login, langsung arahkan ke halaman sesuai Role
-    const existingUser = BeccaSession.get();
-    if (existingUser && existingUser.userId && existingUser.role) {
-      BeccaSession.redirectByRole(existingUser.role);
+    function arahkanSesuaiRole(user) {
+      if (!user || !user.role) return;
+      const role = String(user.role).toUpperCase();
+      if (role === "DRIVER") {
+        window.location.replace("driver.html");
+      } else if (role === "ADMIN") {
+        window.location.replace("admin.html");
+      } else {
+        window.location.replace("pelanggan.html");
+      }
     }
 
-    // 2. Toggle Tampilkan / Sembunyikan Password
-    const passwordInput = document.getElementById("password");
-    const toggleBtn = document.getElementById("togglePassword");
-    toggleBtn.addEventListener("click", () => {
-      const isPassword = passwordInput.type === "password";
-      passwordInput.type = isPassword ? "text" : "password";
-      toggleBtn.textContent = isPassword ? "Sembunyi" : "Lihat";
+    // Cek apakah sesi login masih tersimpan
+    (function cekSesiAktif() {
+      try {
+        let savedUser = null;
+        if (typeof BeccaSession !== "undefined" && typeof BeccaSession.getUser === "function") {
+          savedUser = BeccaSession.getUser();
+        } else {
+          const raw = localStorage.getItem("becca_user");
+          if (raw) savedUser = JSON.parse(raw);
+        }
+        if (savedUser && savedUser.userId && savedUser.role) {
+          arahkanSesuaiRole(savedUser);
+        }
+      } catch (e) {}
+    })();
+
+    // Toggle lihat kata sandi
+    const etPassword = document.getElementById("etPassword");
+    const btnTogglePassword = document.getElementById("btnTogglePassword");
+    btnTogglePassword.addEventListener("click", () => {
+      const isHidden = etPassword.type === "password";
+      etPassword.type = isHidden ? "text" : "password";
+      btnTogglePassword.textContent = isHidden ? "🙈" : "👁️";
     });
 
-    // 3. Fungsi Tampilkan Pesan Alert
-    function showAlert(message, isSuccess = false) {
-      const alertBox = document.getElementById("alertBox");
-      alertBox.textContent = message;
-      alertBox.className = isSuccess
-        ? "mb-4 p-3 rounded-xl text-sm font-medium bg-green-50 text-green-800 border border-green-200"
-        : "mb-4 p-3 rounded-xl text-sm font-medium bg-red-50 text-red-700 border border-red-200";
-      alertBox.classList.remove("hidden");
-    }
-
-    // 4. Proses Submit Form Login
+    // Proses Login
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const boxError = document.getElementById("boxLoginError");
+      boxError.classList.add("hidden");
 
-      const noHp = document.getElementById("noHp").value.replace(/\s+/g, "").trim();
-      const password = passwordInput.value;
+      const noHp = document.getElementById("etNoHp").value.trim();
+      const password = etPassword.value.trim();
 
-      const btnLogin = document.getElementById("btnLogin");
-      const btnText = document.getElementById("btnLoginText");
-      const btnSpinner = document.getElementById("btnLoginSpinner");
+      if (!noHp || !password) {
+        boxError.textContent = "Harap masukkan Nomor HP dan Kata Sandi Anda.";
+        boxError.classList.remove("hidden");
+        return;
+      }
 
-      btnLogin.disabled = true;
-      btnText.textContent = "Memeriksa akun...";
-      btnSpinner.classList.remove("hidden");
-      document.getElementById("alertBox").classList.add("hidden");
+      const btn = document.getElementById("btnLoginSubmit");
+      btn.disabled = true;
+      btn.innerHTML = `<span class="inline-block animate-spin h-4 w-4 border-2 border-white border-t-transparent rounded-full"></span><span>Memverifikasi akun...</span>`;
 
       const res = await callBeccaApi("login", {
         noHp: noHp,
         password: password
       });
 
-      btnLogin.disabled = false;
-      btnText.textContent = "Masuk Sekarang";
-      btnSpinner.classList.add("hidden");
+      btn.disabled = false;
+      btn.innerHTML = `<span>MASUK SEKARANG</span>`;
 
       if (res.success && res.data) {
-        BeccaSession.save(res.data);
-        showAlert("Login berhasil! Mengalihkan ke beranda...", true);
-        setTimeout(() => {
-          BeccaSession.redirectByRole(res.data.role);
-        }, 500);
+        try {
+          if (typeof BeccaSession !== "undefined" && typeof BeccaSession.saveUser === "function") {
+            BeccaSession.saveUser(res.data);
+          } else {
+            localStorage.setItem("becca_user", JSON.stringify(res.data));
+          }
+        } catch (err) {}
+
+        arahkanSesuaiRole(res.data);
       } else {
-        showAlert(res.message || "Nomor HP atau kata sandi salah.");
+        boxError.textContent = res.message || "Gagal masuk. Periksa kembali Nomor HP dan Kata Sandi Anda.";
+        boxError.classList.remove("hidden");
       }
     });
 
-    // 5. Penanganan Tombol Install PWA ke Layar Utama HP
-    let deferredPrompt;
+    // Dukungan Install PWA ke Home Screen
+    let deferredPrompt = null;
     const btnInstallPwa = document.getElementById("btnInstallPwa");
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -164,11 +200,9 @@
     btnInstallPwa.addEventListener("click", async () => {
       if (!deferredPrompt) return;
       deferredPrompt.prompt();
-      const { outcome } = await deferredPrompt.userChoice;
-      if (outcome === "accepted") {
-        btnInstallPwa.classList.add("hidden");
-      }
+      await deferredPrompt.userChoice;
       deferredPrompt = null;
+      btnInstallPwa.classList.add("hidden");
     });
   </script>
 </body>
