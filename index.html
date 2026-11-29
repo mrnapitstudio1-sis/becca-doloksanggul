@@ -41,7 +41,7 @@
         </p>
       </div>
 
-      <!-- Notifikasi Error Login -->
+      <!-- Notifikasi Error / Peringatan Sesi -->
       <div id="boxLoginError" class="hidden mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-xs font-bold text-[#B91C1C] leading-relaxed">
       </div>
 
@@ -85,12 +85,12 @@
       </div>
 
       <!-- Tombol Daftar -->
-      <a href="register.html"
+      <a href="./register.html"
          class="w-full block text-center py-3 rounded-xl border-2 border-[#14532D] text-[#14532D] hover:bg-[#14532D] hover:text-white font-extrabold text-xs tracking-wide transition">
         DAFTAR AKUN PENUMPANG / MITRA DRIVER
       </a>
 
-      <!-- Tombol Install PWA (Muncul Otomatis Jika Didukung Browser) -->
+      <!-- Tombol Install PWA -->
       <button type="button" id="btnInstallPwa"
               class="hidden mt-3 w-full py-2.5 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white font-bold text-xs shadow transition">
         📲 Pasang Aplikasi Becca di Layar Utama HP
@@ -107,32 +107,86 @@
 
   <script src="./js/api.js"></script>
   <script>
+    function bersihkanSemuaSesi() {
+      try {
+        localStorage.removeItem("becca_user");
+        sessionStorage.removeItem("becca_user");
+        sessionStorage.removeItem("becca_redirect_count");
+        sessionStorage.removeItem("becca_last_redirect");
+      } catch (e) {}
+    }
+
+    function bangunUrlAman(namaFile) {
+      return new URL("./" + namaFile, window.location.href).href;
+    }
+
     function arahkanSesuaiRole(user) {
       if (!user || !user.role) return;
-      const role = String(user.role).toUpperCase();
-      if (role === "DRIVER") {
-        window.location.replace("driver.html");
-      } else if (role === "ADMIN") {
-        window.location.replace("admin.html");
+
+      // Anti-Loop Guard: cegah pengalihan berulang lebih dari 2x dalam 4 detik
+      const now = Date.now();
+      const lastRedirect = Number(sessionStorage.getItem("becca_last_redirect") || 0);
+      let count = Number(sessionStorage.getItem("becca_redirect_count") || 0);
+
+      if (now - lastRedirect < 4000) {
+        count += 1;
       } else {
-        window.location.replace("pelanggan.html");
+        count = 1;
+      }
+
+      sessionStorage.setItem("becca_last_redirect", String(now));
+      sessionStorage.setItem("becca_redirect_count", String(count));
+
+      if (count > 2) {
+        bersihkanSemuaSesi();
+        const boxError = document.getElementById("boxLoginError");
+        boxError.textContent = "Sesi sebelumnya terdeteksi tidak sinkron dan telah direset otomatis. Silakan masuk kembali.";
+        boxError.classList.remove("hidden");
+        return;
+      }
+
+      const role = String(user.role).trim().toUpperCase();
+      if (role === "DRIVER") {
+        window.location.replace(bangunUrlAman("driver.html"));
+      } else if (role === "ADMIN") {
+        window.location.replace(bangunUrlAman("admin.html"));
+      } else {
+        window.location.replace(bangunUrlAman("pelanggan.html"));
       }
     }
 
-    // Cek apakah sesi login masih tersimpan
-    (function cekSesiAktif() {
+    // Cek parameter reset/logout dan sesi aktif
+    (function inisialisasiHalamanMasuk() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("reset") === "1" || params.get("logout") === "1") {
+        bersihkanSemuaSesi();
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        return;
+      }
+
       try {
         let savedUser = null;
         if (typeof BeccaSession !== "undefined" && typeof BeccaSession.getUser === "function") {
           savedUser = BeccaSession.getUser();
-        } else {
+        }
+        if (!savedUser || !savedUser.userId) {
           const raw = localStorage.getItem("becca_user");
           if (raw) savedUser = JSON.parse(raw);
         }
+
         if (savedUser && savedUser.userId && savedUser.role) {
+          // Pastikan tersimpan di kedua tempat agar sinkron
+          localStorage.setItem("becca_user", JSON.stringify(savedUser));
+          if (typeof BeccaSession !== "undefined" && typeof BeccaSession.saveUser === "function") {
+            BeccaSession.saveUser(savedUser);
+          }
           arahkanSesuaiRole(savedUser);
         }
-      } catch (e) {}
+      } catch (e) {
+        bersihkanSemuaSesi();
+      }
     })();
 
     // Toggle lihat kata sandi
@@ -173,10 +227,11 @@
 
       if (res.success && res.data) {
         try {
+          sessionStorage.removeItem("becca_redirect_count");
+          sessionStorage.removeItem("becca_last_redirect");
+          localStorage.setItem("becca_user", JSON.stringify(res.data));
           if (typeof BeccaSession !== "undefined" && typeof BeccaSession.saveUser === "function") {
             BeccaSession.saveUser(res.data);
-          } else {
-            localStorage.setItem("becca_user", JSON.stringify(res.data));
           }
         } catch (err) {}
 
