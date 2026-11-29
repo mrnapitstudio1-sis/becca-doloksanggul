@@ -4,582 +4,1125 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Mitra Driver - Becca Doloksanggul</title>
-
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#14532D" />
-  <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
-
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
   <style>
-    #driverMap {
-      height: 290px;
-      width: 100%;
-      z-index: 1;
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #f1f5f9;
+      -webkit-tap-highlight-color: transparent;
     }
-    .custom-div-icon {
-      background: transparent;
-      border: none;
+    .tab-section { display: none; animation: fadeIn 0.2s ease-in-out; }
+    .tab-section.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
     }
+    #driver-map { height: 240px; width: 100%; z-index: 1; }
   </style>
 </head>
-<body class="bg-zinc-100 min-h-screen text-zinc-900 select-none pb-24">
+<body class="text-slate-800">
 
-  <!-- HEADER STICKY -->
-  <header class="sticky top-0 z-[1000] bg-white/95 backdrop-blur-sm shadow-md border-b border-zinc-200">
-    <!-- Strip Tiga Bolit Batak + Hijau Tua Humbahas -->
-    <div class="h-1.5 w-full flex">
-      <div class="w-1/3 bg-[#B91C1C]"></div>
-      <div class="w-1/3 bg-[#18181B]"></div>
-      <div class="w-1/3 bg-[#14532D]"></div>
-    </div>
+  <div class="max-w-lg mx-auto min-h-screen bg-slate-50 shadow-xl flex flex-col pb-20">
 
-    <div class="max-w-xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <img id="imgDriverAvatar" src="./icon.png" alt="Foto Driver"
-             onerror="this.src='./icon.png'"
-             class="w-10 h-10 rounded-full object-cover border-2 border-[#14532D] shrink-0 bg-white" />
-        <div class="min-w-0">
-          <div class="flex items-center gap-1.5">
-            <h1 id="tvDriverNama" class="text-sm font-extrabold text-zinc-900 truncate">Mitra Driver</h1>
-            <span class="bg-[#18181B] text-white text-[9px] font-extrabold px-2 py-0.5 rounded-full uppercase">Driver</span>
+    <!-- ==================== HEADER MITRA ==================== -->
+    <header class="sticky top-0 z-30 bg-slate-900 text-white px-4 py-3 shadow-md">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="hdr-foto" src="https://ui-avatars.com/api/?name=Mitra+Becca&background=059669&color=fff"
+               alt="Foto Mitra" class="w-11 h-11 rounded-full object-cover border-2 border-emerald-400 shrink-0" />
+          <div class="min-w-0">
+            <h1 id="hdr-nama" class="text-sm font-bold truncate">Mitra Driver</h1>
+            <div class="flex items-center gap-1.5 text-[11px] text-slate-300">
+              <span id="hdr-plat" class="bg-slate-800 border border-slate-700 px-1.5 py-0.5 rounded font-mono text-amber-300">-</span>
+              <span>•</span>
+              <span class="text-amber-400 font-semibold"><i class="fa-solid fa-star text-[10px]"></i> <span id="hdr-rating">5.0</span></span>
+            </div>
           </div>
-          <p id="tvDriverPlat" class="text-[11px] text-zinc-500 truncate">Becca Doloksanggul</p>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <a href="tentang.html" title="Tentang Aplikasi"
+             class="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 flex items-center justify-center text-slate-300 transition">
+            <i class="fa-solid fa-circle-info text-sm"></i>
+          </a>
+          <button type="button" onclick="bukaModalLogout()" title="Keluar / Logout"
+                  class="w-9 h-9 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 flex items-center justify-center text-rose-300 transition">
+            <i class="fa-solid fa-right-from-bracket text-sm"></i>
+          </button>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <a href="./riwayat.html"
-           class="px-2.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-bold transition">
-          📜 Riwayat
-        </a>
-        <button type="button" id="btnLogoutDriver"
-                class="px-2.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-[#B91C1C] border border-red-200 text-xs font-bold transition">
-          Keluar
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <main class="max-w-xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
-
-    <!-- BANNER STATUS VERIFIKASI -->
-    <div id="boxStatusVerifikasi" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1">
-      <p class="font-extrabold">⏳ Akun Menunggu Verifikasi Admin</p>
-      <p>Pendaftaran mitra Anda sedang diperiksa oleh Admin Becca Doloksanggul. Anda dapat mulai menerima pesanan setelah status disetujui.</p>
-    </div>
-
-    <!-- KARTU KONTROL ONLINE & SALDO KREDIT -->
-    <section class="bg-white rounded-2xl p-4 shadow-xs border border-zinc-200 space-y-3">
-      <div class="flex items-center justify-between gap-3">
-        <div>
-          <p class="text-[10.5px] font-bold text-zinc-500 uppercase">Status Operasional</p>
-          <p id="tvStatusOnlineLabel" class="text-base font-extrabold text-zinc-700 mt-0.5">OFFLINE (Istirahat)</p>
+      <!-- Saklar Status Online / Offline -->
+      <div class="mt-3 bg-slate-800/90 border border-slate-700/80 rounded-2xl p-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <span id="status-dot" class="w-3.5 h-3.5 rounded-full bg-slate-500 shrink-0"></span>
+          <div>
+            <div id="status-label" class="text-xs font-extrabold tracking-wide text-slate-300">STATUS: OFFLINE</div>
+            <div id="status-sub" class="text-[11px] text-slate-400">Aktifkan untuk mulai menerima orderan</div>
+          </div>
         </div>
 
-        <button type="button" id="btnToggleOnline"
-                class="px-4 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] active:scale-95 text-white font-extrabold text-xs shadow-md transition">
-          🟢 MULAI NARIK (ONLINE)
+        <button id="btn-toggle-online" type="button" onclick="toggleStatusOnline()"
+                class="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition flex items-center gap-1.5 shrink-0">
+          <i id="icon-toggle-online" class="fa-solid fa-power-off"></i>
+          <span id="text-toggle-online">ON-KAN</span>
         </button>
       </div>
+    </header>
 
-      <div class="pt-3 border-t border-zinc-100 flex items-center justify-between gap-3">
-        <div>
-          <p class="text-[10.5px] font-bold text-zinc-500 uppercase">Saldo Kredit Aplikasi</p>
-          <p id="tvDriverCredit" class="text-lg font-extrabold text-[#14532D]">Rp 0</p>
-          <p class="text-[10px] text-zinc-400">Potongan Rp 150 / trip selesai</p>
+    <!-- ==================== ALERT / TOAST BANNER ==================== -->
+    <div id="toast-box" class="hidden mx-4 mt-3 p-3 rounded-xl text-xs font-semibold border shadow-sm"></div>
+
+    <!-- ==================== TAB 1: BERANDA / RADAR ORDER ==================== -->
+    <main id="section-beranda" class="tab-section active p-4 space-y-4">
+
+      <!-- Kartu Saldo Kredit & Ringkasan Hari Ini -->
+      <div class="grid grid-cols-3 gap-2.5">
+        <div onclick="switchMenu('kredit')" class="cursor-pointer bg-gradient-to-br from-emerald-700 to-teal-700 text-white p-3 rounded-2xl shadow-sm">
+          <div class="text-[10px] text-emerald-100 flex items-center justify-between">
+            <span>Saldo Kredit</span>
+            <i class="fa-solid fa-circle-plus text-xs"></i>
+          </div>
+          <div id="stat-credit" class="text-sm font-extrabold mt-1">Rp 0</div>
+          <div class="text-[10px] text-emerald-200 mt-0.5">Fee: <span id="stat-fee">Rp 150</span>/trip</div>
         </div>
 
-        <button type="button" id="btnBukaTopup"
-                class="px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-zinc-800 text-white font-extrabold text-xs shadow-xs transition">
-          💳 Top Up Kredit
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200/80">
+          <div class="text-[10px] text-slate-500">Trip Hari Ini</div>
+          <div id="stat-trip" class="text-base font-extrabold text-slate-900 mt-1">0</div>
+          <div class="text-[10px] text-emerald-600 font-semibold mt-0.5">Selesai</div>
+        </div>
+
+        <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-200/80">
+          <div class="text-[10px] text-slate-500">Pendapatan</div>
+          <div id="stat-pendapatan" class="text-sm font-extrabold text-slate-900 mt-1">Rp 0</div>
+          <div class="text-[10px] text-slate-400 mt-0.5">Tunai hari ini</div>
+        </div>
+      </div>
+
+      <!-- Peringatan Kredit Kurang -->
+      <div id="banner-low-credit" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 flex items-center justify-between gap-3">
+        <div class="text-xs text-amber-900">
+          <div class="font-bold"><i class="fa-solid fa-triangle-exclamation text-amber-600 mr-1"></i> Saldo Kredit Tidak Mencukupi</div>
+          <p class="text-[11px] mt-0.5">Minimal kredit <strong id="low-credit-min">Rp 150</strong> (potongan flat 3% tarif dasar) untuk bisa ONLINE.</p>
+        </div>
+        <button type="button" onclick="switchMenu('kredit')"
+                class="shrink-0 bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs px-3 py-2 rounded-xl">
+          Top Up
         </button>
       </div>
-    </section>
 
-    <!-- KARTU ORDER AKTIF (JIKA SEDANG MENGANTAR) -->
-    <section id="secOrderAktif" class="hidden bg-white rounded-2xl shadow-md border-2 border-[#14532D] overflow-hidden">
-      <div class="bg-[#14532D] text-white px-4 py-2.5 flex items-center justify-between">
-        <span class="text-xs font-extrabold uppercase tracking-wide">🛺 Pesanan Sedang Berlangsung</span>
-        <span id="tvAktifOrderId" class="text-[11px] font-bold opacity-90">#ORD</span>
+      <!-- ==================== PANEL ORDER AKTIF ==================== -->
+      <div id="card-active-order" class="hidden bg-white rounded-2xl border-2 border-emerald-500 shadow-md overflow-hidden">
+        <div class="bg-emerald-600 text-white px-4 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wide">
+            <i class="fa-solid fa-route mr-1"></i> Perjalanan Aktif
+          </span>
+          <span id="ao-badge-status" class="text-[10px] font-bold bg-white text-emerald-800 px-2 py-0.5 rounded-full">
+            MENUJU JEMPUT
+          </span>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <img id="ao-pel-foto" src="https://ui-avatars.com/api/?name=Penumpang&background=0284c7&color=fff"
+                   class="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-[10px] text-slate-400 font-semibold">PENUMPANG</div>
+                <div id="ao-pel-nama" class="text-sm font-bold text-slate-900 truncate">-</div>
+                <div id="ao-order-id" class="text-[10px] font-mono text-slate-400">-</div>
+              </div>
+            </div>
+            <a id="ao-btn-wa" href="#" target="_blank" rel="noopener"
+               class="shrink-0 bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5">
+              <i class="fa-brands fa-whatsapp text-base"></i> Chat
+            </a>
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex items-start gap-2.5">
+              <i class="fa-solid fa-circle-dot text-emerald-600 mt-0.5"></i>
+              <div>
+                <div class="text-[10px] font-bold text-slate-400">TITIK JEMPUT</div>
+                <div id="ao-jemput" class="font-semibold text-slate-800">-</div>
+              </div>
+            </div>
+            <div class="flex items-start gap-2.5">
+              <i class="fa-solid fa-location-dot text-rose-600 mt-0.5"></i>
+              <div>
+                <div class="text-[10px] font-bold text-slate-400">TUJUAN AKHIR</div>
+                <div id="ao-tujuan" class="font-semibold text-slate-800">-</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between border border-slate-200/80">
+            <div>
+              <div class="text-[10px] text-slate-500">Jarak Tempuh</div>
+              <div id="ao-jarak" class="text-xs font-bold text-slate-800">0 km</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-500">Ongkos Tunai</div>
+              <div id="ao-tarif" class="text-base font-extrabold text-emerald-700">Rp 0</div>
+            </div>
+          </div>
+
+          <!-- Tombol Aksi Bertahap -->
+          <div id="ao-action-area" class="pt-1"></div>
+        </div>
       </div>
 
-      <div class="p-4 space-y-3 text-xs">
+      <!-- ==================== PANEL ORDER MASUK (RADAR) ==================== -->
+      <div id="card-incoming-order" class="hidden bg-white rounded-2xl border-2 border-amber-400 shadow-lg overflow-hidden">
+        <div class="bg-amber-400 text-slate-950 px-4 py-2.5 flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wide animate-pulse">
+            <i class="fa-solid fa-bell mr-1"></i> Orderan Baru Masuk!
+          </span>
+          <span id="io-jarak" class="text-xs font-extrabold bg-slate-900 text-white px-2.5 py-0.5 rounded-full">0 km</span>
+        </div>
+
+        <div class="p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="text-[10px] text-slate-400 font-bold">PENUMPANG</div>
+              <div id="io-pel-nama" class="text-sm font-bold text-slate-900">-</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] text-slate-400 font-bold">ONGKOS TUNAI</div>
+              <div id="io-tarif" class="text-lg font-extrabold text-emerald-700">Rp 0</div>
+            </div>
+          </div>
+
+          <div class="space-y-2 text-xs bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+            <div>
+              <span class="text-[10px] font-bold text-emerald-700 block">JEMPUT:</span>
+              <span id="io-jemput" class="font-semibold text-slate-800">-</span>
+            </div>
+            <div class="border-t border-slate-200 pt-2">
+              <span class="text-[10px] font-bold text-rose-600 block">TUJUAN:</span>
+              <span id="io-tujuan" class="font-semibold text-slate-800">-</span>
+            </div>
+          </div>
+
+          <button id="btn-accept-order" type="button" onclick="terimaOrderMasuk()"
+                  class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-sm shadow transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-check-circle"></i> AMBIL ORDERAN SEKARANG
+          </button>
+        </div>
+      </div>
+
+      <!-- ==================== PETA GPS POSISI MITRA ==================== -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between">
+          <span class="text-xs font-bold text-slate-800">
+            <i class="fa-solid fa-location-crosshairs text-emerald-600 mr-1"></i> Posisi GPS Armada
+          </span>
+          <button type="button" onclick="perbaruiGpsManual()" class="text-[11px] font-bold text-emerald-700 hover:underline">
+            <i class="fa-solid fa-rotate mr-0.5"></i> Perbarui GPS
+          </button>
+        </div>
+        <div id="driver-map"></div>
+        <div class="px-4 py-2 bg-slate-50 text-[11px] text-slate-500 flex items-center justify-between">
+          <span id="gps-coord-text">Koordinat: 2.2564, 98.7483</span>
+          <span id="poll-status-text" class="text-emerald-600 font-semibold">Terhubung</span>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- ==================== TAB 2: KREDIT & TOP UP ==================== -->
+    <section id="section-kredit" class="tab-section p-4 space-y-4">
+      <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow">
         <div class="flex items-center justify-between">
           <div>
-            <p class="text-[10px] text-zinc-400 font-bold uppercase">Penumpang</p>
-            <p id="tvAktifPenumpangNama" class="text-sm font-extrabold text-zinc-900">-</p>
+            <div class="text-xs text-slate-300">Sisa Saldo Kredit Mitra</div>
+            <div id="crd-saldo" class="text-2xl font-extrabold text-emerald-400 mt-1">Rp 0</div>
           </div>
-          <a id="btnWaPenumpang" href="#" target="_blank"
-             class="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-[#14532D] font-extrabold text-xs">
-            💬 Chat WA
-          </a>
-        </div>
-
-        <div class="bg-zinc-50 p-3 rounded-xl border border-zinc-200 space-y-2">
-          <div class="flex items-start gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#14532D] mt-1 shrink-0"></span>
-            <div>
-              <p class="text-[10px] font-bold text-zinc-400 uppercase">Titik Jemput</p>
-              <p id="tvAktifJemput" class="font-bold text-zinc-900">-</p>
-            </div>
-          </div>
-          <div class="flex items-start gap-2">
-            <span class="w-2.5 h-2.5 rounded-full bg-[#B91C1C] mt-1 shrink-0"></span>
-            <div>
-              <p class="text-[10px] font-bold text-zinc-400 uppercase">Tujuan</p>
-              <p id="tvAktifTujuan" class="font-bold text-zinc-900">-</p>
-            </div>
+          <div class="text-right text-[11px] text-slate-300">
+            <div>Potongan Flat 3%</div>
+            <div class="font-bold text-white"><span id="crd-fee">Rp 150</span> / trip</div>
           </div>
         </div>
-
-        <div class="flex items-center justify-between pt-1">
-          <span class="text-zinc-500 font-semibold">Tarif Tunai Penumpang</span>
-          <span id="tvAktifTarif" class="text-base font-extrabold text-[#14532D]">Rp 0</span>
-        </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <a id="btnNavigasiMaps" href="#" target="_blank"
-             class="py-3 rounded-xl bg-[#18181B] text-white font-extrabold text-center shadow-xs">
-            🧭 Buka Google Maps
-          </a>
-          <button type="button" id="btnAksiOrderAktif"
-                  class="py-3 rounded-xl bg-[#B91C1C] hover:bg-red-800 text-white font-extrabold shadow-xs">
-            PENUMPANG NAIK
-          </button>
+        <div class="mt-3 pt-3 border-t border-slate-700 text-[11px] text-slate-300 leading-relaxed">
+          <strong class="text-amber-300">Info Pembayaran Admin:</strong>
+          <p id="crd-info-topup" class="mt-0.5">Transfer ke DANA / Rekening Admin Becca Doloksanggul, lalu unggah bukti transfer di bawah ini.</p>
         </div>
       </div>
-    </section>
 
-    <!-- RADAR PESANAN MASUK -->
-    <section id="secOrderMasuk" class="bg-white rounded-2xl p-4 shadow-xs border border-zinc-200 space-y-3">
-      <div class="flex items-center justify-between">
+      <!-- Form Pengajuan Top Up -->
+      <form id="form-topup" onsubmit="kirimPengajuanTopup(event)" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <h2 class="text-sm font-bold text-slate-900">
+          <i class="fa-solid fa-wallet text-emerald-600 mr-1.5"></i> Ajukan Top Up Kredit
+        </h2>
+
         <div>
-          <h2 class="text-sm font-extrabold text-zinc-900">Pesanan Masuk Sekitar Anda</h2>
-          <p class="text-[11px] text-zinc-500">Otomatis diperbarui setiap 8 detik saat status ONLINE</p>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Top Up (Kelipatan Rp 5.000)</label>
+          <div class="grid grid-cols-3 gap-2 mb-2">
+            <button type="button" onclick="pilihNominalTopup(5000)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-500 text-xs font-bold">Rp 5.000</button>
+            <button type="button" onclick="pilihNominalTopup(10000)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-500 text-xs font-bold">Rp 10.000</button>
+            <button type="button" onclick="pilihNominalTopup(20000)" class="py-2 rounded-xl border border-slate-200 hover:border-emerald-500 text-xs font-bold">Rp 20.000</button>
+          </div>
+          <input type="number" id="topup-nominal" min="5000" step="5000" value="10000" required
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:outline-none focus:border-emerald-600" />
         </div>
-        <button type="button" id="btnRefreshDriver"
-                class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-bold text-zinc-800">
-          🔄 Cek
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Metode Pembayaran</label>
+          <select id="topup-metode" onchange="toggleBuktiTopupField()"
+                  class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-emerald-600">
+            <option value="Transfer DANA / E-Wallet">Transfer DANA / E-Wallet</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="Tunai ke Admin">Tunai ke Admin</option>
+          </select>
+        </div>
+
+        <div id="wrap-bukti-topup">
+          <label class="block text-xs font-bold text-slate-700 mb-1">Foto Bukti Transfer</label>
+          <input type="file" id="topup-bukti-file" accept="image/*"
+                 class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Catatan (Opsional)</label>
+          <input type="text" id="topup-catatan" placeholder="Contoh: Transfer dari DANA a.n. Budi"
+                 class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-emerald-600" />
+        </div>
+
+        <button id="btn-submit-topup" type="submit"
+                class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow transition">
+          KIRIM PENGAJUAN TOP UP
         </button>
+      </form>
+
+      <!-- Status Pengajuan Top Up -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <h3 class="text-xs font-bold text-slate-900">Riwayat Pengajuan Top Up</h3>
+        <div id="list-topup-requests" class="space-y-2 text-xs text-slate-500">Memuat data...</div>
       </div>
 
-      <div id="listOrderMasuk" class="space-y-2.5 text-xs">
-        <p class="text-center text-zinc-400 py-5">Aktifkan status ONLINE untuk menerima pesanan penumpang.</p>
+      <!-- Mutasi Saldo Kredit -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-2.5">
+        <h3 class="text-xs font-bold text-slate-900">Mutasi Saldo Kredit (Potongan 3% & Top Up)</h3>
+        <div id="list-credit-logs" class="space-y-2 text-xs text-slate-500">Memuat data...</div>
       </div>
     </section>
 
-    <!-- PETA LOKASI DRIVER -->
-    <section class="bg-white rounded-2xl shadow-xs border border-zinc-200 overflow-hidden">
-      <div class="px-4 py-2.5 border-b border-zinc-100 flex items-center justify-between">
-        <span class="text-xs font-extrabold text-zinc-900">Posisi GPS Anda (Doloksanggul)</span>
-        <button type="button" id="btnPusatkanGps" class="text-[11px] font-bold text-[#14532D]">
-          📍 Pusatkan GPS
+    <!-- ==================== TAB 3: RIWAYAT TRIP ==================== -->
+    <section id="section-riwayat" class="tab-section p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-sm font-bold text-slate-900">Riwayat Perjalanan Mitra</h2>
+        <button type="button" onclick="muatRiwayatDriver()" class="text-xs font-bold text-emerald-700 hover:underline">
+          <i class="fa-solid fa-rotate mr-1"></i> Muat Ulang
         </button>
       </div>
-      <div id="driverMap"></div>
+      <div id="list-history-driver" class="space-y-2.5 text-xs text-slate-500">Memuat riwayat...</div>
     </section>
 
-  </main>
+    <!-- ==================== TAB 4: PROFIL & MENU KELUAR ==================== -->
+    <section id="section-profil" class="tab-section p-4 space-y-4">
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 text-center space-y-3">
+        <img id="prf-foto" src="https://ui-avatars.com/api/?name=Mitra+Becca&background=059669&color=fff"
+             class="w-20 h-20 rounded-full object-cover mx-auto border-4 border-emerald-100 shadow" />
+        <div>
+          <h2 id="prf-nama" class="text-base font-extrabold text-slate-900">-</h2>
+          <p id="prf-nohp" class="text-xs text-slate-500 mt-0.5">-</p>
+          <div class="mt-2 inline-flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-full text-xs font-bold text-slate-700">
+            <span id="prf-jenis">Becak Mesin</span> • <span id="prf-plat" class="text-emerald-700">-</span>
+          </div>
+        </div>
 
-  <!-- MODAL TOP UP KREDIT -->
-  <div id="modalTopupDriver" class="hidden fixed inset-0 z-[2000] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
-      <div class="h-1.5 w-full flex">
-        <div class="w-1/3 bg-[#B91C1C]"></div>
-        <div class="w-1/3 bg-[#18181B]"></div>
-        <div class="w-1/3 bg-[#14532D]"></div>
+        <div class="pt-2">
+          <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700 cursor-pointer transition">
+            <i class="fa-solid fa-camera"></i> Ganti Foto Profil Wajah
+            <input type="file" id="input-foto-profil" accept="image/*" class="hidden" onchange="unggahFotoProfil(event)" />
+          </label>
+        </div>
       </div>
 
-      <div class="p-5 space-y-3 text-xs">
-        <div class="flex items-center justify-between border-b border-zinc-100 pb-2.5">
-          <h3 class="text-sm font-extrabold text-zinc-900">💳 Pengajuan Top Up Kredit</h3>
-          <button type="button" id="btnTutupTopup" class="text-zinc-500 font-bold text-lg px-1">✕</button>
+      <!-- Menu Navigasi Tambahan -->
+      <div class="bg-white rounded-2xl p-2 shadow-sm border border-slate-200/80 divide-y divide-slate-100">
+        <a href="tentang.html" class="flex items-center justify-between p-3 hover:bg-slate-50 rounded-xl transition">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+              <i class="fa-solid fa-circle-info"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-slate-800">Tentang Aplikasi</div>
+              <div class="text-[11px] text-slate-500">Panduan menu, syarat & skema kredit Flat 3%</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+        </a>
+
+        <button type="button" onclick="bukaModalLogout()" class="w-full flex items-center justify-between p-3 hover:bg-rose-50 rounded-xl transition text-left">
+          <div class="flex items-center gap-3">
+            <div class="w-9 h-9 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center">
+              <i class="fa-solid fa-right-from-bracket"></i>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-rose-700">Keluar dari Akun (Logout)</div>
+              <div class="text-[11px] text-slate-500">Akhiri sesi Mitra Driver di perangkat ini</div>
+            </div>
+          </div>
+          <i class="fa-solid fa-chevron-right text-xs text-rose-400"></i>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== BOTTOM NAVIGATION ==================== -->
+    <nav class="fixed bottom-0 left-0 right-0 max-w-lg mx-auto bg-white border-t border-slate-200 z-30 grid grid-cols-4 py-1.5 shadow-lg">
+      <button type="button" onclick="switchMenu('beranda')" data-nav="beranda" class="nav-btn text-emerald-700 flex flex-col items-center py-1">
+        <i class="fa-solid fa-motorcycle text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Beranda</span>
+      </button>
+      <button type="button" onclick="switchMenu('kredit')" data-nav="kredit" class="nav-btn text-slate-400 flex flex-col items-center py-1">
+        <i class="fa-solid fa-wallet text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Kredit</span>
+      </button>
+      <button type="button" onclick="switchMenu('riwayat')" data-nav="riwayat" class="nav-btn text-slate-400 flex flex-col items-center py-1">
+        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Riwayat</span>
+      </button>
+      <button type="button" onclick="switchMenu('profil')" data-nav="profil" class="nav-btn text-slate-400 flex flex-col items-center py-1">
+        <i class="fa-solid fa-user-gear text-base"></i>
+        <span class="text-[10px] font-bold mt-0.5">Profil</span>
+      </button>
+    </nav>
+
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI LOGOUT ==================== -->
+  <div id="modal-logout" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-right-from-bracket text-lg"></i>
         </div>
-
-        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[#14532D] leading-relaxed">
-          <p class="font-extrabold">Tujuan Transfer Admin:</p>
-          <p id="tvInfoRekeningAdmin" class="mt-0.5 font-semibold">Hubungi Admin Becca Doloksanggul untuk nomor DANA / Rekening.</p>
+        <div>
+          <h3 class="text-sm font-extrabold text-slate-900">Keluar dari Akun Mitra?</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Anda harus masuk kembali menggunakan Nomor HP dan Kata Sandi untuk menerima orderan.</p>
         </div>
+      </div>
 
-        <form id="formTopupDriver" class="space-y-3">
-          <div>
-            <label for="etTopupNominal" class="block font-bold text-zinc-700 uppercase mb-1">Nominal Top Up (Rp)</label>
-            <input type="number" id="etTopupNominal" required min="5000" step="5000" value="10000"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 font-extrabold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
-          </div>
-
-          <div>
-            <label for="selMetodeTopup" class="block font-bold text-zinc-700 uppercase mb-1">Metode Pembayaran</label>
-            <select id="selMetodeTopup"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 font-bold text-zinc-900 bg-white focus:outline-none focus:border-[#14532D]">
-              <option value="DANA">Transfer DANA</option>
-              <option value="TRANSFER_BANK">Transfer Bank (BRI / Sumut)</option>
-              <option value="TUNAI_ADMIN">Bayar Tunai ke Admin</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="etTopupCatatan" class="block font-bold text-zinc-700 uppercase mb-1">Catatan / Nama Pengirim</label>
-            <input type="text" id="etTopupCatatan" placeholder="Contoh: Transfer dari DANA 0812xxx"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-zinc-900 focus:outline-none focus:border-[#14532D]" />
-          </div>
-
-          <button type="submit" id="btnKirimTopup"
-                  class="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] text-white font-extrabold shadow transition">
-            KIRIM PENGAJUAN TOP UP
-          </button>
-        </form>
+      <div class="grid grid-cols-2 gap-2.5 pt-1">
+        <button type="button" onclick="tutupModalLogout()"
+                class="py-2.5 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100">
+          Batal
+        </button>
+        <button type="button" onclick="eksekusiLogout()"
+                class="py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shadow">
+          Ya, Keluar
+        </button>
       </div>
     </div>
   </div>
 
-  <script src="./js/api.js"></script>
   <script>
-    function keluarKeLoginReset() {
-      try {
-        localStorage.removeItem("becca_user");
-        sessionStorage.removeItem("becca_user");
-        sessionStorage.removeItem("becca_redirect_count");
-        sessionStorage.removeItem("becca_last_redirect");
-      } catch (e) {}
-      const loginUrl = new URL("./index.html?reset=1", window.location.href).href;
-      window.location.replace(loginUrl);
-    }
+    // =========================================================================
+    // KONFIGURASI BACKEND GOOGLE APPS SCRIPT
+    // =========================================================================
+    const GAS_URL = localStorage.getItem("BECCA_GAS_URL") || "URL_WEB_APP_EXEC_ANDA";
+    const API_KEY = "BECCA_DOLOKSANGGUL_2026";
 
-    function ambilSesiDriverAman() {
-      try {
-        let user = null;
-        if (typeof BeccaSession !== "undefined" && typeof BeccaSession.getUser === "function") {
-          user = BeccaSession.getUser();
-        }
-        if (!user || !user.userId) {
-          const raw = localStorage.getItem("becca_user");
-          if (raw) user = JSON.parse(raw);
-        }
-        if (!user || !user.userId) return null;
-        if (String(user.role || "").trim().toUpperCase() !== "DRIVER") return null;
-        return user;
-      } catch (e) {
-        return null;
+    let sessionUser = null;
+    let driverState = {
+      statusOnline: "OFFLINE",
+      credit: 0,
+      biayaFlatTrip: 150,
+      activeOrder: null,
+      incomingOrder: null,
+      lat: 2.2564,
+      lng: 98.7483
+    };
+
+    let mapInstance = null;
+    let driverMarker = null;
+    let pollTimer = null;
+    let gpsWatchId = null;
+    let isTogglingStatus = false;
+
+    // =========================================================================
+    // INISIALISASI SESI & HALAMAN
+    // =========================================================================
+    document.addEventListener("DOMContentLoaded", () => {
+      sessionUser = bacaSesiLogin();
+      if (!sessionUser || !sessionUser.driverId || String(sessionUser.role || "").toUpperCase() !== "DRIVER") {
+        eksekusiLogout();
+        return;
       }
-    }
 
-    function formatRupiahAman(angka) {
-      if (typeof formatRupiah === "function") return formatRupiah(angka);
-      return "Rp " + (Number(angka) || 0).toLocaleString("id-ID");
-    }
-
-    const currentUser = ambilSesiDriverAman();
-    if (!currentUser) {
-      keluarKeLoginReset();
-    } else {
-      // Tandai halaman berhasil dimuat dengan stabil, reset counter redirect
-      sessionStorage.removeItem("becca_redirect_count");
-      sessionStorage.removeItem("becca_last_redirect");
-    }
-
-    const driverId = currentUser ? (currentUser.driverId || currentUser.userId) : "";
-    let isOnline = false;
-    let currentLat = (typeof BECCA_CONFIG !== "undefined" && BECCA_CONFIG.CENTER_LAT) ? BECCA_CONFIG.CENTER_LAT : 2.2638;
-    let currentLng = (typeof BECCA_CONFIG !== "undefined" && BECCA_CONFIG.CENTER_LNG) ? BECCA_CONFIG.CENTER_LNG : 98.7486;
-    let activeOrder = null;
-
-    if (currentUser) {
-      document.getElementById("tvDriverNama").textContent = currentUser.nama || "Mitra Driver";
-      document.getElementById("tvDriverPlat").textContent = `${currentUser.platBecak || "Becak Doloksanggul"} • ${currentUser.noHp || ""}`;
-    }
-
-    // Inisialisasi Peta Leaflet
-    const driverMap = L.map("driverMap").setView([currentLat, currentLng], 15);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      maxZoom: 19,
-      attribution: "&copy; OpenStreetMap"
-    }).addTo(driverMap);
-
-    const selfIcon = L.divIcon({
-      className: "custom-div-icon",
-      html: `<div style="background:#14532D;color:#fff;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;border:2.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.4);">🛺</div>`,
-      iconSize: [36, 36],
-      iconAnchor: [18, 18]
+      renderProfilAwal(sessionUser);
+      initPetaDriver();
+      mulaiPelacakanGps();
+      pollDriverData();
+      pollTimer = setInterval(pollDriverData, 5000);
     });
 
-    const selfMarker = L.marker([currentLat, currentLng], { icon: selfIcon }).addTo(driverMap);
+    function bacaSesiLogin() {
+      const possibleKeys = ["becca_user", "beccaUser", "userSession", "user", "becca_session"];
+      for (const k of possibleKeys) {
+        const rawLocal = localStorage.getItem(k);
+        if (rawLocal) {
+          try {
+            const parsed = JSON.parse(rawLocal);
+            if (parsed && (parsed.userId || parsed.driverId)) return parsed;
+          } catch (e) {}
+        }
+        const rawSess = sessionStorage.getItem(k);
+        if (rawSess) {
+          try {
+            const parsed = JSON.parse(rawSess);
+            if (parsed && (parsed.userId || parsed.driverId)) return parsed;
+          } catch (e) {}
+        }
+      }
+      return null;
+    }
 
-    function perbaruiTampilanStatusOnline() {
-      const lbl = document.getElementById("tvStatusOnlineLabel");
-      const btn = document.getElementById("btnToggleOnline");
+    function simpanSesiLogin(updatedObj) {
+      sessionUser = Object.assign({}, sessionUser, updatedObj);
+      const serialized = JSON.stringify(sessionUser);
+      localStorage.setItem("becca_user", serialized);
+      localStorage.setItem("user", serialized);
+    }
 
-      if (isOnline) {
-        lbl.textContent = "ONLINE (Siap Terima Order)";
-        lbl.className = "text-base font-extrabold text-[#14532D] mt-0.5";
-        btn.textContent = "🔴 ISTIRAHAT (OFFLINE)";
-        btn.className = "px-4 py-2.5 rounded-xl bg-[#B91C1C] hover:bg-red-800 active:scale-95 text-white font-extrabold text-xs shadow-md transition";
+    // =========================================================================
+    // LOGOUT BERSIH (BEBAS BLOKIR WEBVIEW)
+    // =========================================================================
+    function bukaModalLogout() {
+      document.getElementById("modal-logout").classList.remove("hidden");
+    }
+
+    function tutupModalLogout() {
+      document.getElementById("modal-logout").classList.add("hidden");
+    }
+
+    function eksekusiLogout() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      if (gpsWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(gpsWatchId);
+        gpsWatchId = null;
+      }
+
+      const keysToClear = ["becca_user", "beccaUser", "userSession", "user", "becca_session", "role", "driverId", "userId"];
+      keysToClear.forEach(k => {
+        localStorage.removeItem(k);
+        sessionStorage.removeItem(k);
+      });
+
+      window.location.replace("index.html");
+    }
+
+    // =========================================================================
+    // HELPER API POST KE CODE.GS
+    // =========================================================================
+    async function callApi(action, payload = {}) {
+      if (!GAS_URL || GAS_URL.indexOf("http") !== 0) {
+        throw new Error("GAS_URL belum diisi pada driver.html.");
+      }
+      const body = Object.assign({ apiKey: API_KEY, action: action }, payload);
+      const res = await fetch(GAS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(body)
+      });
+      return await res.json();
+    }
+
+    function showToast(msg, type = "info") {
+      const box = document.getElementById("toast-box");
+      box.className = "mx-4 mt-3 p-3 rounded-xl text-xs font-semibold border shadow-sm ";
+      if (type === "error") {
+        box.className += "bg-rose-50 border-rose-300 text-rose-800";
+      } else if (type === "success") {
+        box.className += "bg-emerald-50 border-emerald-300 text-emerald-800";
       } else {
-        lbl.textContent = "OFFLINE (Istirahat)";
-        lbl.className = "text-base font-extrabold text-zinc-600 mt-0.5";
-        btn.textContent = "🟢 MULAI NARIK (ONLINE)";
-        btn.className = "px-4 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] active:scale-95 text-white font-extrabold text-xs shadow-md transition";
+        box.className += "bg-amber-50 border-amber-300 text-amber-900";
+      }
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(box._hideTimer);
+      box._hideTimer = setTimeout(() => box.classList.add("hidden"), 5500);
+    }
+
+    function formatRupiah(angka) {
+      return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+    }
+
+    // =========================================================================
+    // PERUBAHAN STATUS ONLINE / OFFLINE (SESUAI SYARAT FLAT 3%)
+    // =========================================================================
+    async function toggleStatusOnline() {
+      if (isTogglingStatus) return;
+
+      const currentStatus = String(driverState.statusOnline || "OFFLINE").toUpperCase();
+      if (currentStatus === "BUSY" || driverState.activeOrder) {
+        showToast("Selesaikan perjalanan aktif terlebih dahulu sebelum mengubah status ke Offline.", "error");
+        return;
+      }
+
+      const targetStatus = currentStatus === "ONLINE" ? "OFFLINE" : "ONLINE";
+      const minFee = Number(driverState.biayaFlatTrip || 150);
+
+      if (targetStatus === "ONLINE" && Number(driverState.credit || 0) < minFee) {
+        showToast(
+          `Saldo Kredit Anda (${formatRupiah(driverState.credit)}) tidak mencukupi. Minimal kredit ${formatRupiah(minFee)} (potongan flat 3% tarif dasar) untuk bisa ONLINE.`,
+          "error"
+        );
+        switchMenu("kredit");
+        return;
+      }
+
+      isTogglingStatus = true;
+      const btn = document.getElementById("btn-toggle-online");
+      const txt = document.getElementById("text-toggle-online");
+      btn.disabled = true;
+      txt.textContent = "PROSES...";
+
+      try {
+        const res = await callApi("toggle_status", {
+          driverId: sessionUser.driverId,
+          statusOnline: targetStatus
+        });
+
+        if (!res.success) {
+          showToast(res.message || "Gagal mengubah status kerja.", "error");
+          if (res.data && res.data.statusOnline) {
+            driverState.statusOnline = res.data.statusOnline;
+          }
+        } else {
+          driverState.statusOnline = (res.data && res.data.statusOnline) ? res.data.statusOnline : targetStatus;
+          if (res.data && res.data.credit !== undefined) driverState.credit = Number(res.data.credit);
+          if (res.data && res.data.biayaFlatTrip !== undefined) driverState.biayaFlatTrip = Number(res.data.biayaFlatTrip);
+
+          simpanSesiLogin({ statusOnline: driverState.statusOnline, credit: driverState.credit });
+          showToast(res.message, "success");
+
+          if (driverState.statusOnline === "ONLINE") {
+            perbaruiGpsManual();
+          }
+        }
+        renderStatusBanner();
+      } catch (err) {
+        showToast("Koneksi gagal saat mengubah status: " + err.message, "error");
+      } finally {
+        isTogglingStatus = false;
+        btn.disabled = false;
+        renderStatusBanner();
       }
     }
 
-    function pantauGpsDriver(kirimKeServer = false) {
+    function renderStatusBanner() {
+      const st = String(driverState.statusOnline || "OFFLINE").toUpperCase();
+      const minFee = Number(driverState.biayaFlatTrip || 150);
+      const lowCredit = Number(driverState.credit || 0) < minFee;
+
+      const dot = document.getElementById("status-dot");
+      const lbl = document.getElementById("status-label");
+      const sub = document.getElementById("status-sub");
+      const btn = document.getElementById("btn-toggle-online");
+      const txt = document.getElementById("text-toggle-online");
+      const lowBanner = document.getElementById("banner-low-credit");
+
+      document.getElementById("low-credit-min").textContent = formatRupiah(minFee);
+      if (lowCredit) lowBanner.classList.remove("hidden");
+      else lowBanner.classList.add("hidden");
+
+      if (st === "BUSY") {
+        dot.className = "w-3.5 h-3.5 rounded-full bg-amber-400 animate-ping shrink-0";
+        lbl.className = "text-xs font-extrabold tracking-wide text-amber-300";
+        lbl.textContent = "STATUS: SEDANG MENGANTAR";
+        sub.textContent = "Selesaikan order aktif terlebih dahulu";
+        btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500/30 text-amber-200 border border-amber-400/40 cursor-not-allowed shrink-0";
+        txt.textContent = "DALAM TRIP";
+      } else if (st === "ONLINE") {
+        dot.className = "w-3.5 h-3.5 rounded-full bg-emerald-400 animate-pulse shrink-0";
+        lbl.className = "text-xs font-extrabold tracking-wide text-emerald-400";
+        lbl.textContent = "STATUS: ONLINE (SIAP NARIK)";
+        sub.textContent = "Radar aktif mencari penumpang terdekat";
+        btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-600 hover:bg-rose-500 text-white shadow transition flex items-center gap-1.5 shrink-0";
+        txt.textContent = "OFF-KAN";
+      } else {
+        dot.className = "w-3.5 h-3.5 rounded-full bg-slate-500 shrink-0";
+        lbl.className = "text-xs font-extrabold tracking-wide text-slate-300";
+        lbl.textContent = "STATUS: OFFLINE";
+        sub.textContent = lowCredit
+          ? `Saldo kredit di bawah ${formatRupiah(minFee)} (isi ulang dulu)`
+          : "Aktifkan untuk mulai menerima orderan";
+        btn.className = "px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white shadow transition flex items-center gap-1.5 shrink-0";
+        txt.textContent = "ON-KAN";
+      }
+    }
+
+    // =========================================================================
+    // POLLING REALTIME & RENDER DASHBOARD DRIVER
+    // =========================================================================
+    async function pollDriverData() {
+      try {
+        const res = await callApi("poll_driver", { driverId: sessionUser.driverId });
+        document.getElementById("poll-status-text").textContent = "Sinkron " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+
+        if (!res.success || !res.data) return;
+        const d = res.data;
+
+        driverState.statusOnline = String(d.statusOnline || "OFFLINE").toUpperCase();
+        driverState.credit = Number(d.credit || 0);
+        driverState.biayaFlatTrip = Number(d.biayaFlatTrip || 150);
+        driverState.activeOrder = d.activeOrder || null;
+        driverState.incomingOrder = d.incomingOrder || null;
+
+        simpanSesiLogin({
+          nama: d.nama || sessionUser.nama,
+          fotoProfilUrl: d.fotoProfilUrl || sessionUser.fotoProfilUrl,
+          platBecak: d.platBecak || sessionUser.platBecak,
+          jenisBecak: d.jenisBecak || sessionUser.jenisBecak,
+          statusOnline: driverState.statusOnline,
+          ratingAvg: d.ratingAvg,
+          credit: driverState.credit
+        });
+
+        renderProfilAwal(sessionUser);
+        renderStatusBanner();
+
+        document.getElementById("stat-credit").textContent = formatRupiah(driverState.credit);
+        document.getElementById("stat-fee").textContent = formatRupiah(driverState.biayaFlatTrip);
+        document.getElementById("stat-trip").textContent = d.tripHariIni || 0;
+        document.getElementById("stat-pendapatan").textContent = formatRupiah(d.pendapatanHariIni || 0);
+
+        document.getElementById("crd-saldo").textContent = formatRupiah(driverState.credit);
+        document.getElementById("crd-fee").textContent = formatRupiah(driverState.biayaFlatTrip);
+        if (d.infoTopup) document.getElementById("crd-info-topup").textContent = d.infoTopup;
+
+        renderActiveOrder(d.activeOrder);
+        renderIncomingOrder(d.incomingOrder);
+        renderTopupRequests(d.topupRequests || []);
+        renderCreditLogs(d.creditLogs || []);
+      } catch (err) {
+        document.getElementById("poll-status-text").textContent = "Koneksi terganggu";
+      }
+    }
+
+    function renderProfilAwal(u) {
+      const avatarFallback = "https://ui-avatars.com/api/?name=" + encodeURIComponent(u.nama || "Mitra") + "&background=059669&color=fff";
+      const foto = u.fotoProfilUrl || avatarFallback;
+      document.getElementById("hdr-foto").src = foto;
+      document.getElementById("prf-foto").src = foto;
+      document.getElementById("hdr-nama").textContent = u.nama || "Mitra Driver";
+      document.getElementById("prf-nama").textContent = u.nama || "Mitra Driver";
+      document.getElementById("prf-nohp").textContent = u.noHp || "-";
+      document.getElementById("hdr-plat").textContent = u.platBecak || "-";
+      document.getElementById("prf-plat").textContent = u.platBecak || "-";
+      document.getElementById("prf-jenis").textContent = u.jenisBecak || "Becak Mesin";
+      document.getElementById("hdr-rating").textContent = Number(u.ratingAvg || 5.0).toFixed(1);
+    }
+
+    // =========================================================================
+    // ORDER MASUK & EKSEKUSI PERJALANAN
+    // =========================================================================
+    function renderIncomingOrder(io) {
+      const card = document.getElementById("card-incoming-order");
+      if (!io || driverState.activeOrder) {
+        card.classList.add("hidden");
+        return;
+      }
+      document.getElementById("io-jarak").textContent = Number(io.jarakKm || 0).toFixed(1) + " km";
+      document.getElementById("io-pel-nama").textContent = io.pelangganNama || "Penumpang";
+      document.getElementById("io-tarif").textContent = formatRupiah(io.tarifTotal);
+      document.getElementById("io-jemput").textContent = io.jemputAlamat || "-";
+      document.getElementById("io-tujuan").textContent = io.tujuanAlamat || "-";
+      card.classList.remove("hidden");
+    }
+
+    async function terimaOrderMasuk() {
+      const io = driverState.incomingOrder;
+      if (!io || !io.orderId) return;
+
+      const btn = document.getElementById("btn-accept-order");
+      btn.disabled = true;
+      btn.textContent = "MENGAMBIL ORDER...";
+
+      try {
+        const res = await callApi("accept_order", {
+          driverId: sessionUser.driverId,
+          orderId: io.orderId
+        });
+        if (res.success) {
+          showToast(res.message, "success");
+          await pollDriverData();
+        } else {
+          showToast(res.message || "Gagal mengambil order.", "error");
+        }
+      } catch (err) {
+        showToast("Kesalahan jaringan: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="fa-solid fa-check-circle"></i> AMBIL ORDERAN SEKARANG';
+      }
+    }
+
+    function renderActiveOrder(ao) {
+      const card = document.getElementById("card-active-order");
+      if (!ao) {
+        card.classList.add("hidden");
+        return;
+      }
+
+      const pelAvatar = ao.pelangganFotoUrl || ("https://ui-avatars.com/api/?name=" + encodeURIComponent(ao.pelangganNama || "Penumpang") + "&background=0284c7&color=fff");
+      document.getElementById("ao-pel-foto").src = pelAvatar;
+      document.getElementById("ao-pel-nama").textContent = ao.pelangganNama || "Penumpang";
+      document.getElementById("ao-order-id").textContent = ao.orderId;
+      document.getElementById("ao-jemput").textContent = ao.jemputAlamat || "-";
+      document.getElementById("ao-tujuan").textContent = ao.tujuanAlamat || "-";
+      document.getElementById("ao-jarak").textContent = Number(ao.jarakKm || 0).toFixed(1) + " km";
+      document.getElementById("ao-tarif").textContent = formatRupiah(ao.tarifTotal);
+
+      let waPhone = String(ao.pelangganNoHp || "").replace(/[^0-9]/g, "");
+      if (waPhone.startsWith("0")) waPhone = "62" + waPhone.substring(1);
+      const waBtn = document.getElementById("ao-btn-wa");
+      if (waPhone) {
+        waBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent("Halo, saya Mitra Becca Doloksanggul menuju titik jemput Anda.")}`;
+        waBtn.classList.remove("hidden");
+      } else {
+        waBtn.classList.add("hidden");
+      }
+
+      const badge = document.getElementById("ao-badge-status");
+      const actionArea = document.getElementById("ao-action-area");
+
+      if (ao.statusOrder === "ACCEPTED") {
+        badge.textContent = "MENUJU JEMPUT";
+        actionArea.innerHTML = `
+          <button type="button" onclick="ubahStatusTrip('${ao.orderId}', 'PICKED_UP')"
+                  class="w-full py-3 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-extrabold text-xs shadow transition">
+            <i class="fa-solid fa-person-walking-luggage mr-1"></i> PENUMPANG SUDAH NAIK (ANTAR)
+          </button>`;
+      } else {
+        badge.textContent = "DALAM PERJALANAN";
+        actionArea.innerHTML = `
+          <button type="button" onclick="ubahStatusTrip('${ao.orderId}', 'COMPLETED')"
+                  class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs shadow transition">
+            <i class="fa-solid fa-flag-checkered mr-1"></i> SELESAIKAN PERJALANAN (TERIMA TUNAI)
+          </button>`;
+      }
+
+      card.classList.remove("hidden");
+    }
+
+    async function ubahStatusTrip(orderId, nextStatus) {
+      try {
+        const res = await callApi("update_order_status", {
+          driverId: sessionUser.driverId,
+          orderId: orderId,
+          statusOrder: nextStatus
+        });
+        if (res.success) {
+          if (nextStatus === "COMPLETED" && res.data) {
+            showToast(
+              `Trip selesai! Terima tunai ${formatRupiah(res.data.tarifTotal)}. Potongan flat 3%: -${formatRupiah(res.data.potonganCredit)}. Sisa kredit: ${formatRupiah(res.data.sisaCredit)}.`,
+              "success"
+            );
+          } else {
+            showToast(res.message, "success");
+          }
+          await pollDriverData();
+        } else {
+          showToast(res.message || "Gagal memperbarui status perjalanan.", "error");
+        }
+      } catch (err) {
+        showToast("Kesalahan jaringan: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // PETA GPS & LOKASI MITRA
+    // =========================================================================
+    function initPetaDriver() {
+      mapInstance = L.map("driver-map").setView([driverState.lat, driverState.lng], 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: "© OpenStreetMap"
+      }).addTo(mapInstance);
+
+      driverMarker = L.marker([driverState.lat, driverState.lng]).addTo(mapInstance)
+        .bindPopup("Posisi Becak Anda").openPopup();
+    }
+
+    function mulaiPelacakanGps() {
       if (!navigator.geolocation) return;
-      navigator.geolocation.getCurrentPosition(
-        async (pos) => {
-          currentLat = pos.coords.latitude;
-          currentLng = pos.coords.longitude;
-          selfMarker.setLatLng([currentLat, currentLng]);
-          if (kirimKeServer && driverId) {
-            await callBeccaApi("update_driver_status", {
-              driverId: driverId,
-              userId: currentUser.userId,
-              statusOnline: isOnline ? "ONLINE" : "OFFLINE",
-              lat: currentLat,
-              lng: currentLng
-            });
+      gpsWatchId = navigator.geolocation.watchPosition(
+        pos => {
+          driverState.lat = pos.coords.latitude;
+          driverState.lng = pos.coords.longitude;
+          updateMarkerPeta();
+          if (driverState.statusOnline === "ONLINE" || driverState.statusOnline === "BUSY") {
+            kirimLokasiKeServer(driverState.lat, driverState.lng);
           }
         },
         () => {},
-        { enableHighAccuracy: true, timeout: 8000 }
+        { enableHighAccuracy: true, maximumAge: 10000, timeout: 10000 }
       );
     }
 
-    document.getElementById("btnPusatkanGps").addEventListener("click", () => {
-      driverMap.setView([currentLat, currentLng], 16);
-      pantauGpsDriver(isOnline);
-    });
-
-    document.getElementById("btnToggleOnline").addEventListener("click", async () => {
-      if (!driverId) return;
-      const targetOnline = !isOnline;
-      const btn = document.getElementById("btnToggleOnline");
-      btn.disabled = true;
-
-      const res = await callBeccaApi("update_driver_status", {
-        driverId: driverId,
-        userId: currentUser.userId,
-        statusOnline: targetOnline ? "ONLINE" : "OFFLINE",
-        lat: currentLat,
-        lng: currentLng
-      });
-
-      btn.disabled = false;
-      if (res.success) {
-        isOnline = targetOnline;
-        perbaruiTampilanStatusOnline();
-        muatDashboardDriver();
-      } else {
-        alert(res.message || "Gagal mengubah status operasional driver.");
+    function perbaruiGpsManual() {
+      if (!navigator.geolocation) {
+        kirimLokasiKeServer(driverState.lat, driverState.lng);
+        return;
       }
-    });
-
-    window.terimaOrderPenumpang = async function(orderId) {
-      if (!confirm("Ambil pesanan penumpang ini sekarang?")) return;
-      const res = await callBeccaApi("accept_order", {
-        orderId: orderId,
-        driverId: driverId,
-        userId: currentUser.userId
-      });
-
-      if (res.success) {
-        muatDashboardDriver();
-      } else {
-        alert(res.message || "Pesanan sudah diambil mitra lain atau dibatalkan.");
-        muatDashboardDriver();
-      }
-    };
-
-    document.getElementById("btnAksiOrderAktif").addEventListener("click", async () => {
-      if (!activeOrder) return;
-      const st = String(activeOrder.statusOrder || "").toUpperCase();
-      const nextStatus = st === "ACCEPTED" ? "PICKED_UP" : "COMPLETED";
-      const pesanKonfirmasi = nextStatus === "PICKED_UP"
-        ? "Konfirmasi bahwa penumpang sudah naik ke becak?"
-        : "Selesaikan pengantaran dan terima pembayaran tunai dari penumpang?";
-
-      if (!confirm(pesanKonfirmasi)) return;
-
-      const btn = document.getElementById("btnAksiOrderAktif");
-      btn.disabled = true;
-
-      const res = await callBeccaApi("update_order_status", {
-        orderId: activeOrder.orderId,
-        driverId: driverId,
-        statusOrder: nextStatus
-      });
-
-      btn.disabled = false;
-      if (res.success) {
-        if (nextStatus === "COMPLETED") {
-          alert("Perjalanan selesai! Terima kasih telah melayani warga Doloksanggul.");
+      navigator.geolocation.getCurrentPosition(
+        pos => {
+          driverState.lat = pos.coords.latitude;
+          driverState.lng = pos.coords.longitude;
+          updateMarkerPeta();
+          kirimLokasiKeServer(driverState.lat, driverState.lng);
+          showToast("Koordinat GPS diperbarui.", "success");
+        },
+        () => {
+          kirimLokasiKeServer(driverState.lat, driverState.lng);
+          showToast("Menggunakan titik koordinat Doloksanggul.", "info");
         }
-        muatDashboardDriver();
-      } else {
-        alert(res.message || "Gagal memperbarui status pesanan.");
-      }
-    });
-
-    function renderOrderAktif(ord) {
-      activeOrder = ord;
-      const secAktif = document.getElementById("secOrderAktif");
-      const secMasuk = document.getElementById("secOrderMasuk");
-
-      if (!ord) {
-        secAktif.classList.add("hidden");
-        secMasuk.classList.remove("hidden");
-        return;
-      }
-
-      secAktif.classList.remove("hidden");
-      secMasuk.classList.add("hidden");
-
-      document.getElementById("tvAktifOrderId").textContent = `#${ord.orderId}`;
-      document.getElementById("tvAktifPenumpangNama").textContent = ord.pelangganNama || "Penumpang";
-      document.getElementById("tvAktifJemput").textContent = ord.jemputAlamat || "-";
-      document.getElementById("tvAktifTujuan").textContent = ord.tujuanAlamat || "-";
-      document.getElementById("tvAktifTarif").textContent = formatRupiahAman(ord.tarifTotal || 0);
-
-      const hpClean = String(ord.pelangganHp || "").replace(/[^0-9]/g, "");
-      const waNum = hpClean.startsWith("0") ? "62" + hpClean.slice(1) : hpClean;
-      document.getElementById("btnWaPenumpang").href = waNum ? `https://wa.me/${waNum}` : "#";
-
-      const st = String(ord.statusOrder || "").toUpperCase();
-      const btnAksi = document.getElementById("btnAksiOrderAktif");
-      const navMaps = document.getElementById("btnNavigasiMaps");
-
-      if (st === "ACCEPTED") {
-        btnAksi.textContent = "PENUMPANG NAIK";
-        btnAksi.className = "py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] text-white font-extrabold shadow-xs";
-        navMaps.href = `https://www.google.com/maps/dir/?api=1&destination=${ord.jemputLat || ""},${ord.jemputLng || ""}`;
-      } else {
-        btnAksi.textContent = "SELESAI ANTAR";
-        btnAksi.className = "py-3 rounded-xl bg-[#B91C1C] hover:bg-red-800 text-white font-extrabold shadow-xs";
-        navMaps.href = `https://www.google.com/maps/dir/?api=1&destination=${ord.tujuanLat || ""},${ord.tujuanLng || ""}`;
-      }
+      );
     }
 
-    function renderDaftarOrderMasuk(orders) {
-      const container = document.getElementById("listOrderMasuk");
-      if (!isOnline) {
-        container.innerHTML = `<p class="text-center text-zinc-400 py-5">Aktifkan tombol <b>MULAI NARIK (ONLINE)</b> di atas untuk menerima pesanan.</p>`;
-        return;
+    function updateMarkerPeta() {
+      if (driverMarker && mapInstance) {
+        driverMarker.setLatLng([driverState.lat, driverState.lng]);
+        mapInstance.panTo([driverState.lat, driverState.lng]);
       }
+      document.getElementById("gps-coord-text").textContent =
+        `Koordinat: ${driverState.lat.toFixed(5)}, ${driverState.lng.toFixed(5)}`;
+    }
 
-      if (!Array.isArray(orders) || orders.length === 0) {
-        container.innerHTML = `<p class="text-center text-zinc-500 py-5">Belum ada permintaan becak baru saat ini. Tetap siaga di area strategis Doloksanggul.</p>`;
-        return;
-      }
+    async function kirimLokasiKeServer(lat, lng) {
+      try {
+        await callApi("update_location", {
+          driverId: sessionUser.driverId,
+          lat: lat,
+          lng: lng
+        });
+      } catch (e) {}
+    }
 
-      container.innerHTML = "";
-      orders.forEach((ord) => {
-        const card = document.createElement("div");
-        card.className = "p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2.5";
-        card.innerHTML = `
-          <div class="flex items-center justify-between">
-            <span class="font-extrabold text-zinc-900">${ord.pelangganNama || "Penumpang"}</span>
-            <span class="font-extrabold text-sm text-[#14532D]">${formatRupiahAman(ord.tarifTotal || 0)}</span>
-          </div>
-          <div class="space-y-1 text-[11px]">
-            <p class="truncate"><span class="text-[#14532D] font-bold">● Jemput:</span> ${ord.jemputAlamat || "-"}</p>
-            <p class="truncate"><span class="text-[#B91C1C] font-bold">● Tujuan:</span> ${ord.tujuanAlamat || "-"}</p>
-          </div>
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[11px] text-zinc-500">Jarak: <b>${Number(ord.jarakKm || 0).toFixed(1)} km</b></span>
-            <button type="button" onclick="terimaOrderPenumpang('${ord.orderId}')"
-                    class="px-4 py-2 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] text-white font-extrabold text-xs shadow-xs">
-              ✓ AMBIL ORDER
-            </button>
-          </div>
-        `;
-        container.appendChild(card);
+    // =========================================================================
+    // TOP UP KREDIT, RIWAYAT & FOTO PROFIL
+    // =========================================================================
+    function pilihNominalTopup(nom) {
+      document.getElementById("topup-nominal").value = nom;
+    }
+
+    function toggleBuktiTopupField() {
+      const metode = document.getElementById("topup-metode").value;
+      const wrap = document.getElementById("wrap-bukti-topup");
+      if (metode === "Tunai ke Admin") wrap.classList.add("hidden");
+      else wrap.classList.remove("hidden");
+    }
+
+    function kompresGambarBase64(file, maxDim = 900) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = ev => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+              else { w = Math.round((w * maxDim) / h); h = maxDim; }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL("image/jpeg", 0.78));
+          };
+          img.onerror = reject;
+          img.src = ev.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
       });
     }
-    
-    async function muatDashboardDriver() {
-      if (!currentUser || !driverId) return;
 
-      const res = await callBeccaApi("get_driver_dashboard", {
-        driverId: driverId,
-        userId: currentUser.userId
-      });
-
-      if (!res.success || !res.data) return;
-
-      const d = res.data;
-      const profile = d.driver || d.profile || {};
-
-      if (profile.nama) document.getElementById("tvDriverNama").textContent = profile.nama;
-      if (profile.platBecak) document.getElementById("tvDriverPlat").textContent = `${profile.platBecak} • ${profile.jenisBecak || "Becak"}`;
-
-      const creditVal = profile.credit !== undefined ? profile.credit : (d.credit || 0);
-      document.getElementById("tvDriverCredit").textContent = formatRupiahAman(creditVal);
-
-      const stVerif = String(profile.statusVerifikasi || currentUser.statusVerifikasi || "APPROVED").toUpperCase();
-      document.getElementById("boxStatusVerifikasi").classList.toggle("hidden", stVerif === "APPROVED");
-
-      const stOnline = String(profile.statusOnline || "").toUpperCase();
-      if (stOnline === "ONLINE" || stOnline === "BUSY") {
-        isOnline = true;
-      } else if (stOnline === "OFFLINE") {
-        isOnline = false;
-      }
-      perbaruiTampilanStatusOnline();
-
-      if (d.infoTopup) {
-        document.getElementById("tvInfoRekeningAdmin").textContent = d.infoTopup;
-      }
-
-      renderOrderAktif(d.activeOrder || null);
-      renderDaftarOrderMasuk(d.pendingOrders || d.availableOrders || []);
-    }
-
-    // Modal Top Up
-    document.getElementById("btnBukaTopup").addEventListener("click", () => {
-      document.getElementById("modalTopupDriver").classList.remove("hidden");
-    });
-
-    document.getElementById("btnTutupTopup").addEventListener("click", () => {
-      document.getElementById("modalTopupDriver").classList.add("hidden");
-    });
-
-    document.getElementById("formTopupDriver").addEventListener("submit", async (e) => {
+    async function kirimPengajuanTopup(e) {
       e.preventDefault();
-      const btn = document.getElementById("btnKirimTopup");
-      btn.disabled = true;
-      btn.textContent = "Mengirim pengajuan...";
+      const nominal = Number(document.getElementById("topup-nominal").value || 0);
+      const metodeBayar = document.getElementById("topup-metode").value;
+      const catatan = document.getElementById("topup-catatan").value.trim();
+      const fileInput = document.getElementById("topup-bukti-file");
 
-      const res = await callBeccaApi("request_topup", {
-        driverId: driverId,
-        driverNama: currentUser.nama || "Mitra Driver",
-        nominal: Number(document.getElementById("etTopupNominal").value),
-        metodeBayar: document.getElementById("selMetodeTopup").value,
-        catatan: document.getElementById("etTopupCatatan").value.trim()
+      if (nominal < 5000 || nominal % 5000 !== 0) {
+        showToast("Nominal Top Up minimal Rp 5.000 dan kelipatannya.", "error");
+        return;
+      }
+
+      let buktiBase64 = "";
+      if (metodeBayar !== "Tunai ke Admin") {
+        if (!fileInput.files || !fileInput.files[0]) {
+          showToast("Silakan pilih foto bukti transfer terlebih dahulu.", "error");
+          return;
+        }
+        buktiBase64 = await kompresGambarBase64(fileInput.files[0]);
+      }
+
+      const btn = document.getElementById("btn-submit-topup");
+      btn.disabled = true;
+      btn.textContent = "MENGIRIM...";
+
+      try {
+        const res = await callApi("request_topup", {
+          driverId: sessionUser.driverId,
+          nominal: nominal,
+          metodeBayar: metodeBayar,
+          catatan: catatan,
+          buktiBase64: buktiBase64
+        });
+        if (res.success) {
+          showToast(res.message, "success");
+          document.getElementById("form-topup").reset();
+          document.getElementById("topup-nominal").value = 10000;
+          await pollDriverData();
+        } else {
+          showToast(res.message || "Gagal mengirim pengajuan Top Up.", "error");
+        }
+      } catch (err) {
+        showToast("Kesalahan: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "KIRIM PENGAJUAN TOP UP";
+      }
+    }
+
+    function renderTopupRequests(list) {
+      const el = document.getElementById("list-topup-requests");
+      if (!list.length) {
+        el.innerHTML = '<p class="text-slate-400">Belum ada pengajuan Top Up.</p>';
+        return;
+      }
+      el.innerHTML = list.map(item => {
+        const badgeCls = item.statusRequest === "APPROVED"
+          ? "bg-emerald-100 text-emerald-800"
+          : item.statusRequest === "REJECTED"
+            ? "bg-rose-100 text-rose-800"
+            : "bg-amber-100 text-amber-800";
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-slate-800">${formatRupiah(item.nominal)} <span class="font-normal text-slate-500">(${item.metodeBayar})</span></div>
+              <div class="text-[10px] text-slate-400">${item.createdAt || "-"}</div>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${badgeCls}">${item.statusRequest}</span>
+          </div>`;
+      }).join("");
+    }
+
+    function renderCreditLogs(logs) {
+      const el = document.getElementById("list-credit-logs");
+      if (!logs.length) {
+        el.innerHTML = '<p class="text-slate-400">Belum ada mutasi saldo kredit.</p>';
+        return;
+      }
+      el.innerHTML = logs.map(l => {
+        const isPlus = Number(l.nominal) >= 0;
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-800 truncate">${l.keterangan || l.tipe}</div>
+              <div class="text-[10px] text-slate-400">${l.createdAt || "-"} • Sisa: ${formatRupiah(l.saldoSesudah)}</div>
+            </div>
+            <span class="font-extrabold shrink-0 ${isPlus ? "text-emerald-600" : "text-rose-600"}">
+              ${isPlus ? "+" : ""}${formatRupiah(l.nominal)}
+            </span>
+          </div>`;
+      }).join("");
+    }
+
+    async function muatRiwayatDriver() {
+      const el = document.getElementById("list-history-driver");
+      el.innerHTML = '<p class="text-slate-400">Memuat riwayat perjalanan...</p>';
+      try {
+        const res = await callApi("get_history", {
+          userId: sessionUser.userId,
+          driverId: sessionUser.driverId,
+          role: "DRIVER"
+        });
+        if (!res.success || !res.data || !res.data.length) {
+          el.innerHTML = '<div class="bg-white p-4 rounded-2xl border border-slate-200 text-center text-slate-400">Belum ada riwayat perjalanan.</div>';
+          return;
+        }
+        el.innerHTML = res.data.map(h => `
+          <div class="bg-white p-3.5 rounded-2xl shadow-sm border border-slate-200/80 space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono text-slate-400">${h.orderId}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${h.statusOrder === "COMPLETED" ? "bg-emerald-100 text-emerald-800" : "bg-slate-100 text-slate-600"}">${h.statusOrder}</span>
+            </div>
+            <div class="font-bold text-slate-900">Penumpang: ${h.pelangganNama}</div>
+            <div class="text-[11px] text-slate-600">Dari: ${h.jemputAlamat}</div>
+            <div class="text-[11px] text-slate-600">Ke: ${h.tujuanAlamat}</div>
+            <div class="pt-1.5 border-t border-slate-100 flex items-center justify-between">
+              <span class="text-[10px] text-slate-400">${h.createdAt}</span>
+              <div class="text-right">
+                <span class="font-extrabold text-emerald-700">${formatRupiah(h.tarifTotal)}</span>
+                <span class="text-[10px] text-rose-500 block">Fee: -${formatRupiah(h.potonganCredit)}</span>
+              </div>
+            </div>
+          </div>`).join("");
+      } catch (err) {
+        el.innerHTML = '<p class="text-rose-600">Gagal memuat riwayat.</p>';
+      }
+    }
+
+    async function unggahFotoProfil(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      try {
+        showToast("Mengunggah foto profil wajah...", "info");
+        const base64 = await kompresGambarBase64(file, 600);
+        const res = await callApi("update_profile_photo", {
+          userId: sessionUser.userId,
+          fotoProfilBase64: base64
+        });
+        if (res.success && res.data && res.data.fotoProfilUrl) {
+          simpanSesiLogin({ fotoProfilUrl: res.data.fotoProfilUrl });
+          renderProfilAwal(sessionUser);
+          showToast("Foto profil wajah berhasil diperbarui!", "success");
+        } else {
+          showToast(res.message || "Gagal memperbarui foto profil.", "error");
+        }
+      } catch (err) {
+        showToast("Gagal memproses foto: " + err.message, "error");
+      }
+    }
+
+    // =========================================================================
+    // NAVIGASI TAB BAWAH
+    // =========================================================================
+    function switchMenu(tabName) {
+      document.querySelectorAll(".tab-section").forEach(sec => sec.classList.remove("active"));
+      document.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.remove("text-emerald-700");
+        btn.classList.add("text-slate-400");
       });
 
-      btn.disabled = false;
-      btn.textContent = "KIRIM PENGAJUAN TOP UP";
+      const target = document.getElementById("section-" + tabName);
+      if (target) target.classList.add("active");
 
-      if (res.success) {
-        alert(res.message || "Pengajuan Top Up berhasil dikirim. Menunggu konfirmasi Admin.");
-        document.getElementById("modalTopupDriver").classList.add("hidden");
-      } else {
-        alert(res.message || "Gagal mengirim pengajuan Top Up.");
+      const activeBtn = document.querySelector(`.nav-btn[data-nav="${tabName}"]`);
+      if (activeBtn) {
+        activeBtn.classList.remove("text-slate-400");
+        activeBtn.classList.add("text-emerald-700");
       }
-    });
 
-    document.getElementById("btnRefreshDriver").addEventListener("click", muatDashboardDriver);
-    document.getElementById("btnLogoutDriver").addEventListener("click", keluarKeLoginReset);
-
-    pantauGpsDriver(false);
-    muatDashboardDriver();
-    setInterval(() => {
-      muatDashboardDriver();
-      if (isOnline) pantauGpsDriver(true);
-    }, 8000);
+      if (tabName === "beranda" && mapInstance) {
+        setTimeout(() => mapInstance.invalidateSize(), 150);
+      } else if (tabName === "riwayat") {
+        muatRiwayatDriver();
+      }
+    }
   </script>
 </body>
 </html>
