@@ -1396,6 +1396,76 @@
     }
 
     inisialisasiAwalDriver();
+  // =========================================================================
+// PENJAGA LAYAR & NOTIFIKASI SUARA BACKGROUND (WAKE LOCK + MEDIA SESSION)
+// =========================================================================
+let wakeLockSentinel = null;
+let keepAliveAudio = null;
+
+// 1. Minta izin notifikasi sistem & aktifkan Wake Lock saat driver ONLINE
+async function aktifkanModeSiagaDriver() {
+  // Minta izin notifikasi browser/PWA
+  if ("Notification" in window && Notification.permission === "default") {
+    await Notification.requestPermission();
+  }
+
+  // Cegah layar mati otomatis selama driver ONLINE
+  if ("wakeLock" in navigator && !wakeLockSentinel) {
+    try {
+      wakeLockSentinel = await navigator.wakeLock.request("screen");
+      wakeLockSentinel.addEventListener("release", () => {
+        wakeLockSentinel = null;
+      });
+    } catch (e) {}
+  }
+
+  // Putar audio hening berulang agar proses polling tidak dibekukan saat layar dikunci
+  if (!keepAliveAudio) {
+    // WAV hening 1 detik (Base64 ringan tanpa file eksternal)
+    const silentWav = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+    keepAliveAudio = new Audio(silentWav);
+    keepAliveAudio.loop = true;
+    keepAliveAudio.volume = 0.01;
+  }
+  keepAliveAudio.play().catch(() => {});
+}
+
+function matikanModeSiagaDriver() {
+  if (wakeLockSentinel) {
+    wakeLockSentinel.release().catch(() => {});
+    wakeLockSentinel = null;
+  }
+  if (keepAliveAudio) {
+    keepAliveAudio.pause();
+  }
+}
+
+// Aktifkan kembali Wake Lock jika mitra membuka ulang layar HP
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && isOnline) {
+    aktifkanModeSiagaDriver();
+  }
+});
+
+// 2. Munculkan Notifikasi Sistem Bergetar & Berbunyi saat Order Baru Masuk
+async function tampilkanNotifSistemOrder(order) {
+  bunyikanNotifOrder(); // Tetap bunyikan nada internal jika layar sedang terbuka
+
+  if ("Notification" in window && Notification.permission === "granted" && "serviceWorker" in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      await reg.showNotification("🛺 Orderan Becca Masuk!", {
+        body: `${order.pelangganNama} • Ongkos ${formatRupiah(order.tarifTotal)}\nJemput: ${order.jemputAlamat}`,
+        icon: "./icon.png",
+        badge: "./icon.png",
+        vibrate: [400, 150, 400, 150, 600],
+        tag: "becca-order-" + order.orderId,
+        renotify: true,
+        requireInteraction: true
+      });
+    } catch (e) {}
+  }
+}
   </script>
   <script>
   if ("serviceWorker" in navigator) {
