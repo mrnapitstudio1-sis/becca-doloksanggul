@@ -1,109 +1,263 @@
+/**
+ * Konfigurasi Utama & Manajemen Sesi Anti-Loop
+ * Aplikasi Becca Doloksanggul - Kabupaten Humbang Hasundutan
+ */
+
 const BECCA_CONFIG = {
-  GAS_URL: "https://script.google.com/macros/s/AKfycbzAuHTnEl7DhMKTFzHlsiSein17Mato-vwGUYAr2NMk7q85dNN84gaBQZ31QDjA6tnm/exec",
-  API_KEY: "BECCA_DOLOKSANGGUL_2026",
-  CENTER_LAT: 2.2564,
-  CENTER_LNG: 98.7483
+  // Ganti dengan URL Deployment Web App Google Apps Script (/exec) milik Anda
+  API_URL: "https://script.google.com/macros/s/PASTE_URL_WEB_APP_GAS_ANDA_DISINI/exec",
+
+  // Koordinat Pusat Kota Doloksanggul, Humbang Hasundutan
+  CENTER_LAT: 2.2638,
+  CENTER_LNG: 98.7486,
+
+  // Nilai default tarif sebelum dimuat dari server
+  TARIF_DASAR: 5000,
+  TARIF_PER_KM: 3000,
+  BIAYA_FLAT_TRIP: 150,
+
+  // Batas waktu permintaan jaringan (20 detik)
+  REQUEST_TIMEOUT_MS: 20000
 };
 
-// ============================================================================
-// 1. KOMUNIKASI API KE GOOGLE APPS SCRIPT (BEBAS CORS PREFLIGHT)
-// ============================================================================
-async function callBeccaApi(action, payload = {}) {
-  const bodyData = {
-    apiKey: BECCA_CONFIG.API_KEY,
-    action: action,
-    ...payload
+/**
+ * Membangun URL relatif yang aman untuk GitHub Pages maupun hosting sub-folder
+ */
+function buildSafeAppUrl(fileNameWithQuery) {
+  const cleanTarget = String(fileNameWithQuery || "index.html").replace(/^\/+/, "");
+  return new URL("./" + cleanTarget, window.location.href).href;
+}
+
+/**
+ * Menyamakan struktur data pengguna agar tidak ditolak oleh halaman tujuan
+ */
+function normalizeBeccaUser(rawUser) {
+  if (!rawUser || typeof rawUser !== "object") return null;
+
+  const userId = String(rawUser.userId || rawUser.id || rawUser.user_id || "").trim();
+  const role = String(rawUser.role || "").trim().toUpperCase();
+
+  if (!userId || !role) return null;
+
+  const normalized = {
+    ...rawUser,
+    userId: userId,
+    role: role,
+    nama: String(rawUser.nama || rawUser.name || "Pengguna Becca").trim(),
+    noHp: String(rawUser.noHp || rawUser.no_hp || rawUser.hp || "").trim()
   };
 
+  // Jamin driverId selalu terisi untuk role DRIVER agar tidak memicu bounce-back ke login
+  if (role === "DRIVER") {
+    normalized.driverId = String(
+      rawUser.driverId || rawUser.driver_id || rawUser.idDriver || userId
+    ).trim();
+  }
+
+  return normalized;
+}
+
+/**
+ * Pengaman Anti-Loop: membatasi maksimal 2 kali pengalihan dalam 5 detik
+ */
+function checkAndTrackRedirectLoop() {
   try {
-    const response = await fetch(BECCA_CONFIG.GAS_URL, {
+    const now = Date.now();
+    const lastTime = Number(sessionStorage.getItem("becca_last_redirect") || 0);
+    let count = Number(sessionStorage.getItem("becca_redirect_count") || 0);
+
+    if (now - lastTime < 5000) {
+      count += 1;
+    } else {
+      count = 1;
+    }
+
+    sessionStorage.setItem("becca_last_redirect", String(now));
+    sessionStorage.setItem("becca_redirect_count", String(count));
+
+    return count <= 2;
+  } catch (e) {
+    return true;
+  }
+}
+
+const BeccaSession = {
+  KEY: "becca_user",
+
+  getUser() {
+    try {
+      const raw = localStorage.getItem(this.KEY) || sessionStorage.getItem(this.KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return normalizeBeccaUser(parsed);
+    } catch (e) {
+      this.clear();
+      return null;
+    }
+  },
+
+  saveUser(userObj) {
+    const normalized = normalizeBeccaUser(userObj);
+    if (!normalized) return null;
+
+    try {
+      const jsonStr = JSON.stringify(normalized);
+      localStorage.setItem(this.KEY, jsonStr);
+      sessionStorage.setItem(this.KEY, jsonStr);
+      sessionStorage.removeItem("becca_redirect_count");
+      sessionStorage.removeItem("becca_last_redirect");
+    } catch (e) {}
+
+    return normalized;
+  },
+
+  clear() {
+    try {
+      localStorage.removeItem(this.KEY);
+      sessionStorage.removeItem(this.KEY);
+      sessionStorage.removeItem("becca_redirect_count");
+      sessionStorage.removeItem("becca_last_redirect");
+    } catch (e) {}
+  },
+
+  getTargetPageByRole(role) {
+    const r = String(role || "").trim().toUpperCase();
+    if (r === "DRIVER") return "driver.html";
+    if (r === "ADMIN") return "admin.html";
+    return "pelanggan.html";
+  },
+
+  /**
+   * Memastikan halaman hanya diakses oleh role yang sesuai tanpa menyebabkan crash loop
+   */
+  requireRole(expectedRole) {
+    const user = this.getUser();
+    const targetRole = String(expectedRole || "").trim().toUpperCase();
+
+    // Jika sesi kosong atau rusak, bersihkan lalu arahkan ke halaman masuk
+    if (!user) {
+      this.clear();
+      if (checkAndTrackRedirectLoop()) {
+        window.location.replace(buildSafeAppUrl("index.html?reset=1"));
+      }
+      return null;
+    }
+
+    // Jika role berbeda dengan halaman yang dibuka
+    if (targetRole && user.role !== targetRole) {
+      if (checkAndTrackRedirectLoop()) {
+        const correctPage = this.getTargetPageByRole(user.role);
+        window.location.replace(buildSafeAppUrl(correctPage));
+      } else {
+        // Jika tetap berputar, paksa reset sesi agar browser tidak membeku
+        this.clear();
+        window.location.replace(buildSafeAppUrl("index.html?reset=1"));
+      }
+      return null;
+    }
+
+    // Halaman cocok dan valid: reset penghitung loop
+    try {
+      sessionStorage.removeItem("becca_redirect_count");
+      sessionStorage.removeItem("becca_last_redirect");
+    } catch (e) {}
+
+    return user;
+  },
+
+  logout() {
+    this.clear();
+    window.location.replace(buildSafeAppUrl("index.html?logout=1"));
+  }
+};
+
+/**
+ * Penghubung standar ke backend Google Apps Script (GAS)
+ */
+async function callBeccaApi(action, payload = {}) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), BECCA_CONFIG.REQUEST_TIMEOUT_MS);
+
+  try {
+    const url = new URL(BECCA_CONFIG.API_URL);
+    url.searchParams.set("action", action);
+
+    const response = await fetch(url.toString(), {
       method: "POST",
       headers: {
+        // text/plain mencegah browser mengirim preflight OPTIONS yang sering ditolak GAS
         "Content-Type": "text/plain;charset=utf-8"
       },
-      body: JSON.stringify(bodyData)
+      body: JSON.stringify({
+        action: action,
+        ...payload
+      }),
+      signal: controller.signal
     });
 
-    if (!response.ok) {
-      throw new Error("HTTP Error: " + response.status);
+    clearTimeout(timeoutId);
+
+    const rawText = await response.text();
+    let result;
+    try {
+      result = JSON.parse(rawText);
+    } catch (parseErr) {
+      return {
+        success: false,
+        message: "Respon server tidak valid. Pastikan URL Web App GAS sudah benar.",
+        data: null
+      };
     }
-    return await response.json();
+
+    return {
+      success: Boolean(result.success),
+      message: result.message || (result.success ? "Berhasil" : "Permintaan gagal"),
+      data: result.data !== undefined ? result.data : null
+    };
   } catch (err) {
-    console.error("API Error [" + action + "]:", err);
+    clearTimeout(timeoutId);
+    const isTimeout = err && err.name === "AbortError";
     return {
       success: false,
-      message: "Gagal terhubung ke server: " + err.message,
+      message: isTimeout
+        ? "Koneksi ke server melebihi batas waktu. Periksa jaringan internet Anda."
+        : "Gagal terhubung ke server Becca Doloksanggul.",
       data: null
     };
   }
 }
 
-// ============================================================================
-// 2. MANAJEMEN SESI LOGIN (LOCALSTORAGE)
-// ============================================================================
-const BeccaSession = {
-  save(userData) {
-    localStorage.setItem("becca_session", JSON.stringify(userData));
-  },
-  get() {
-    const raw = localStorage.getItem("becca_session");
-    return raw ? JSON.parse(raw) : null;
-  },
-  requireRole(expectedRole) {
-    const user = this.get();
-    if (!user || !user.userId) {
-      window.location.href = "index.html";
-      return null;
-    }
-    if (expectedRole && user.role !== expectedRole) {
-      this.redirectByRole(user.role);
-      return null;
-    }
-    return user;
-  },
-  redirectByRole(role) {
-    if (role === "ADMIN") window.location.href = "admin.html";
-    else if (role === "DRIVER") window.location.href = "driver.html";
-    else window.location.href = "pelanggan.html";
-  },
-  logout() {
-    localStorage.removeItem("becca_session");
-    window.location.href = "index.html";
-  }
-};
-
-// ============================================================================
-// 3. HELPER KOMPRESI FOTO KTP & UNIT BECAK SEBELUM UPLOAD KE GOOGLE DRIVE
-// ============================================================================
-function compressImageToBase64(file, maxWidth = 800, quality = 0.72) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement("canvas");
-        let width = img.width;
-        let height = img.height;
-
-        if (width > maxWidth) {
-          height = Math.round((height * maxWidth) / width);
-          width = maxWidth;
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(img, 0, 0, width, height);
-        resolve(canvas.toDataURL("image/jpeg", quality));
-      };
-      img.onerror = reject;
-      img.src = event.target.result;
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
+/**
+ * Format angka ke mata uang Rupiah (contoh: Rp 10.000)
+ */
+function formatRupiah(angka) {
+  const nilai = Math.round(Number(angka) || 0);
+  return "Rp " + nilai.toLocaleString("id-ID");
 }
 
-function formatRupiah(angka) {
-  return "Rp " + Number(angka || 0).toLocaleString("id-ID");
+/**
+ * Menghitung jarak garis lurus antar dua titik GPS dalam kilometer (Haversine)
+ */
+function hitungJarakKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = ((Number(lat2) - Number(lat1)) * Math.PI) / 180;
+  const dLon = ((Number(lon2) - Number(lon1)) * Math.PI) / 180;
+  const a =
+    Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+    Math.cos((Number(lat1) * Math.PI) / 180) *
+      Math.cos((Number(lat2) * Math.PI) / 180) *
+      Math.sin(dLon / 2) *
+      Math.sin(dLon / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  return R * c;
+}
+
+/**
+ * Menghitung estimasi ongkos becak berdasarkan jarak tempuh
+ */
+function hitungTarifBecak(jarakKm, tarifDasar = BECCA_CONFIG.TARIF_DASAR, tarifPerKm = BECCA_CONFIG.TARIF_PER_KM) {
+  const jarak = Math.max(0, Number(jarakKm) || 0);
+  if (jarak <= 1) return Number(tarifDasar);
+  const tambahanKm = Math.ceil(jarak - 1);
+  return Number(tarifDasar) + tambahanKm * Number(tarifPerKm);
 }
