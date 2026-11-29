@@ -193,7 +193,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-100">
         <div class="flex items-center justify-between mb-2.5">
           <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wide">Saldo Kredit Mitra Driver</h3>
-          <span class="text-[11px] text-gray-500">Potongan 2% / trip selesai</span>
+          <span id="tvAdminFlatFeeBadge" class="text-[11px] text-gray-500">Potongan flat 3% tarif dasar (Rp 150 / trip)</span>
         </div>
         <div id="driverCreditBalancesList" class="space-y-2 max-h-64 overflow-y-auto">
           <p class="text-center text-xs text-gray-400 py-4">Belum ada mitra driver aktif.</p>
@@ -291,6 +291,9 @@
             </label>
             <input type="number" id="etTarifDasar" required min="1000" step="500"
                    class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm font-semibold focus:outline-none focus:border-[#00880D]" />
+            <p id="tvPreviewPotonganFlat" class="text-[11px] text-[#00880D] font-semibold mt-1">
+              Potongan Kredit Driver otomatis flat 3% dari Tarif Dasar: Rp 150 / trip (jauh maupun dekat).
+            </p>
           </div>
 
           <div>
@@ -358,9 +361,21 @@
     let currentTab = 0;
     let currentOrderPeriod = "TODAY";
     let currentOrderFilter = "ALL";
+    let biayaFlatTrip = 150;
     let allTodayOrders = [];
     let allRecentOrders = [];
     let autoRefreshTimer = null;
+
+    function perbaruiPreviewPotonganTarif(tarifDasarVal) {
+      const dasar = Number(tarifDasarVal || 5000);
+      const flat = Math.max(1, Math.round(dasar * 0.03));
+      document.getElementById("tvPreviewPotonganFlat").textContent =
+        `Potongan Kredit Driver otomatis flat 3% dari Tarif Dasar: ${formatRupiah(flat)} / trip (jauh maupun dekat).`;
+    }
+
+    document.getElementById("etTarifDasar").addEventListener("input", (e) => {
+      perbaruiPreviewPotonganTarif(e.target.value);
+    });
 
     function pindahTab(tabIndex) {
       currentTab = Number(tabIndex);
@@ -411,6 +426,12 @@
       }
 
       const data = res.data;
+      if (data.biayaFlatTrip && Number(data.biayaFlatTrip) > 0) {
+        biayaFlatTrip = Number(data.biayaFlatTrip);
+      }
+      document.getElementById("tvAdminFlatFeeBadge").textContent =
+        `Potongan flat 3% tarif dasar (${formatRupiah(biayaFlatTrip)} / trip)`;
+
       allTodayOrders = Array.isArray(data.todayOrders) ? data.todayOrders : [];
       allRecentOrders = Array.isArray(data.recentOrders) ? data.recentOrders : allTodayOrders;
 
@@ -426,14 +447,15 @@
       renderFilteredOrders();
 
       if (showLoader) {
-        document.getElementById("etTarifDasar").value = data.tarifDasar || 5000;
+        const tarifDasarServer = data.tarifDasar || 5000;
+        document.getElementById("etTarifDasar").value = tarifDasarServer;
         document.getElementById("etTarifPerKm").value = data.tarifPerKm || 3000;
         document.getElementById("etRadiusCari").value = data.radiusCariKm || 10;
         document.getElementById("etInfoTopup").value = data.infoTopup || "";
+        perbaruiPreviewPotonganTarif(tarifDasarServer);
       }
     }
 
-    // Render Antrean Verifikasi Top Up Driver
     function renderPendingTopups(list) {
       const container = document.getElementById("pendingTopupRequestsList");
       const emptyBox = document.getElementById("emptyTopupPendingBox");
@@ -534,9 +556,9 @@
           opt.textContent = `${drv.nama} (${drv.platBecak}) • Kredit: ${formatRupiah(drv.credit)}`;
           selectEl.appendChild(opt);
 
-          const isHabis = Number(drv.credit || 0) < 1;
-          const isLow = !isHabis && Number(drv.credit || 0) < 1000;
-          const badgeClass = isHabis
+          const isKurang = Number(drv.credit || 0) < biayaFlatTrip;
+          const isLow = !isKurang && Number(drv.credit || 0) < biayaFlatTrip * 5;
+          const badgeClass = isKurang
             ? "bg-red-100 text-red-700"
             : (isLow ? "bg-amber-100 text-amber-800" : "bg-green-100 text-[#00880D]");
 
@@ -855,7 +877,7 @@
           ? `${item.driverNama} (${item.platBecak})`
           : (item.driverNama || "Belum ada driver");
         const potKreditHtml = (item.statusOrder || "").toUpperCase() === "COMPLETED" && item.potonganCredit > 0
-          ? `<span class="text-[11px] text-amber-700 font-semibold">• Pot. Kredit 2%: ${formatRupiah(item.potonganCredit)}</span>`
+          ? `<span class="text-[11px] text-amber-700 font-semibold">• Pot. Kredit Flat 3%: ${formatRupiah(item.potonganCredit)}</span>`
           : "";
 
         const card = document.createElement("div");
@@ -904,6 +926,7 @@
 
       if (res.success) {
         alert(res.message || "Pengaturan tarif & info Top Up berhasil disimpan.");
+        muatDataDashboardAdmin(true);
       } else {
         alert(res.message || "Gagal menyimpan pengaturan.");
       }
