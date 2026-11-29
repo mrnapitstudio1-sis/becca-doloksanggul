@@ -5,16 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Admin Pusat Kendali - Becca Doloksanggul</title>
 
-  <!-- Konfigurasi PWA & Ikon -->
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#00880D" />
   <link rel="icon" type="image/png" href="./icon.png" />
   <link rel="apple-touch-icon" href="./icon.png" />
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Leaflet.js CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -23,7 +19,6 @@
       background: transparent;
       border: none;
     }
-    /* Sembunyikan scrollbar horizontal pada tab navigasi */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -35,7 +30,7 @@
 </head>
 <body class="bg-gray-100 min-h-screen flex flex-col select-none">
 
-  <!-- HEADER TOP BAR ADMIN -->
+  <!-- HEADER -->
   <header class="bg-[#00880D] text-white shadow-md sticky top-0 z-[1000]">
     <div class="max-w-3xl mx-auto px-4 py-3.5 flex items-center justify-between">
       <div class="flex items-center gap-2.5">
@@ -58,6 +53,9 @@
   </header>
 
   <main class="flex-1 w-full max-w-3xl mx-auto px-3 pt-3 pb-6 flex flex-col">
+    <!-- Banner Error Jika Koneksi Gagal -->
+    <div id="adminErrorBanner" class="hidden mb-3 p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium"></div>
+
     <!-- 3 KARTU STATISTIK UTAMA -->
     <div class="grid grid-cols-3 gap-2.5 mb-3">
       <div class="bg-white rounded-xl p-3 text-center shadow-xs border border-gray-100">
@@ -68,13 +66,13 @@
         <p id="tvStatDriverOnline" class="text-xl font-extrabold text-[#00880D]">0</p>
         <p class="text-[11px] text-gray-500 mt-0.5">Sedang Online</p>
       </div>
-      <div class="bg-white rounded-xl p-3 text-center shadow-xs border border-gray-100">
+      <div id="cardStatOrderHariIni" class="bg-white rounded-xl p-3 text-center shadow-xs border border-gray-100 cursor-pointer hover:border-blue-300 transition">
         <p id="tvStatOrderHariIni" class="text-xl font-extrabold text-blue-600">0</p>
         <p class="text-[11px] text-gray-500 mt-0.5">Order Hari Ini</p>
       </div>
     </div>
 
-    <!-- TAB NAVIGASI ADMIN (4 TAB) -->
+    <!-- TAB NAVIGASI -->
     <div class="bg-white rounded-xl shadow-xs border border-gray-100 p-1 mb-3 flex overflow-x-auto no-scrollbar gap-1">
       <button type="button" data-tab="0"
               class="admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap">
@@ -85,7 +83,7 @@
         Peta Armada
       </button>
       <button type="button" data-tab="2"
-              class="admin-tab flex-1 min-w-[110px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
+              class="admin-tab flex-1 min-w-[115px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
         Pantauan Order
       </button>
       <button type="button" data-tab="3"
@@ -94,15 +92,13 @@
       </button>
     </div>
 
-    <!-- INDIKATOR LOADING -->
+    <!-- LOADING -->
     <div id="adminLoader" class="hidden py-6 flex flex-col items-center justify-center gap-2 text-xs text-gray-500">
       <div class="animate-spin h-6 w-6 border-2 border-[#00880D] border-t-transparent rounded-full"></div>
       <span>Memuat data server Becca...</span>
     </div>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 1: VERIFIKASI PENDAFTAR DRIVER BARU                                 -->
-    <!-- ======================================================================= -->
+    <!-- TAB 1: VERIFIKASI -->
     <section id="panelTab0" class="space-y-3">
       <div id="emptyPendingBox" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-100 shadow-xs">
         <p class="text-2xl mb-2">✅</p>
@@ -112,9 +108,7 @@
       <div id="pendingDriversList" class="space-y-3"></div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 2: PETA SEBARAN ARMADA ONLINE & DAFTAR MITRA + SKOR RATING          -->
-    <!-- ======================================================================= -->
+    <!-- TAB 2: PETA ARMADA -->
     <section id="panelTab1" class="hidden space-y-3">
       <div class="relative w-full h-72 sm:h-80 rounded-2xl overflow-hidden shadow-md border border-gray-200 bg-gray-200">
         <div id="mapAdmin" class="w-full h-full z-10"></div>
@@ -135,14 +129,26 @@
       </div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 3: PANTAUAN TRANSAKSI ORDER HARIAN                                  -->
-    <!-- ======================================================================= -->
+    <!-- TAB 3: PANTAUAN ORDER -->
     <section id="panelTab2" class="hidden space-y-3">
-      <!-- Ringkasan Omzet Hari Ini -->
       <div class="bg-green-50 border border-green-200 rounded-xl px-4 py-3 flex items-center justify-between">
-        <span class="text-xs font-bold text-green-900">Total Transaksi Selesai Hari Ini</span>
+        <div>
+          <span id="tvOmzetLabel" class="text-xs font-bold text-green-900 block">Total Transaksi Selesai Hari Ini</span>
+          <span id="tvJumlahOrderSub" class="text-[11px] text-green-700">0 transaksi tercatat</span>
+        </div>
         <span id="tvAdminOmzetHariIni" class="text-base font-extrabold text-[#00880D]">Rp 0</span>
+      </div>
+
+      <!-- Pemilih Periode: Hari Ini vs Semua Order -->
+      <div class="grid grid-cols-2 gap-2 bg-white p-1.5 rounded-xl border border-gray-200">
+        <button type="button" data-period="TODAY"
+                class="order-period-btn py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition">
+          📅 Order Hari Ini
+        </button>
+        <button type="button" data-period="ALL_TIME"
+                class="order-period-btn py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition">
+          🗂️ Semua Riwayat Order
+        </button>
       </div>
 
       <!-- Filter Status Order -->
@@ -166,14 +172,14 @@
       </div>
 
       <div id="emptyOrdersBox" class="hidden bg-white rounded-2xl p-8 text-center border border-gray-100">
-        <p class="text-xs text-gray-500">Belum ada transaksi order pada kategori ini hari ini.</p>
+        <p class="text-2xl mb-1">📋</p>
+        <p class="text-xs font-bold text-gray-700">Belum ada transaksi order pada filter ini.</p>
+        <p class="text-[11px] text-gray-500 mt-1">Coba pilih "Semua Riwayat Order" atau tekan tombol Segarkan di kanan atas.</p>
       </div>
       <div id="adminOrdersList" class="space-y-2.5"></div>
     </section>
 
-    <!-- ======================================================================= -->
-    <!-- TAB 4: PENGATURAN TARIF & RADIUS PENCARIAN                              -->
-    <!-- ======================================================================= -->
+    <!-- TAB 4: ATUR TARIF -->
     <section id="panelTab3" class="hidden">
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-gray-100">
         <h2 class="text-sm font-bold text-gray-900 mb-1">Konfigurasi Tarif Becca Doloksanggul</h2>
@@ -215,7 +221,6 @@
 
   <script src="./js/api.js"></script>
   <script>
-    // 1. Cek Autentikasi Role Admin
     const currentUser = BeccaSession.requireRole("ADMIN");
 
     document.getElementById("btnLogoutAdmin").addEventListener("click", () => {
@@ -223,10 +228,8 @@
       BeccaSession.logout();
     });
 
-    // 2. Inisialisasi Peta Armada Admin
-    const mapAdmin = L.map("mapAdmin", {
-      zoomControl: true
-    }).setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 15);
+    const mapAdmin = L.map("mapAdmin", { zoomControl: true })
+      .setView([BECCA_CONFIG.CENTER_LAT, BECCA_CONFIG.CENTER_LNG], 15);
 
     L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
@@ -245,43 +248,49 @@
 
     let fleetMarkersLayer = L.layerGroup().addTo(mapAdmin);
 
-    // 3. State Data Dashboard
     let currentTab = 0;
+    let currentOrderPeriod = "TODAY";
     let currentOrderFilter = "ALL";
     let allTodayOrders = [];
+    let allRecentOrders = [];
     let autoRefreshTimer = null;
 
-    // 4. Navigasi Antar-Tab Admin
-    document.querySelectorAll(".admin-tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        currentTab = Number(btn.dataset.tab);
-
-        document.querySelectorAll(".admin-tab").forEach((b) => {
-          const active = Number(b.dataset.tab) === currentTab;
-          b.className = active
-            ? "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap"
-            : "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap";
-        });
-
-        for (let i = 0; i < 4; i++) {
-          document.getElementById("panelTab" + i).classList.toggle("hidden", i !== currentTab);
-        }
-
-        if (currentTab === 1) {
-          setTimeout(() => mapAdmin.invalidateSize(), 120);
-          muatDataDashboardAdmin(false);
-        } else if (currentTab === 2) {
-          muatDataDashboardAdmin(false);
-        }
+    function pindahTab(tabIndex) {
+      currentTab = Number(tabIndex);
+      document.querySelectorAll(".admin-tab").forEach((b) => {
+        const active = Number(b.dataset.tab) === currentTab;
+        b.className = active
+          ? "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap"
+          : "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap";
       });
+
+      for (let i = 0; i < 4; i++) {
+        document.getElementById("panelTab" + i).classList.toggle("hidden", i !== currentTab);
+      }
+
+      if (currentTab === 1) {
+        setTimeout(() => mapAdmin.invalidateSize(), 120);
+        muatDataDashboardAdmin(true);
+      } else if (currentTab === 2) {
+        muatDataDashboardAdmin(true);
+      }
+    }
+
+    document.querySelectorAll(".admin-tab").forEach((btn) => {
+      btn.addEventListener("click", () => pindahTab(btn.dataset.tab));
     });
+
+    // Klik kartu "Order Hari Ini" langsung membuka tab Pantauan Order
+    document.getElementById("cardStatOrderHariIni").addEventListener("click", () => pindahTab(2));
 
     document.getElementById("btnRefreshAdmin").addEventListener("click", () => {
       muatDataDashboardAdmin(true);
     });
 
-    // 5. Memuat Seluruh Data Dashboard dari Code.gs
     async function muatDataDashboardAdmin(showLoader = true) {
+      const errorBanner = document.getElementById("adminErrorBanner");
+      errorBanner.classList.add("hidden");
+
       if (showLoader) {
         document.getElementById("adminLoader").classList.remove("hidden");
       }
@@ -290,29 +299,24 @@
       document.getElementById("adminLoader").classList.add("hidden");
 
       if (!res.success || !res.data) {
-        if (showLoader) alert(res.message || "Gagal memuat data dashboard admin.");
+        errorBanner.textContent = res.message || "Gagal memuat data dashboard admin dari server.";
+        errorBanner.classList.remove("hidden");
         return;
       }
 
       const data = res.data;
+      allTodayOrders = Array.isArray(data.todayOrders) ? data.todayOrders : [];
+      allRecentOrders = Array.isArray(data.recentOrders) ? data.recentOrders : allTodayOrders;
 
-      // Kartu Statistik
+      const countToday = Math.max(Number(data.totalOrderHariIni || 0), allTodayOrders.length);
       document.getElementById("tvStatDriverAktif").textContent = data.totalDriverAktif || 0;
       document.getElementById("tvStatDriverOnline").textContent = data.totalDriverOnline || 0;
-      document.getElementById("tvStatOrderHariIni").textContent = data.totalOrderHariIni || 0;
-      document.getElementById("tvAdminOmzetHariIni").textContent = formatRupiah(data.totalOmzetHariIni || 0);
+      document.getElementById("tvStatOrderHariIni").textContent = countToday;
 
-      // Render Daftar Pendaftar Driver Baru
       renderPendingDrivers(data.pendingDrivers || []);
-
-      // Render Peta & Daftar Armada Online beserta Skor Rating
       renderActiveFleet(data.activeFleet || []);
-
-      // Render Pantauan Order Hari Ini
-      allTodayOrders = data.todayOrders || [];
       renderFilteredOrders();
 
-      // Isi Form Tarif saat pemuatan awal/manual
       if (showLoader) {
         document.getElementById("etTarifDasar").value = data.tarifDasar || 5000;
         document.getElementById("etTarifPerKm").value = data.tarifPerKm || 3000;
@@ -320,7 +324,6 @@
       }
     }
 
-    // 6. Render Daftar Verifikasi Pendaftar Driver
     function renderPendingDrivers(list) {
       const container = document.getElementById("pendingDriversList");
       const emptyBox = document.getElementById("emptyPendingBox");
@@ -398,7 +401,6 @@
       }
     }
 
-    // 7. Render Peta Sebaran & Daftar Mitra Armada Online + Skor Rating
     function renderActiveFleet(fleet) {
       fleetMarkersLayer.clearLayers();
       const listContainer = document.getElementById("activeFleetList");
@@ -449,9 +451,7 @@
           </div>
         `;
         row.addEventListener("click", () => {
-          if (drv.lat && drv.lng) {
-            mapAdmin.setView([drv.lat, drv.lng], 17);
-          }
+          if (drv.lat && drv.lng) mapAdmin.setView([drv.lat, drv.lng], 17);
         });
         listContainer.appendChild(row);
       });
@@ -460,7 +460,20 @@
         `Menampilkan ${countMap} unit becak aktif di Doloksanggul`;
     }
 
-    // 8. Render Pantauan Transaksi Order Harian & Filter Status
+    // Pemilih Periode & Filter Status Pantauan Order
+    document.querySelectorAll(".order-period-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentOrderPeriod = btn.dataset.period;
+        document.querySelectorAll(".order-period-btn").forEach((b) => {
+          const active = b.dataset.period === currentOrderPeriod;
+          b.className = active
+            ? "order-period-btn py-2 rounded-lg text-xs font-bold bg-blue-600 text-white transition"
+            : "order-period-btn py-2 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition";
+        });
+        renderFilteredOrders();
+      });
+    });
+
     document.querySelectorAll(".order-filter-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         currentOrderFilter = btn.dataset.filter;
@@ -489,7 +502,22 @@
       const emptyBox = document.getElementById("emptyOrdersBox");
       container.innerHTML = "";
 
-      const filtered = allTodayOrders.filter((item) => {
+      const sourceList = currentOrderPeriod === "TODAY" ? allTodayOrders : allRecentOrders;
+
+      // Hitung omzet selesai sesuai periode aktif
+      let completedOmzet = 0;
+      sourceList.forEach((o) => {
+        if ((o.statusOrder || "").toUpperCase() === "COMPLETED") {
+          completedOmzet += Number(o.tarifTotal || 0);
+        }
+      });
+      document.getElementById("tvOmzetLabel").textContent = currentOrderPeriod === "TODAY"
+        ? "Total Transaksi Selesai Hari Ini"
+        : "Total Transaksi Selesai (Riwayat)";
+      document.getElementById("tvJumlahOrderSub").textContent = `${sourceList.length} order tercatat`;
+      document.getElementById("tvAdminOmzetHariIni").textContent = formatRupiah(completedOmzet);
+
+      const filtered = sourceList.filter((item) => {
         const st = (item.statusOrder || "").toUpperCase();
         if (currentOrderFilter === "ACTIVE") return st === "SEARCHING" || st === "ACCEPTED" || st === "PICKED_UP";
         if (currentOrderFilter === "COMPLETED") return st === "COMPLETED";
@@ -505,20 +533,20 @@
       emptyBox.classList.add("hidden");
 
       filtered.forEach((item) => {
-        const jam = item.createdAt && item.createdAt.length >= 16 ? item.createdAt.substring(11, 16) : "-";
+        const waktu = item.createdAt || "-";
         const driverText = item.platBecak && item.platBecak !== "-"
           ? `${item.driverNama} (${item.platBecak})`
-          : item.driverNama;
+          : (item.driverNama || "Belum ada driver");
 
         const card = document.createElement("div");
         card.className = "bg-white rounded-2xl p-3.5 shadow-xs border border-gray-100";
         card.innerHTML = `
           <div class="flex items-center justify-between mb-1.5">
-            <span class="text-[11px] text-gray-500">${item.orderId} • Pukul ${jam}</span>
+            <span class="text-[11px] text-gray-500">${item.orderId} • ${waktu}</span>
             ${getStatusBadgeHtml(item.statusOrder)}
           </div>
           <p class="text-xs font-bold text-gray-900 mb-2">
-            Penumpang: ${item.pelangganNama} <span class="text-gray-300 mx-1">|</span> Driver: ${driverText}
+            Penumpang: ${item.pelangganNama || "-"} <span class="text-gray-300 mx-1">|</span> Driver: ${driverText}
           </p>
           <div class="text-xs space-y-1 bg-gray-50 p-2.5 rounded-xl mb-2.5">
             <p class="text-green-800 truncate"><span class="font-bold">●</span> Jemput: ${item.jemputAlamat}</p>
@@ -533,10 +561,8 @@
       });
     }
 
-    // 9. Simpan Konfigurasi Tarif
     document.getElementById("tarifForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-
       const tarifDasar = Number(document.getElementById("etTarifDasar").value);
       const tarifPerKm = Number(document.getElementById("etTarifPerKm").value);
       const radiusCariKm = Number(document.getElementById("etRadiusCari").value);
@@ -561,14 +587,11 @@
       }
     });
 
-    // 10. Auto-Refresh Pantauan setiap 10 detik
     function mulaiAutoRefresh() {
       stopAutoRefresh();
       autoRefreshTimer = setInterval(() => {
-        if (currentTab === 1 || currentTab === 2) {
-          muatDataDashboardAdmin(false);
-        }
-      }, 10000);
+        muatDataDashboardAdmin(false);
+      }, 8000);
     }
 
     function stopAutoRefresh() {
