@@ -74,12 +74,12 @@
     <!-- TAB NAVIGASI (5 TAB) -->
     <div class="bg-white rounded-xl shadow-xs border border-gray-100 p-1 mb-3 flex overflow-x-auto no-scrollbar gap-1">
       <button type="button" data-tab="0"
-              class="admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap">
+              class="admin-tab flex-1 min-w-[98px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap">
         Verifikasi <span id="badgePendingCount" class="hidden ml-1 bg-amber-400 text-gray-900 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
       </button>
       <button type="button" data-tab="1"
-              class="admin-tab flex-1 min-w-[115px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
-        💳 Kredit &amp; Top Up
+              class="admin-tab flex-1 min-w-[125px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
+        💳 Kredit &amp; Top Up <span id="badgeTopupPendingCount" class="hidden ml-1 bg-amber-400 text-gray-900 px-1.5 py-0.2 rounded-full text-[10px]">0</span>
       </button>
       <button type="button" data-tab="2"
               class="admin-tab flex-1 min-w-[98px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap">
@@ -101,7 +101,7 @@
       <span>Memuat data server Becca...</span>
     </div>
 
-    <!-- TAB 0: VERIFIKASI -->
+    <!-- TAB 0: VERIFIKASI MITRA BARU -->
     <section id="panelTab0" class="space-y-3">
       <div class="bg-green-50 border border-green-200 rounded-xl px-3.5 py-2.5 text-[11px] text-green-900">
         💡 Setiap pendaftar Mitra Driver yang disetujui (<b>Setujui Mitra</b>) otomatis mendapatkan saldo <b>Kredit awal Rp 5.000</b>.
@@ -114,13 +114,29 @@
       <div id="pendingDriversList" class="space-y-3"></div>
     </section>
 
-    <!-- TAB 1: KREDIT & TOP UP MITRA DRIVER -->
+    <!-- TAB 1: VERIFIKASI TOP UP DRIVER & KREDIT -->
     <section id="panelTab1" class="hidden space-y-3">
-      <!-- Form Top Up -->
+      <!-- Antrean Verifikasi Pengajuan Top Up dari Driver -->
+      <div class="bg-white rounded-2xl p-4 shadow-xs border border-amber-200">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-sm font-bold text-gray-900">🔔 Verifikasi Pengajuan Top Up Driver</h2>
+            <p class="text-[11px] text-gray-500">Periksa bukti transfer sebelum menyetujui penambahan Kredit.</p>
+          </div>
+          <span id="tvPendingTopupSummary" class="text-xs font-extrabold text-amber-700 bg-amber-100 px-2.5 py-1 rounded-lg">0 Menunggu</span>
+        </div>
+
+        <div id="emptyTopupPendingBox" class="py-4 text-center text-xs text-gray-400 bg-gray-50 rounded-xl border border-gray-100">
+          Tidak ada pengajuan Top Up dari driver yang menunggu verifikasi.
+        </div>
+        <div id="pendingTopupRequestsList" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Form Top Up Langsung oleh Admin -->
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-100">
-        <h2 class="text-sm font-bold text-gray-900">Top Up Kredit Mitra Driver</h2>
+        <h2 class="text-sm font-bold text-gray-900">Top Up Langsung oleh Admin</h2>
         <p class="text-[11px] text-gray-500 mt-0.5 mb-3">
-          Minimal Top Up <b>Rp 5.000</b> dan berlaku kelipatannya (Rp 5.000, Rp 10.000, Rp 15.000, dst).
+          Gunakan form ini jika driver menyetor tunai langsung tanpa mengajukan lewat aplikasi (minimal <b>Rp 5.000</b> &amp; kelipatannya).
         </p>
 
         <form id="topupCreditForm" class="space-y-3">
@@ -168,7 +184,7 @@
 
           <button type="submit" id="btnSubmitTopup"
                   class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
-            + Proses Top Up Kredit
+            + Proses Top Up Langsung
           </button>
         </form>
       </div>
@@ -184,7 +200,7 @@
         </div>
       </div>
 
-      <!-- Riwayat Mutasi Kredit (Top Up & Potongan 2%) -->
+      <!-- Riwayat Mutasi Kredit -->
       <div class="bg-white rounded-2xl p-4 shadow-xs border border-gray-100">
         <h3 class="text-xs font-bold text-gray-800 uppercase tracking-wide mb-2.5">Riwayat Mutasi Kredit Terakhir</h3>
         <div id="adminCreditLogsList" class="space-y-2 max-h-72 overflow-y-auto">
@@ -262,11 +278,11 @@
       <div id="adminOrdersList" class="space-y-2.5"></div>
     </section>
 
-    <!-- TAB 4: ATUR TARIF -->
+    <!-- TAB 4: ATUR TARIF & REKENING TOP UP -->
     <section id="panelTab4" class="hidden">
       <div class="bg-white rounded-2xl p-5 shadow-xs border border-gray-100">
-        <h2 class="text-sm font-bold text-gray-900 mb-1">Konfigurasi Tarif Becca Doloksanggul</h2>
-        <p class="text-xs text-gray-500 mb-4">Perubahan tarif langsung berlaku untuk pemesanan penumpang berikutnya.</p>
+        <h2 class="text-sm font-bold text-gray-900 mb-1">Konfigurasi Tarif &amp; Rekening Top Up</h2>
+        <p class="text-xs text-gray-500 mb-4">Pengaturan tarif dan nomor tujuan Top Up langsung tampil di aplikasi Driver.</p>
 
         <form id="tarifForm" class="space-y-4">
           <div>
@@ -293,9 +309,17 @@
                    class="w-full px-4 py-3 rounded-xl border border-gray-300 text-gray-900 text-sm font-semibold focus:outline-none focus:border-[#00880D]" />
           </div>
 
+          <div>
+            <label for="etInfoTopup" class="block text-xs font-semibold text-gray-700 uppercase mb-1">
+              Info Rekening / E-Wallet Tujuan Top Up Driver
+            </label>
+            <textarea id="etInfoTopup" rows="3" placeholder="Contoh: DANA 0812-xxxx-xxxx a.n. Admin Becca / BRI 1234-01-xxxx"
+                      class="w-full px-4 py-2.5 rounded-xl border border-gray-300 text-gray-900 text-xs font-medium focus:outline-none focus:border-[#00880D]"></textarea>
+          </div>
+
           <button type="submit" id="btnSimpanTarif"
                   class="w-full bg-[#00880D] hover:bg-green-800 active:scale-[0.99] text-white font-bold py-3.5 rounded-xl text-sm shadow-md transition">
-            Simpan Pengaturan Tarif
+            Simpan Pengaturan
           </button>
         </form>
       </div>
@@ -343,8 +367,8 @@
       document.querySelectorAll(".admin-tab").forEach((b) => {
         const active = Number(b.dataset.tab) === currentTab;
         b.className = active
-          ? "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap"
-          : "admin-tab flex-1 min-w-[95px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap";
+          ? "admin-tab flex-1 min-w-[98px] py-2.5 px-3 rounded-lg text-xs font-bold bg-[#00880D] text-white transition whitespace-nowrap"
+          : "admin-tab flex-1 min-w-[98px] py-2.5 px-3 rounded-lg text-xs font-semibold text-gray-600 hover:bg-gray-50 transition whitespace-nowrap";
       });
 
       for (let i = 0; i < 5; i++) {
@@ -396,6 +420,7 @@
       document.getElementById("tvStatOrderHariIni").textContent = countToday;
 
       renderPendingDrivers(data.pendingDrivers || []);
+      renderPendingTopups(data.pendingTopups || []);
       renderCreditSection(data.allActiveDrivers || [], data.creditLogs || []);
       renderActiveFleet(data.activeFleet || []);
       renderFilteredOrders();
@@ -404,10 +429,94 @@
         document.getElementById("etTarifDasar").value = data.tarifDasar || 5000;
         document.getElementById("etTarifPerKm").value = data.tarifPerKm || 3000;
         document.getElementById("etRadiusCari").value = data.radiusCariKm || 10;
+        document.getElementById("etInfoTopup").value = data.infoTopup || "";
       }
     }
 
-    // Render Tab Kredit & Top Up
+    // Render Antrean Verifikasi Top Up Driver
+    function renderPendingTopups(list) {
+      const container = document.getElementById("pendingTopupRequestsList");
+      const emptyBox = document.getElementById("emptyTopupPendingBox");
+      const badgeTab = document.getElementById("badgeTopupPendingCount");
+      const summaryTv = document.getElementById("tvPendingTopupSummary");
+
+      container.innerHTML = "";
+      summaryTv.textContent = `${list.length} Menunggu`;
+
+      if (list.length === 0) {
+        emptyBox.classList.remove("hidden");
+        badgeTab.classList.add("hidden");
+        return;
+      }
+
+      emptyBox.classList.add("hidden");
+      badgeTab.textContent = list.length;
+      badgeTab.classList.remove("hidden");
+
+      list.forEach((rq) => {
+        const buktiBtnHtml = rq.buktiUrl
+          ? `<a href="${rq.buktiUrl}" target="_blank"
+                class="block w-full py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-xs text-center border border-blue-200 transition">
+               🧾 Lihat Foto Bukti Transfer
+             </a>`
+          : `<div class="py-1.5 px-3 rounded-xl bg-gray-50 text-gray-500 text-[11px] text-center border border-gray-200">
+               Pembayaran Tunai (Tanpa lampiran foto)
+             </div>`;
+
+        const card = document.createElement("div");
+        card.className = "p-3.5 rounded-xl bg-amber-50/60 border border-amber-200 space-y-2.5";
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold bg-amber-200 text-amber-900 px-2 py-0.5 rounded-md">${rq.requestId}</span>
+              <h3 class="text-xs font-extrabold text-gray-900 mt-1">${rq.driverNama} (${rq.platBecak})</h3>
+              <p class="text-[11px] text-gray-600">Metode: <b>${rq.metodeBayar}</b> • ${rq.createdAt}</p>
+              ${rq.catatan ? `<p class="text-[11px] text-gray-700 italic mt-0.5">Catatan: "${rq.catatan}"</p>` : ""}
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold text-[#00880D]">+${formatRupiah(rq.nominal)}</p>
+              <p class="text-[10px] text-gray-500">Saldo kini: ${formatRupiah(rq.saldoSaatIni)}</p>
+            </div>
+          </div>
+
+          ${buktiBtnHtml}
+
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="prosesVerifikasiTopup('${rq.requestId}', '${rq.driverNama}', ${rq.nominal}, 'REJECTED')"
+                    class="py-2 rounded-xl border border-red-200 bg-white text-red-600 font-bold text-xs hover:bg-red-50 transition">
+              ✕ Tolak
+            </button>
+            <button type="button" onclick="prosesVerifikasiTopup('${rq.requestId}', '${rq.driverNama}', ${rq.nominal}, 'APPROVED')"
+                    class="py-2 rounded-xl bg-[#00880D] hover:bg-green-800 text-white font-bold text-xs shadow transition">
+              ✓ Setujui (+${formatRupiah(rq.nominal)})
+            </button>
+          </div>
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    async function prosesVerifikasiTopup(requestId, driverNama, nominal, statusBaru) {
+      const msg = statusBaru === "APPROVED"
+        ? `Setujui Top Up sebesar ${formatRupiah(nominal)} untuk ${driverNama}?\nSaldo kredit driver akan langsung bertambah.`
+        : `Tolak pengajuan Top Up dari ${driverNama}?`;
+      if (!confirm(msg)) return;
+
+      document.getElementById("adminLoader").classList.remove("hidden");
+      const res = await callBeccaApi("verify_topup", {
+        requestId: requestId,
+        statusRequest: statusBaru
+      });
+      document.getElementById("adminLoader").classList.add("hidden");
+
+      if (res.success) {
+        alert(res.message || "Pengajuan Top Up berhasil diproses.");
+        muatDataDashboardAdmin(true);
+      } else {
+        alert(res.message || "Gagal memproses pengajuan Top Up.");
+      }
+    }
+
     function renderCreditSection(activeDrivers, creditLogs) {
       const selectEl = document.getElementById("selectDriverTopup");
       const previousSelected = selectEl.value;
@@ -508,7 +617,7 @@
         return;
       }
 
-      if (!confirm(`Konfirmasi Top Up Kredit sebesar ${formatRupiah(nominal)} untuk driver terpilih?`)) {
+      if (!confirm(`Konfirmasi Top Up Langsung sebesar ${formatRupiah(nominal)} untuk driver terpilih?`)) {
         return;
       }
 
@@ -522,7 +631,7 @@
       });
 
       btn.disabled = false;
-      btn.textContent = "+ Proses Top Up Kredit";
+      btn.textContent = "+ Proses Top Up Langsung";
 
       if (res.success) {
         alert(res.message || "Top Up Kredit berhasil.");
@@ -777,6 +886,7 @@
       const tarifDasar = Number(document.getElementById("etTarifDasar").value);
       const tarifPerKm = Number(document.getElementById("etTarifPerKm").value);
       const radiusCariKm = Number(document.getElementById("etRadiusCari").value);
+      const infoTopup = document.getElementById("etInfoTopup").value.trim();
 
       const btn = document.getElementById("btnSimpanTarif");
       btn.disabled = true;
@@ -785,16 +895,17 @@
       const res = await callBeccaApi("update_tarif", {
         tarifDasar: tarifDasar,
         tarifPerKm: tarifPerKm,
-        radiusCariKm: radiusCariKm
+        radiusCariKm: radiusCariKm,
+        infoTopup: infoTopup
       });
 
       btn.disabled = false;
-      btn.textContent = "Simpan Pengaturan Tarif";
+      btn.textContent = "Simpan Pengaturan";
 
       if (res.success) {
-        alert(res.message || "Pengaturan tarif berhasil disimpan.");
+        alert(res.message || "Pengaturan tarif & info Top Up berhasil disimpan.");
       } else {
-        alert(res.message || "Gagal menyimpan pengaturan tarif.");
+        alert(res.message || "Gagal menyimpan pengaturan.");
       }
     });
 
