@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pesan Becak - Becca Doloksanggul</title>
+  <title>Pesan Becca - Ride, Jastip & Kurir Doloksanggul</title>
 
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#14532D" />
@@ -68,7 +68,6 @@
   <!-- HEADER PELANGGAN -->
   <div class="fixed top-3 left-3 right-3 z-[1000] max-w-lg mx-auto">
     <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-lg overflow-hidden border border-zinc-200">
-      <!-- Strip Tiga Bolit Batak + Hijau Tua Humbahas -->
       <div class="h-1.5 w-full flex">
         <div class="w-1/3 bg-[#B91C1C]"></div>
         <div class="w-1/3 bg-[#18181B]"></div>
@@ -88,7 +87,7 @@
           </button>
           <div class="min-w-0">
             <h1 id="tvPelangganNama" class="text-sm font-bold text-zinc-900 truncate">Penumpang Becca</h1>
-            <p class="text-[11px] text-zinc-500 truncate">Becca Doloksanggul • Ketuk foto untuk profil</p>
+            <p class="text-[11px] text-zinc-500 truncate">Ride • Jastip Belanja • Kurir Doloksanggul</p>
           </div>
         </div>
 
@@ -103,18 +102,34 @@
   <!-- PANEL BAWAH PELANGGAN -->
   <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end">
     <button type="button" id="btnGpsSaya" title="Lokasi GPS Saya"
-            class="mb-2.5 bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white p-3 rounded-full shadow-lg border border-white/20 transition">
+            class="mb-2 bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white p-2.5 rounded-full shadow-lg border border-white/20 transition">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
     </button>
 
-    <div class="w-full bg-white rounded-2xl shadow-xl p-4 border border-zinc-200">
-      <!-- PANEL 1: FORM PEMESANAN -->
+    <div class="w-full bg-white rounded-2xl shadow-xl p-3.5 border border-zinc-200 max-h-[72dvh] overflow-y-auto">
+      <!-- PANEL 1: FORM PEMESANAN MULTI-LAYANAN -->
       <div id="panelFormOrder" class="space-y-2.5">
+        <!-- PILIHAN JENIS LAYANAN (RIDE / JASTIP / KURIR) -->
+        <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
+          <button type="button" data-service="RIDE"
+                  class="btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold bg-[#14532D] text-white shadow-xs transition">
+            🛺 Naik Becak
+          </button>
+          <button type="button" data-service="JASTIP"
+                  class="btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-zinc-600 hover:text-zinc-900 transition">
+            🛍️ Jastip Belanja
+          </button>
+          <button type="button" data-service="KURIR"
+                  class="btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-zinc-600 hover:text-zinc-900 transition">
+            📦 Kirim Paket
+          </button>
+        </div>
+
         <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-zinc-900">Mau ke mana hari ini?</span>
+          <span id="tvJudulLayanan" class="text-xs font-extrabold text-zinc-900">Mau ke mana hari ini?</span>
           <span id="tvHintPinPeta" class="text-[10.5px] text-zinc-500">Ketuk peta untuk pilih titik</span>
         </div>
 
@@ -133,37 +148,82 @@
         <div class="space-y-2">
           <div class="relative">
             <input type="text" id="etJemputAlamat" placeholder="Titik penjemputan..."
-                   class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
-            <span class="absolute left-2.5 top-2.5 text-[#14532D] text-xs font-bold">●</span>
+                   class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+            <span class="absolute left-2.5 top-2 text-[#14532D] text-xs font-bold">●</span>
           </div>
 
           <div class="flex gap-1.5">
             <div class="relative flex-1">
               <input type="text" id="etTujuanAlamat" placeholder="Ketik tujuan di Doloksanggul..."
-                     class="w-full pl-8 pr-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#B91C1C]" />
-              <span class="absolute left-2.5 top-2.5 text-[#B91C1C] text-xs font-bold">●</span>
+                     class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#B91C1C]" />
+              <span class="absolute left-2.5 top-2 text-[#B91C1C] text-xs font-bold">●</span>
             </div>
             <button type="button" id="btnCariTujuan"
-                    class="px-3.5 py-2.5 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white text-xs font-bold shrink-0 transition">
+                    class="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white text-xs font-bold shrink-0 transition">
               Cari
             </button>
           </div>
         </div>
 
         <!-- Hasil Pencarian Alamat -->
-        <div id="listHasilCari" class="hidden max-h-28 overflow-y-auto bg-zinc-50 rounded-xl border border-zinc-200 divide-y divide-zinc-200 text-xs"></div>
+        <div id="listHasilCari" class="hidden max-h-24 overflow-y-auto bg-zinc-50 rounded-xl border border-zinc-200 divide-y divide-zinc-200 text-xs"></div>
+
+        <!-- FORM TAMBAHAN KHUSUS JASTIP & KURIR -->
+        <div id="boxFormJastipKurir" class="hidden p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
+          <div>
+            <label id="lblDetailPesanan" for="etDetailPesanan" class="block text-[10.5px] font-extrabold text-zinc-800 uppercase mb-1">
+              Rincian Barang / Makanan Titipan *
+            </label>
+            <textarea id="etDetailPesanan" rows="2"
+                      placeholder="Contoh: 2 bungkus Nasi Goreng Spesial + 1 Teh Manis Dingin di Kedai Simpang Empat..."
+                      class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]"></textarea>
+          </div>
+
+          <div id="wrapEstimasiBarang" class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="etEstimasiBarang" class="block text-[10.5px] font-bold text-zinc-700 mb-1">
+                Perkiraan Harga Belanja (Rp)
+              </label>
+              <input type="number" id="etEstimasiBarang" min="0" step="1000" placeholder="Contoh: 35000"
+                     class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+            </div>
+            <div>
+              <label for="selMetodeBayar" class="block text-[10.5px] font-bold text-zinc-700 mb-1">
+                Pembayaran Belanja
+              </label>
+              <select id="selMetodeBayar"
+                      class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none">
+                <option value="TUNAI">Talangan Tunai (Maks 100rb)</option>
+                <option value="TRANSFER_WARUNG">Sudah Transfer ke Penjual</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for="etInfoPenerima" class="block text-[10.5px] font-bold text-zinc-700 mb-1">
+              Nama &amp; No. HP Penerima (Opsional jika beda)
+            </label>
+            <input type="text" id="etInfoPenerima" placeholder="Contoh: Ibu Rosinta - 0812xxxxxxxx"
+                   class="w-full px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+          </div>
+        </div>
 
         <!-- Ringkasan Estimasi Tarif -->
-        <div id="boxEstimasiTarif" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between">
-          <div>
-            <p class="text-[11px] text-[#14532D] font-semibold">Estimasi Jarak &amp; Ongkos</p>
-            <p id="tvEstimasiJarak" class="text-xs font-bold text-zinc-900">0.0 km</p>
+        <div id="boxEstimasiTarif" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-[11px] text-[#14532D] font-semibold">Ongkos Becak (<span id="tvEstimasiJarak">0.0 km</span>)</p>
+              <p id="tvSubEstimasiBarang" class="hidden text-[11px] text-amber-800 font-semibold">+ Estimasi Belanja: Rp 0</p>
+            </div>
+            <div class="text-right">
+              <span id="tvEstimasiHarga" class="text-base font-extrabold text-[#14532D]">Rp 5.000</span>
+              <p id="tvEstimasiGrandTotal" class="hidden text-[11px] font-extrabold text-zinc-900">Total: Rp 5.000</p>
+            </div>
           </div>
-          <span id="tvEstimasiHarga" class="text-lg font-extrabold text-[#14532D]">Rp 5.000</span>
         </div>
 
         <button type="button" id="btnPesanBecca"
-                class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3.5 rounded-xl text-sm shadow-md transition">
+                class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
           PESAN BECCA SEKARANG
         </button>
       </div>
@@ -172,7 +232,7 @@
       <div id="panelSearchingDriver" class="hidden text-center py-2 space-y-2.5">
         <div class="flex items-center justify-center gap-2">
           <div class="animate-spin h-5 w-5 border-2 border-[#B91C1C] border-t-transparent rounded-full"></div>
-          <h2 class="text-sm font-extrabold text-zinc-900">Mencari Mitra Driver Becca...</h2>
+          <h2 id="tvSearchingJudul" class="text-sm font-extrabold text-zinc-900">Mencari Mitra Driver Becca...</h2>
         </div>
         <p id="tvSearchingRute" class="text-xs text-zinc-500 truncate">Menghubungkan ke driver terdekat di Doloksanggul</p>
         <p id="tvSearchingTarif" class="text-sm font-extrabold text-[#14532D]">Rp 0</p>
@@ -184,18 +244,23 @@
 
       <!-- PANEL 3: DRIVER DITEMUKAN / DI PERJALANAN -->
       <div id="panelTrackingDriver" class="hidden space-y-2.5">
-        <div class="flex items-center justify-between">
-          <span id="tvTrackingStatusBadge" class="text-[11px] font-extrabold bg-[#18181B] text-white px-2.5 py-0.5 rounded-md">
-            DRIVER MENUJU TITIK JEMPUT
-          </span>
-          <span id="tvTrackingTarif" class="text-sm font-extrabold text-[#14532D]">Rp 0</span>
+        <div class="flex items-center justify-between gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <span id="tvTrackingServiceBadge" class="text-[10px] font-extrabold bg-[#14532D] text-white px-2 py-0.5 rounded-md">
+              🛺 RIDE
+            </span>
+            <span id="tvTrackingStatusBadge" class="text-[10.5px] font-extrabold bg-[#18181B] text-white px-2 py-0.5 rounded-md">
+              DRIVER MENUJU TITIK JEMPUT
+            </span>
+          </div>
+          <span id="tvTrackingTarif" class="text-sm font-extrabold text-[#14532D] shrink-0">Rp 0</span>
         </div>
 
         <!-- Info Driver + Foto Wajah -->
         <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
           <img id="imgTrackingDriverAvatar" src="./icon.png" alt="Foto Driver"
                onerror="handleAvatarError(this)"
-               class="w-12 h-12 rounded-full object-cover border-2 border-[#14532D] shrink-0 shadow-xs bg-white" />
+               class="w-11 h-11 rounded-full object-cover border-2 border-[#14532D] shrink-0 shadow-xs bg-white" />
           <div class="min-w-0 flex-1">
             <p id="tvTrackingDriverNama" class="text-sm font-extrabold text-zinc-900 truncate">Nama Driver</p>
             <p id="tvTrackingDriverPlat" class="text-xs font-bold text-[#14532D] truncate">BB 1234 XX • ★ 5.0</p>
@@ -207,20 +272,35 @@
           </a>
         </div>
 
-        <div class="text-xs text-zinc-700 bg-zinc-50 p-2.5 rounded-xl border border-zinc-200 space-y-0.5">
+        <!-- Rincian Jastip / Kurir Aktif & Struk Belanja -->
+        <div id="boxTrackingDetailJastip" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
+          <p class="font-extrabold text-amber-900">📋 Rincian Titipan / Paket:</p>
+          <p id="tvTrackingDetailPesanan" class="text-zinc-800 whitespace-pre-line"></p>
+          <p id="tvTrackingInfoPenerima" class="hidden text-[11px] font-semibold text-zinc-700"></p>
+          <div class="pt-1 border-t border-amber-200/80 flex items-center justify-between">
+            <span id="tvTrackingBelanjaNominal" class="font-bold text-zinc-800">Belanja: Rp 0</span>
+            <a id="linkBuktiStrukPelanggan" href="#" target="_blank" rel="noopener noreferrer"
+               class="hidden text-[11px] font-extrabold text-[#14532D] underline">
+              🧾 Lihat Foto Struk/Barang
+            </a>
+          </div>
+          <p id="tvTrackingGrandTotal" class="text-xs font-extrabold text-[#B91C1C]">Total Bayar Akhir: Rp 0</p>
+        </div>
+
+        <div class="text-xs text-zinc-700 bg-zinc-50 p-2 rounded-xl border border-zinc-200 space-y-0.5">
           <p id="tvTrackingJemput" class="truncate"></p>
           <p id="tvTrackingTujuan" class="truncate"></p>
         </div>
 
         <button type="button" id="btnBatalOrderAccepted"
-                class="w-full py-2.5 rounded-xl border border-red-200 text-[#B91C1C] font-bold text-xs hover:bg-red-50 transition">
+                class="w-full py-2 rounded-xl border border-red-200 text-[#B91C1C] font-bold text-xs hover:bg-red-50 transition">
           Batalkan Pesanan
         </button>
       </div>
 
       <!-- PANEL 4: RATING PERJALANAN SELESAI -->
       <div id="panelRatingTrip" class="hidden text-center space-y-2.5">
-        <h3 class="text-sm font-extrabold text-zinc-900">🎉 Anda Telah Sampai di Tujuan!</h3>
+        <h3 class="text-sm font-extrabold text-zinc-900">🎉 Pesanan Telah Selesai!</h3>
         <p id="tvRatingDriverInfo" class="text-xs text-zinc-500">Beri penilaian untuk Mitra Driver Anda</p>
 
         <div class="flex justify-center gap-2 py-1" id="starContainer">
@@ -242,7 +322,7 @@
     </div>
   </div>
 
-  <!-- MODAL KONFIRMASI KUSTOM PENGGANTI CONFIRM() -->
+  <!-- MODAL KONFIRMASI KUSTOM -->
   <div id="modalKonfirmasiPelanggan" class="hidden fixed inset-0 z-[2500] bg-black/70 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden">
       <div class="h-1.5 w-full flex">
@@ -315,7 +395,7 @@
 
   <script src="./js/api.js"></script>
   <script>
-    // 1. TOAST & MODAL KONFIRMASI KUSTOM
+    // 1. TOAST & MODAL KONFIRMASI
     let toastTimer = null;
     function showToast(message, type = "success") {
       const box = document.getElementById("toastPelanggan");
@@ -332,7 +412,7 @@
 
       box.classList.remove("hidden");
       if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 4200);
     }
 
     document.getElementById("btnCloseToastPelanggan").addEventListener("click", () => {
@@ -363,9 +443,7 @@
     document.getElementById("btnConfirmPelYa").addEventListener("click", async () => {
       const fn = activeConfirmCallback;
       closeConfirmModal();
-      if (typeof fn === "function") {
-        await fn();
-      }
+      if (typeof fn === "function") await fn();
     });
 
     // 2. UTILITAS SANITASI & NORMALISASI DATA
@@ -421,6 +499,13 @@
         ...raw,
         orderId: ambilNilaiKolom(raw, ["orderId", "idOrder", "id"]),
         statusOrder: (ambilNilaiKolom(raw, ["statusOrder", "status"]) || "SEARCHING").toUpperCase(),
+        jenisLayanan: (ambilNilaiKolom(raw, ["jenisLayanan", "layanan", "serviceType"]) || "RIDE").toUpperCase(),
+        detailPesanan: ambilNilaiKolom(raw, ["detailPesanan", "rincianPesanan", "catatanBelanja"]),
+        estimasiHargaBarang: parseNumericValue(ambilNilaiKolom(raw, ["estimasiHargaBarang", "estimasiBelanja"]) || 0),
+        hargaBarangAktual: parseNumericValue(ambilNilaiKolom(raw, ["hargaBarangAktual", "hargaBelanjaAktual"]) || 0),
+        buktiStrukUrl: ambilNilaiKolom(raw, ["buktiStrukUrl", "strukUrl", "fotoStrukUrl"]),
+        infoPenerima: ambilNilaiKolom(raw, ["infoPenerima", "penerima"]),
+        metodeBayar: ambilNilaiKolom(raw, ["metodeBayar"]) || "TUNAI",
         jemputAlamat: ambilNilaiKolom(raw, ["jemputAlamat", "alamatJemput", "asal"]) || "-",
         jemputLat: Number(ambilNilaiKolom(raw, ["jemputLat", "latJemput"]) || 0) || 0,
         jemputLng: Number(ambilNilaiKolom(raw, ["jemputLng", "lngJemput"]) || 0) || 0,
@@ -443,25 +528,18 @@
 
     function buildProfilePopupHtml({ roleLabel, roleColor, nama, fotoUrl, sub1, sub2 }) {
       const safeFoto = formatDirectDrivePhoto(fotoUrl);
-      const safeRole = escapeHtml(roleLabel);
-      const safeNama = escapeHtml(nama);
-      const safeSub1 = escapeHtml(sub1);
-      const safeSub2 = escapeHtml(sub2);
-
       return `
         <div style="min-width:195px;max-width:235px;text-align:center;font-family:system-ui,-apple-system,sans-serif;padding:4px 2px;">
           <span style="display:inline-block;background:${roleColor}18;color:${roleColor};font-size:10px;font-weight:800;padding:2px 9px;border-radius:999px;letter-spacing:0.4px;margin-bottom:6px;">
-            ${safeRole}
+            ${escapeHtml(roleLabel)}
           </span>
           <div style="display:flex;justify-content:center;margin-bottom:6px;">
-            <img src="${safeFoto}"
-                 onerror="handleAvatarError(this)"
-                 alt="${safeNama}"
+            <img src="${safeFoto}" onerror="handleAvatarError(this)" alt="${escapeHtml(nama)}"
                  style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid ${roleColor};box-shadow:0 3px 10px rgba(0,0,0,0.25);background:#f4f4f5;" />
           </div>
-          <div style="font-size:13px;font-weight:800;color:#18181B;line-height:1.25;">${safeNama}</div>
-          ${safeSub1 ? `<div style="font-size:11px;font-weight:700;color:#3f3f46;margin-top:3px;">${safeSub1}</div>` : ""}
-          ${safeSub2 ? `<div style="font-size:10.5px;color:#71717a;margin-top:2px;line-height:1.3;">${safeSub2}</div>` : ""}
+          <div style="font-size:13px;font-weight:800;color:#18181B;line-height:1.25;">${escapeHtml(nama)}</div>
+          ${sub1 ? `<div style="font-size:11px;font-weight:700;color:#3f3f46;margin-top:3px;">${escapeHtml(sub1)}</div>` : ""}
+          ${sub2 ? `<div style="font-size:10.5px;color:#71717a;margin-top:2px;line-height:1.3;">${escapeHtml(sub2)}</div>` : ""}
         </div>
       `;
     }
@@ -506,6 +584,7 @@
     let tarifDasar = 5000;
     let tarifPerKm = 3000;
     let mapPinMode = "JEMPUT";
+    let currentServiceType = "RIDE"; // RIDE | JASTIP | KURIR
 
     let jemputLat = centerLat;
     let jemputLng = centerLng;
@@ -527,7 +606,93 @@
     let hasFittedActiveOrderBounds = false;
     let compressedProfilPelBase64 = "";
 
-    // 5. FOTO PROFIL PENUMPANG
+    // 5. SWITCHER MODE LAYANAN (RIDE / JASTIP / KURIR)
+    function setServiceType(serviceType) {
+      currentServiceType = serviceType;
+
+      document.querySelectorAll(".btn-service-tab").forEach((btn) => {
+        const isActive = btn.dataset.service === serviceType;
+        btn.className = isActive
+          ? "btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold bg-[#14532D] text-white shadow-xs transition"
+          : "btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-zinc-600 hover:text-zinc-900 transition";
+      });
+
+      const boxExtra = document.getElementById("boxFormJastipKurir");
+      const wrapEst = document.getElementById("wrapEstimasiBarang");
+      const btnSubmit = document.getElementById("btnPesanBecca");
+
+      if (serviceType === "RIDE") {
+        document.getElementById("tvJudulLayanan").textContent = "Mau ke mana hari ini?";
+        document.getElementById("btnModeJemput").textContent = "🙋 Pin Jemput";
+        document.getElementById("btnModeTujuan").textContent = "🏁 Pin Tujuan";
+        document.getElementById("etJemputAlamat").placeholder = "Titik penjemputan penumpang...";
+        document.getElementById("etTujuanAlamat").placeholder = "Ketik tujuan di Doloksanggul...";
+        boxExtra.classList.add("hidden");
+        btnSubmit.textContent = "PESAN BECCA SEKARANG";
+      } else if (serviceType === "JASTIP") {
+        document.getElementById("tvJudulLayanan").textContent = "Titip beli makanan / belanja apa?";
+        document.getElementById("btnModeJemput").textContent = "🏪 Pin Toko/Pasar";
+        document.getElementById("btnModeTujuan").textContent = "🏠 Pin Antar";
+        document.getElementById("etJemputAlamat").placeholder = "Lokasi kedai, warung, pajak, atau apotek...";
+        document.getElementById("etTujuanAlamat").placeholder = "Alamat pengantaran belanjaan Anda...";
+        document.getElementById("lblDetailPesanan").textContent = "Daftar Belanja / Makanan Titipan *";
+        document.getElementById("etDetailPesanan").placeholder = "Contoh: 2 Nasi Goreng Spesial + 1 Es Teh di Kedai Simpang Empat...";
+        boxExtra.classList.remove("hidden");
+        wrapEst.classList.remove("hidden");
+        btnSubmit.textContent = "PESAN JASTIP BELANJA";
+      } else {
+        document.getElementById("tvJudulLayanan").textContent = "Kirim paket / dokumen ke mana?";
+        document.getElementById("btnModeJemput").textContent = "📦 Pin Ambil Paket";
+        document.getElementById("btnModeTujuan").textContent = "🏁 Pin Penerima";
+        document.getElementById("etJemputAlamat").placeholder = "Lokasi pengambilan paket...";
+        document.getElementById("etTujuanAlamat").placeholder = "Alamat tujuan penerima paket...";
+        document.getElementById("lblDetailPesanan").textContent = "Deskripsi Isi Paket / Dokumen *";
+        document.getElementById("etDetailPesanan").placeholder = "Contoh: 1 dus kue / amplop berkas (jangan dibanting)...";
+        boxExtra.classList.remove("hidden");
+        wrapEst.classList.add("hidden");
+        btnSubmit.textContent = "KIRIM PAKET DENGAN BECCA";
+      }
+
+      updateRingkasanEstimasiUI();
+    }
+
+    document.querySelectorAll(".btn-service-tab").forEach((btn) => {
+      btn.addEventListener("click", () => setServiceType(btn.dataset.service));
+    });
+
+    document.getElementById("etEstimasiBarang").addEventListener("input", updateRingkasanEstimasiUI);
+    document.getElementById("selMetodeBayar").addEventListener("change", updateRingkasanEstimasiUI);
+
+    function updateRingkasanEstimasiUI() {
+      if (!tujuanLat || !estimasiTarifTotal) return;
+
+      const estBarang = currentServiceType === "JASTIP"
+        ? Math.max(0, Number(document.getElementById("etEstimasiBarang").value) || 0)
+        : 0;
+      const metode = document.getElementById("selMetodeBayar").value;
+
+      document.getElementById("tvEstimasiJarak").textContent = `${estimasiJarakKm.toFixed(1)} km`;
+      document.getElementById("tvEstimasiHarga").textContent = formatRupiahSafe(estimasiTarifTotal);
+
+      const subEl = document.getElementById("tvSubEstimasiBarang");
+      const grandEl = document.getElementById("tvEstimasiGrandTotal");
+
+      if (currentServiceType === "JASTIP" && estBarang > 0) {
+        subEl.classList.remove("hidden");
+        subEl.textContent = metode === "TUNAI"
+          ? `+ Talangan Belanja: ${formatRupiahSafe(estBarang)}`
+          : `+ Belanja (Transfer): ${formatRupiahSafe(estBarang)}`;
+
+        grandEl.classList.remove("hidden");
+        const totalTunai = metode === "TUNAI" ? (estimasiTarifTotal + estBarang) : estimasiTarifTotal;
+        grandEl.textContent = `Bayar ke Driver: ${formatRupiahSafe(totalTunai)}`;
+      } else {
+        subEl.classList.add("hidden");
+        grandEl.classList.add("hidden");
+      }
+    }
+
+    // 6. FOTO PROFIL PENUMPANG
     function compressImageToBase64(file, maxWidth = 600, quality = 0.78) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -636,7 +801,7 @@
       }
     });
 
-    // 6. KONTROL PIN PETA, GEOCODING & RUTE
+    // 7. KONTROL PIN PETA, GEOCODING & RUTE
     function setMapPinMode(mode) {
       mapPinMode = mode;
       const isJemput = mode === "JEMPUT";
@@ -647,7 +812,7 @@
         ? "py-1.5 rounded-lg text-[11px] font-bold bg-[#B91C1C] text-white transition"
         : "py-1.5 rounded-lg text-[11px] font-semibold text-zinc-600 transition";
       document.getElementById("tvHintPinPeta").textContent = isJemput
-        ? "Ketuk peta untuk titik jemput"
+        ? "Ketuk peta untuk titik jemput/toko"
         : "Ketuk peta untuk titik tujuan";
     }
 
@@ -658,11 +823,11 @@
       jemputLat = lat;
       jemputLng = lng;
       const popupHtml = buildProfilePopupHtml({
-        roleLabel: "PENUMPANG BECCA",
+        roleLabel: currentServiceType === "RIDE" ? "PENUMPANG BECCA" : "TITIK JEMPUT / TOKO",
         roleColor: "#18181B",
         nama: currentUser ? currentUser.nama : "Penumpang Becca",
         fotoUrl: pelangganFotoUrl,
-        sub1: "Titik Penjemputan Anda",
+        sub1: "Lokasi Penjemputan / Belanja",
         sub2: alamatText || `${lat.toFixed(5)}, ${lng.toFixed(5)}`
       });
 
@@ -709,7 +874,7 @@
         document.getElementById("etJemputAlamat").value = alamat;
         setMarkerJemput(lat, lng, alamat);
         setMapPinMode("TUJUAN");
-        showToast("Titik jemput dipasang. Silakan pilih titik tujuan.", "info");
+        showToast("Titik awal dipasang. Silakan pilih titik tujuan.", "info");
       } else {
         document.getElementById("etTujuanAlamat").value = alamat;
         setMarkerTujuan(lat, lng, alamat);
@@ -733,9 +898,14 @@
           const lng = pos.coords.longitude;
           map.setView([lat, lng], 16);
           const alamat = await reverseGeocode(lat, lng);
-          document.getElementById("etJemputAlamat").value = alamat;
-          setMarkerJemput(lat, lng, alamat);
-          if (tujuanLat) await hitungRuteDanTarif();
+          if (currentServiceType === "RIDE") {
+            document.getElementById("etJemputAlamat").value = alamat;
+            setMarkerJemput(lat, lng, alamat);
+          } else {
+            document.getElementById("etTujuanAlamat").value = alamat;
+            setMarkerTujuan(lat, lng, alamat);
+          }
+          if (jemputLat && tujuanLat) await hitungRuteDanTarif();
         },
         () => {
           setMarkerJemput(jemputLat, jemputLng, "Doloksanggul");
@@ -814,9 +984,7 @@
 
     function kalkulasiOngkosDariJarak(jarakKm) {
       const dist = Math.max(0.2, Math.round(jarakKm * 10) / 10);
-      const rawTarif = dist <= 1
-        ? tarifDasar
-        : tarifDasar + (dist - 1) * tarifPerKm;
+      const rawTarif = dist <= 1 ? tarifDasar : tarifDasar + (dist - 1) * tarifPerKm;
       const total = Math.max(tarifDasar, Math.round(rawTarif / 500) * 500);
       return { dist, total };
     }
@@ -829,15 +997,13 @@
         routeLayer = null;
       }
 
-      // Hitung estimasi instan berbasis Haversine agar tidak pernah 0 saat menunggu OSRM
       const fallbackHaversine = haversineKmLokal(jemputLat, jemputLng, tujuanLat, tujuanLng) * 1.2;
       const initCalc = kalkulasiOngkosDariJarak(fallbackHaversine);
       estimasiJarakKm = initCalc.dist;
       estimasiTarifTotal = initCalc.total;
 
-      document.getElementById("tvEstimasiJarak").textContent = `${estimasiJarakKm.toFixed(1)} km (menghitung rute...)`;
-      document.getElementById("tvEstimasiHarga").textContent = formatRupiahSafe(estimasiTarifTotal);
       document.getElementById("boxEstimasiTarif").classList.remove("hidden");
+      updateRingkasanEstimasiUI();
 
       isCalculatingRoute = true;
       try {
@@ -855,15 +1021,13 @@
           map.fitBounds(routeLayer.getBounds(), { padding: [95, 165] });
         }
       } catch (e) {
-        // Gunakan hasil kalkulasi Haversine jika OSRM offline
       } finally {
         isCalculatingRoute = false;
-        document.getElementById("tvEstimasiJarak").textContent = `${estimasiJarakKm.toFixed(1)} km`;
-        document.getElementById("tvEstimasiHarga").textContent = formatRupiahSafe(estimasiTarifTotal);
+        updateRingkasanEstimasiUI();
       }
     }
 
-    // 7. PEMESANAN & PEMBATALAN ORDER
+    // 8. PEMESANAN & PEMBATALAN ORDER
     document.getElementById("btnPesanBecca").addEventListener("click", async () => {
       if (isCalculatingRoute) {
         showToast("Sedang menghitung rute jalan terbaik, mohon tunggu sebentar...", "info");
@@ -872,9 +1036,32 @@
 
       const jemputAlamat = document.getElementById("etJemputAlamat").value.trim();
       const tujuanAlamat = document.getElementById("etTujuanAlamat").value.trim();
+      const detailPesanan = document.getElementById("etDetailPesanan").value.trim();
+      const estimasiBarang = currentServiceType === "JASTIP"
+        ? Math.max(0, Number(document.getElementById("etEstimasiBarang").value) || 0)
+        : 0;
+      const infoPenerima = document.getElementById("etInfoPenerima").value.trim();
+      const metodeBayar = currentServiceType === "JASTIP"
+        ? document.getElementById("selMetodeBayar").value
+        : "TUNAI";
 
       if (!jemputAlamat || !tujuanAlamat || !tujuanLat) {
         showToast("Silakan tentukan titik jemput dan tujuan terlebih dahulu.", "error");
+        return;
+      }
+
+      if ((currentServiceType === "JASTIP" || currentServiceType === "KURIR") && !detailPesanan) {
+        showToast(
+          currentServiceType === "JASTIP"
+            ? "Silakan isi daftar barang atau makanan yang dititipkan."
+            : "Silakan isi deskripsi paket yang akan dikirim.",
+          "error"
+        );
+        return;
+      }
+
+      if (currentServiceType === "JASTIP" && estimasiBarang > 100000 && metodeBayar === "TUNAI") {
+        showToast("Batas maksimal talangan tunai driver Rp 100.000. Ubah ke Transfer Penjual.", "error");
         return;
       }
 
@@ -895,11 +1082,16 @@
         tujuanLat: tujuanLat,
         tujuanLng: tujuanLng,
         jarakKm: estimasiJarakKm,
-        tarifTotal: estimasiTarifTotal
+        tarifTotal: estimasiTarifTotal,
+        jenisLayanan: currentServiceType,
+        detailPesanan: detailPesanan,
+        estimasiHargaBarang: estimasiBarang,
+        infoPenerima: infoPenerima,
+        metodeBayar: metodeBayar
       });
 
       btn.disabled = false;
-      btn.textContent = "PESAN BECCA SEKARANG";
+      setServiceType(currentServiceType);
 
       if (res.success && res.data && (res.data.orderId || res.data.id)) {
         activeOrderId = res.data.orderId || res.data.id;
@@ -915,8 +1107,8 @@
       if (!activeOrderId) return;
 
       showConfirmModal({
-        title: "Batalkan Pesanan Becak?",
-        message: "Apakah Anda yakin ingin membatalkan pesanan perjalanan ini?",
+        title: "Batalkan Pesanan Becca?",
+        message: "Apakah Anda yakin ingin membatalkan pesanan ini?",
         confirmText: "Ya, Batalkan",
         danger: true,
         onConfirm: async () => {
@@ -935,7 +1127,7 @@
     document.getElementById("btnBatalOrderSearching").addEventListener("click", batalkanPesananAktif);
     document.getElementById("btnBatalOrderAccepted").addEventListener("click", batalkanPesananAktif);
 
-    // 8. POLLING & STATE TRACKING ORDER
+    // 9. POLLING & STATE TRACKING ORDER
     function mulaiPantauOrder() {
       stopPantauOrder();
       cekStatusOrderSekarang();
@@ -967,6 +1159,7 @@
       if (!order) return;
 
       const st = order.statusOrder;
+      const srv = order.jenisLayanan;
 
       if (order.jemputLat && order.jemputLng) {
         setMarkerJemput(order.jemputLat, order.jemputLng, order.jemputAlamat);
@@ -984,21 +1177,36 @@
 
       if (st === "SEARCHING") {
         tampilkanPanelPelanggan("SEARCHING");
+        const labelLayanan = srv === "JASTIP" ? "Jastip Belanja" : srv === "KURIR" ? "Kirim Paket" : "Naik Becak";
+        document.getElementById("tvSearchingJudul").textContent = `Mencari Mitra (${labelLayanan})...`;
         document.getElementById("tvSearchingRute").textContent = `${order.jemputAlamat} → ${order.tujuanAlamat}`;
-        document.getElementById("tvSearchingTarif").textContent = formatRupiahSafe(order.tarifTotal);
+        document.getElementById("tvSearchingTarif").textContent = `Ongkos: ${formatRupiahSafe(order.tarifTotal)}`;
         return;
       }
 
       if (st === "ACCEPTED" || st === "PICKED_UP") {
         tampilkanPanelPelanggan("TRACKING");
 
+        const srvBadge = document.getElementById("tvTrackingServiceBadge");
+        if (srv === "JASTIP") {
+          srvBadge.textContent = "🛍️ JASTIP BELANJA";
+          srvBadge.className = "text-[10px] font-extrabold bg-amber-600 text-white px-2 py-0.5 rounded-md";
+        } else if (srv === "KURIR") {
+          srvBadge.textContent = "📦 KURIR PAKET";
+          srvBadge.className = "text-[10px] font-extrabold bg-blue-700 text-white px-2 py-0.5 rounded-md";
+        } else {
+          srvBadge.textContent = "🛺 NAIK BECAK";
+          srvBadge.className = "text-[10px] font-extrabold bg-[#14532D] text-white px-2 py-0.5 rounded-md";
+        }
+
         const badge = document.getElementById("tvTrackingStatusBadge");
-        badge.textContent = st === "ACCEPTED"
-          ? "1. DRIVER MENUJU TITIK JEMPUT"
-          : "2. DALAM PERJALANAN KE TUJUAN";
-        badge.className = st === "ACCEPTED"
-          ? "text-[11px] font-extrabold bg-[#18181B] text-white px-2.5 py-0.5 rounded-md"
-          : "text-[11px] font-extrabold bg-[#14532D] text-white px-2.5 py-0.5 rounded-md";
+        if (srv === "JASTIP") {
+          badge.textContent = st === "ACCEPTED" ? "1. DRIVER KE TOKO / BELANJA" : "2. BELANJAAN DIANTAR KE ANDA";
+        } else if (srv === "KURIR") {
+          badge.textContent = st === "ACCEPTED" ? "1. DRIVER AMBIL PAKET" : "2. PAKET DIANTAR KE PENERIMA";
+        } else {
+          badge.textContent = st === "ACCEPTED" ? "1. DRIVER MENUJU TITIK JEMPUT" : "2. DALAM PERJALANAN KE TUJUAN";
+        }
 
         document.getElementById("tvTrackingTarif").textContent = formatRupiahSafe(order.tarifTotal);
         document.getElementById("imgTrackingDriverAvatar").src = formatDirectDrivePhoto(order.driverFotoUrl);
@@ -1006,16 +1214,52 @@
         document.getElementById("tvTrackingDriverPlat").textContent =
           `${order.platBecak} • ${order.jenisBecak} • ★ ${order.driverRating.toFixed(1)}`;
         document.getElementById("tvTrackingJemput").innerHTML =
-          `<span class="text-[#14532D] font-bold">●</span> Jemput: ${escapeHtml(order.jemputAlamat)}`;
+          `<span class="text-[#14532D] font-bold">●</span> Awal: ${escapeHtml(order.jemputAlamat)}`;
         document.getElementById("tvTrackingTujuan").innerHTML =
           `<span class="text-[#B91C1C] font-bold">●</span> Tujuan: ${escapeHtml(order.tujuanAlamat)}`;
+
+        // Tampilkan detail khusus Jastip / Kurir
+        const boxDetail = document.getElementById("boxTrackingDetailJastip");
+        if (srv === "JASTIP" || srv === "KURIR") {
+          boxDetail.classList.remove("hidden");
+          document.getElementById("tvTrackingDetailPesanan").textContent = order.detailPesanan || "-";
+
+          const infoPenerimaEl = document.getElementById("tvTrackingInfoPenerima");
+          if (order.infoPenerima) {
+            infoPenerimaEl.classList.remove("hidden");
+            infoPenerimaEl.textContent = `Penerima: ${order.infoPenerima}`;
+          } else {
+            infoPenerimaEl.classList.add("hidden");
+          }
+
+          const biayaBarang = order.hargaBarangAktual > 0 ? order.hargaBarangAktual : order.estimasiHargaBarang;
+          const labelBiaya = order.hargaBarangAktual > 0 ? "Harga Struk Riil" : "Estimasi Belanja";
+          document.getElementById("tvTrackingBelanjaNominal").textContent =
+            srv === "JASTIP" ? `${labelBiaya}: ${formatRupiahSafe(biayaBarang)}` : "Layanan Kurir Paket";
+
+          const linkStruk = document.getElementById("linkBuktiStrukPelanggan");
+          if (order.buktiStrukUrl) {
+            linkStruk.href = order.buktiStrukUrl;
+            linkStruk.classList.remove("hidden");
+          } else {
+            linkStruk.classList.add("hidden");
+          }
+
+          const grandTotal = order.metodeBayar === "TUNAI"
+            ? (order.tarifTotal + biayaBarang)
+            : order.tarifTotal;
+          document.getElementById("tvTrackingGrandTotal").textContent =
+            `Total Bayar ke Driver: ${formatRupiahSafe(grandTotal)}`;
+        } else {
+          boxDetail.classList.add("hidden");
+        }
 
         document.getElementById("btnBatalOrderAccepted").classList.toggle("hidden", st === "PICKED_UP");
 
         if (order.driverNoHp) {
           const digitsOnly = String(order.driverNoHp).replace(/[^0-9]/g, "");
           const cleanHp = digitsOnly.startsWith("0") ? "62" + digitsOnly.substring(1) : digitsOnly;
-          const msg = encodeURIComponent(`Halo Bang ${order.driverNama}, saya penumpang Becca Doloksanggul di ${order.jemputAlamat}.`);
+          const msg = encodeURIComponent(`Halo Bang ${order.driverNama}, saya pemesan Becca (${srv}) di ${order.jemputAlamat}.`);
           document.getElementById("btnChatDriverWa").href = `https://wa.me/${cleanHp}?text=${msg}`;
         }
 
@@ -1026,7 +1270,7 @@
             nama: order.driverNama,
             fotoUrl: order.driverFotoUrl,
             sub1: `${order.platBecak} • ★ ${order.driverRating.toFixed(1)}`,
-            sub2: `${order.jenisBecak} (${st === "ACCEPTED" ? "Menuju Jemput" : "Mengantar"})`
+            sub2: `${order.jenisBecak} (${srv})`
           });
 
           if (!markerDriver) {
@@ -1058,8 +1302,10 @@
         } else {
           setStarSelection(5);
           tampilkanPanelPelanggan("RATING");
+          const biayaBarang = order.hargaBarangAktual > 0 ? order.hargaBarangAktual : order.estimasiHargaBarang;
+          const totalAkhir = order.metodeBayar === "TUNAI" ? (order.tarifTotal + biayaBarang) : order.tarifTotal;
           document.getElementById("tvRatingDriverInfo").textContent =
-            `Driver: ${order.driverNama} (${order.platBecak}) • Ongkos: ${formatRupiahSafe(order.tarifTotal)}`;
+            `Driver: ${order.driverNama} (${order.platBecak}) • Total: ${formatRupiahSafe(totalAkhir)}`;
         }
       }
     }
@@ -1091,6 +1337,9 @@
       setStarSelection(5);
       setMapPinMode("JEMPUT");
       document.getElementById("etTujuanAlamat").value = "";
+      document.getElementById("etDetailPesanan").value = "";
+      document.getElementById("etEstimasiBarang").value = "";
+      document.getElementById("etInfoPenerima").value = "";
       document.getElementById("etUlasanDriver").value = "";
       document.getElementById("boxEstimasiTarif").classList.add("hidden");
       if (markerTujuan) { map.removeLayer(markerTujuan); markerTujuan = null; }
@@ -1100,9 +1349,7 @@
     }
 
     document.querySelectorAll(".star-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        setStarSelection(Number(btn.dataset.star));
-      });
+      btn.addEventListener("click", () => setStarSelection(Number(btn.dataset.star)));
     });
 
     document.getElementById("btnKirimRating").addEventListener("click", async () => {
@@ -1147,7 +1394,7 @@
       });
     });
 
-    // 9. INISIALISASI AWAL
+    // 10. INISIALISASI AWAL
     async function inisialisasiAwalPelanggan() {
       const tarifRes = await callBeccaApi("get_tarif");
       if (tarifRes.success && tarifRes.data) {
