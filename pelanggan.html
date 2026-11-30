@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pesan Becca - Ride, Jastip & Kurir Doloksanggul</title>
+  <title>Pesan Becca - Ride, Jastip &amp; Kurir Doloksanggul</title>
 
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#14532D" />
@@ -53,6 +53,28 @@
     button, a {
       touch-action: manipulation;
     }
+
+    /* Transisi & Lapisan Bottom Sheet Bertingkat */
+    #bottomSheetContainer {
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #bottomSheetContainer.sheet-mini {
+      max-height: 116px;
+    }
+    #bottomSheetContainer.sheet-half {
+      max-height: 46dvh;
+    }
+    #bottomSheetContainer.sheet-full {
+      max-height: 76dvh;
+    }
+    #bottomSheetContainer.sheet-mini #sheetScrollBody {
+      overflow: hidden;
+      opacity: 0.2;
+      pointer-events: none;
+    }
+    #sheetScrollBody {
+      transition: opacity 0.2s ease;
+    }
   </style>
 </head>
 <body class="bg-zinc-100 relative select-none">
@@ -64,6 +86,27 @@
   </div>
 
   <div id="map"></div>
+
+  <!-- BIDIKAN PIN TENGAH PETA (CROSSHAIR PIN PICKER) -->
+  <div id="pinCrosshairOverlay" class="hidden pointer-events-none fixed inset-0 z-[950] flex flex-col items-center justify-center pb-20">
+    <div id="tvCrosshairLabel" class="mb-1.5 px-3 py-1 rounded-full bg-[#18181B]/95 text-white text-[11px] font-extrabold shadow-lg border border-white/20">
+      Geser peta ke lokasi Pin Toko
+    </div>
+    <div id="tvCrosshairEmoji" class="text-4xl drop-shadow-lg animate-bounce">🛍️</div>
+    <div class="w-3 h-1.5 rounded-full bg-black/35 blur-[1px] -mt-1"></div>
+  </div>
+
+  <!-- TOMBOL KONFIRMASI TITIK BIDIKAN MENGAMBANG -->
+  <div id="boxConfirmCrosshairPin" class="hidden fixed bottom-36 left-3 right-3 z-[1050] max-w-lg mx-auto flex gap-2">
+    <button type="button" id="btnBatalCrosshairPin"
+            class="px-4 py-3 rounded-2xl bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-800 font-extrabold text-xs shadow-xl transition">
+      Batal
+    </button>
+    <button type="button" id="btnTetapkanCrosshairPin"
+            class="flex-1 py-3 px-4 rounded-2xl bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-extrabold text-xs shadow-xl border border-emerald-400/40 transition">
+      ✓ Tetapkan Titik Ini
+    </button>
+  </div>
 
   <!-- HEADER PELANGGAN -->
   <div class="fixed top-3 left-3 right-3 z-[1000] max-w-lg mx-auto">
@@ -104,21 +147,50 @@
     </div>
   </div>
 
-  <!-- PANEL BAWAH PELANGGAN -->
-  <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end">
+  <!-- PANEL BAWAH BERLAPIS (3 TINGKAT: MINI / HALF / FULL) -->
+  <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end pointer-events-none">
+    <!-- Tombol Lokasi GPS Saya (Mengambang tepat di atas Sheet) -->
     <button type="button" id="btnGpsSaya" title="Lokasi GPS Saya"
-            class="mb-2 bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white p-2.5 rounded-full shadow-lg border border-white/20 transition">
+            class="pointer-events-auto mb-2 bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white p-2.5 rounded-full shadow-lg border border-white/20 transition">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
     </button>
 
-    <div class="w-full bg-white rounded-2xl shadow-xl p-3.5 border border-zinc-200 max-h-[73dvh] overflow-y-auto">
-      <!-- PANEL 1: FORM PEMESANAN MULTI-LAYANAN -->
-      <div id="panelFormOrder" class="space-y-2.5">
-        <!-- PILIHAN JENIS LAYANAN (RIDE / JASTIP / KURIR) -->
-        <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
+    <!-- Kontainer Bottom Sheet -->
+    <div id="bottomSheetContainer"
+         class="sheet-half pointer-events-auto w-full bg-white rounded-3xl shadow-2xl border border-zinc-200 flex flex-col overflow-hidden">
+
+      <!-- LAPISAN ATAS STICKY: DRAG HANDLE + TOMBOL ATUR PETA/FORM + TAB LAYANAN -->
+      <div id="sheetTopStickyArea" class="px-3.5 pt-2 pb-2.5 bg-white border-b border-zinc-100 shrink-0">
+        <!-- Gagang Geser (Drag Handle) -->
+        <div id="sheetDragHandle" class="py-1 cursor-pointer flex flex-col items-center justify-center" title="Geser atau ketuk untuk ubah tinggi panel">
+          <div class="w-11 h-1.5 bg-zinc-300 rounded-full"></div>
+        </div>
+
+        <!-- Baris Judul & Kontrol Lapisan Peta vs Form -->
+        <div class="flex items-center justify-between gap-2 mt-1 mb-2">
+          <div class="min-w-0">
+            <span id="tvJudulLayanan" class="block text-xs font-extrabold text-zinc-900 truncate">Mau ke mana hari ini?</span>
+            <span id="tvHintPinPeta" class="block text-[10px] text-zinc-500 truncate">Ketuk peta atas atau geser panel untuk lihat peta</span>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnToggleSheetMap"
+                    class="px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#14532D] text-[10.5px] font-extrabold transition">
+              🗺️ Peta
+            </button>
+            <button type="button" id="btnToggleSheetExpand"
+                    class="px-2.5 py-1 rounded-xl bg-zinc-100 hover:bg-zinc-200 border border-zinc-300 text-zinc-800 text-[10.5px] font-extrabold transition"
+                    title="Perluas / Perkecil Form">
+              ⇕ Penuh
+            </button>
+          </div>
+        </div>
+
+        <!-- PILIHAN JENIS LAYANAN (TETAP TERLIHAT WALAU PANEL DIKECILKAN) -->
+        <div id="barServiceTabs" class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
           <button type="button" data-service="RIDE"
                   class="btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold bg-[#14532D] text-white shadow-sm transition">
             🛺 Naik Becak
@@ -132,234 +204,239 @@
             📦 Kirim Paket
           </button>
         </div>
+      </div>
 
-        <div class="flex items-center justify-between">
-          <span id="tvJudulLayanan" class="text-xs font-extrabold text-zinc-900">Mau ke mana hari ini?</span>
-          <span id="tvHintPinPeta" class="text-[10.5px] text-zinc-500">Ketuk peta untuk pilih titik</span>
-        </div>
-
-        <!-- Mode Pilih Titik di Peta -->
-        <div class="grid grid-cols-2 gap-1.5 bg-zinc-100 p-1 rounded-xl">
-          <button type="button" id="btnModeJemput"
-                  class="py-1.5 rounded-lg text-[11px] font-bold bg-[#18181B] text-white transition">
-            🙋 Pin Jemput
-          </button>
-          <button type="button" id="btnModeTujuan"
-                  class="py-1.5 rounded-lg text-[11px] font-semibold text-zinc-600 transition">
-            🏁 Pin Tujuan
-          </button>
-        </div>
-
-        <!-- Input Titik Jemput / Toko & Tujuan -->
-        <div class="space-y-2">
-          <div class="flex gap-1.5">
-            <div class="relative flex-1">
-              <input type="text" id="etJemputAlamat" placeholder="Titik penjemputan..."
-                     class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
-              <span class="absolute left-2.5 top-2 text-[#14532D] text-xs font-bold">●</span>
-            </div>
-            <button type="button" id="btnCariJemput"
-                    class="px-3 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 active:scale-95 text-zinc-800 text-xs font-bold shrink-0 transition">
-              Cari
+      <!-- LAPISAN ISI SCROLL INTERNAL -->
+      <div id="sheetScrollBody" class="p-3.5 overflow-y-auto overscroll-contain flex-1">
+        <!-- PANEL 1: FORM PEMESANAN MULTI-LAYANAN -->
+        <div id="panelFormOrder" class="space-y-2.5">
+          <!-- Mode Pilih Titik di Peta + Tombol Bidik Peta -->
+          <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
+            <button type="button" id="btnModeJemput"
+                    class="py-1.5 px-1 rounded-lg text-[10.5px] font-bold bg-[#18181B] text-white transition truncate">
+              🙋 Pin Jemput
+            </button>
+            <button type="button" id="btnModeTujuan"
+                    class="py-1.5 px-1 rounded-lg text-[10.5px] font-semibold text-zinc-600 transition truncate">
+              🏁 Pin Tujuan
+            </button>
+            <button type="button" id="btnBidikPinPeta"
+                    class="py-1.5 px-1 rounded-lg text-[10.5px] font-extrabold bg-white text-[#14532D] border border-emerald-200 hover:bg-emerald-50 transition truncate">
+              🎯 Bidik Peta
             </button>
           </div>
 
-          <div class="flex gap-1.5">
-            <div class="relative flex-1">
-              <input type="text" id="etTujuanAlamat" placeholder="Ketik tujuan di Doloksanggul..."
-                     class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#B91C1C]" />
-              <span class="absolute left-2.5 top-2 text-[#B91C1C] text-xs font-bold">●</span>
+          <!-- Input Titik Jemput / Toko & Tujuan -->
+          <div class="space-y-2">
+            <div class="flex gap-1.5">
+              <div class="relative flex-1">
+                <input type="text" id="etJemputAlamat" placeholder="Titik penjemputan..."
+                       class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                <span class="absolute left-2.5 top-2 text-[#14532D] text-xs font-bold">●</span>
+              </div>
+              <button type="button" id="btnCariJemput"
+                      class="px-3 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 active:scale-95 text-zinc-800 text-xs font-bold shrink-0 transition">
+                Cari
+              </button>
             </div>
-            <button type="button" id="btnCariTujuan"
-                    class="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white text-xs font-bold shrink-0 transition">
-              Cari
-            </button>
-          </div>
-        </div>
 
-        <!-- Hasil Pencarian Alamat -->
-        <div id="listHasilCari" class="hidden max-h-28 overflow-y-auto bg-zinc-50 rounded-xl border border-zinc-200 divide-y divide-zinc-200 text-xs"></div>
-
-        <!-- FORM TAMBAHAN KHUSUS JASTIP & KURIR -->
-        <div id="boxFormJastipKurir" class="hidden p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
-          <div>
-            <label id="lblDetailPesanan" for="etDetailPesanan" class="block text-[10.5px] font-extrabold text-zinc-800 uppercase mb-1">
-              Rincian Barang / Makanan Titipan *
-            </label>
-            <textarea id="etDetailPesanan" rows="2"
-                      placeholder="Contoh: 2 bungkus Nasi Goreng Spesial + 1 Teh Manis Dingin di Kedai Simpang Empat..."
-                      class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]"></textarea>
+            <div class="flex gap-1.5">
+              <div class="relative flex-1">
+                <input type="text" id="etTujuanAlamat" placeholder="Ketik tujuan di Doloksanggul..."
+                       class="w-full pl-8 pr-3 py-2 rounded-xl border border-zinc-300 text-xs font-semibold text-zinc-900 focus:outline-none focus:border-[#B91C1C]" />
+                <span class="absolute left-2.5 top-2 text-[#B91C1C] text-xs font-bold">●</span>
+              </div>
+              <button type="button" id="btnCariTujuan"
+                      class="px-3.5 py-2 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white text-xs font-bold shrink-0 transition">
+                Cari
+              </button>
+            </div>
           </div>
 
-          <div id="wrapEstimasiBarang" class="grid grid-cols-2 gap-2">
+          <!-- Hasil Pencarian Alamat -->
+          <div id="listHasilCari" class="hidden max-h-28 overflow-y-auto bg-zinc-50 rounded-xl border border-zinc-200 divide-y divide-zinc-200 text-xs"></div>
+
+          <!-- FORM TAMBAHAN KHUSUS JASTIP & KURIR -->
+          <div id="boxFormJastipKurir" class="hidden p-2.5 rounded-xl bg-amber-50/80 border border-amber-200 space-y-2">
             <div>
-              <label for="selSumberDanaJastip" class="block text-[10px] font-bold text-zinc-700 mb-1">
-                Status Belanja di Toko
+              <label id="lblDetailPesanan" for="etDetailPesanan" class="block text-[10.5px] font-extrabold text-zinc-800 uppercase mb-1">
+                Rincian Barang / Makanan Titipan *
               </label>
-              <select id="selSumberDanaJastip"
-                      class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none">
-                <option value="TALANGAN">Driver Talangi Belanja</option>
-                <option value="SUDAH_LUNAS">Sudah Transfer Penjual</option>
-              </select>
+              <textarea id="etDetailPesanan" rows="2"
+                        placeholder="Contoh: 2 bungkus Nasi Goreng Spesial + 1 Teh Manis Dingin di Kedai Simpang Empat..."
+                        class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]"></textarea>
             </div>
-            <div id="wrapInputNominalEstimasi">
-              <label for="etEstimasiBarang" class="block text-[10px] font-bold text-zinc-700 mb-1">
-                Perkiraan Harga Belanja (Rp)
+
+            <div id="wrapEstimasiBarang" class="grid grid-cols-2 gap-2">
+              <div>
+                <label for="selSumberDanaJastip" class="block text-[10px] font-bold text-zinc-700 mb-1">
+                  Status Belanja di Toko
+                </label>
+                <select id="selSumberDanaJastip"
+                        class="w-full px-2.5 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none">
+                  <option value="TALANGAN">Driver Talangi Belanja</option>
+                  <option value="SUDAH_LUNAS">Sudah Transfer Penjual</option>
+                </select>
+              </div>
+              <div id="wrapInputNominalEstimasi">
+                <label for="etEstimasiBarang" class="block text-[10px] font-bold text-zinc-700 mb-1">
+                  Perkiraan Harga Belanja (Rp)
+                </label>
+                <input type="number" id="etEstimasiBarang" min="0" step="1000" placeholder="Contoh: 35000"
+                       class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+              </div>
+            </div>
+
+            <div>
+              <label for="etInfoPenerima" class="block text-[10px] font-bold text-zinc-700 mb-1">
+                Nama &amp; No. HP Penerima (Opsional jika beda)
               </label>
-              <input type="number" id="etEstimasiBarang" min="0" step="1000" placeholder="Contoh: 35000"
-                     class="w-full px-3 py-2 rounded-xl border border-amber-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+              <input type="text" id="etInfoPenerima" placeholder="Contoh: Ibu Rosinta - 0812xxxxxxxx"
+                     class="w-full px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
             </div>
           </div>
 
-          <div>
-            <label for="etInfoPenerima" class="block text-[10px] font-bold text-zinc-700 mb-1">
-              Nama &amp; No. HP Penerima (Opsional jika beda)
+          <!-- PILIHAN METODE PEMBAYARAN (UNTUK SEMUA LAYANAN) -->
+          <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2">
+            <label for="selMetodeBayar" class="text-[11px] font-extrabold text-zinc-800 shrink-0">
+              💳 Metode Bayar:
             </label>
-            <input type="text" id="etInfoPenerima" placeholder="Contoh: Ibu Rosinta - 0812xxxxxxxx"
-                   class="w-full px-3 py-1.5 rounded-xl border border-amber-300 bg-white text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+            <select id="selMetodeBayar"
+                    class="flex-1 max-w-[230px] px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]">
+              <option value="TUNAI">💵 Tunai Langsung ke Driver</option>
+              <option value="CREDIT">💳 Saldo Credit Aplikasi</option>
+              <option value="TRANSFER_DRIVER">📲 Transfer / QRIS Driver</option>
+            </select>
           </div>
-        </div>
 
-        <!-- PILIHAN METODE PEMBAYARAN (UNTUK SEMUA LAYANAN) -->
-        <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2">
-          <label for="selMetodeBayar" class="text-[11px] font-extrabold text-zinc-800 shrink-0">
-            💳 Metode Bayar:
-          </label>
-          <select id="selMetodeBayar"
-                  class="flex-1 max-w-[230px] px-2.5 py-1.5 rounded-lg border border-zinc-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]">
-            <option value="TUNAI">💵 Tunai Langsung ke Driver</option>
-            <option value="CREDIT">💳 Saldo Credit Aplikasi</option>
-            <option value="TRANSFER_DRIVER">📲 Transfer / QRIS Driver</option>
-          </select>
-        </div>
-
-        <!-- Ringkasan Estimasi Tarif -->
-        <div id="boxEstimasiTarif" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-          <div class="flex items-center justify-between">
-            <div>
-              <p class="text-[11px] text-[#14532D] font-semibold">Ongkos Becak (<span id="tvEstimasiJarak">0.0 km</span>)</p>
-              <p id="tvSubEstimasiBarang" class="hidden text-[11px] text-amber-800 font-semibold">+ Estimasi Belanja: Rp 0</p>
-            </div>
-            <div class="text-right">
-              <span id="tvEstimasiHarga" class="text-base font-extrabold text-[#14532D]">Rp 5.000</span>
-              <p id="tvEstimasiGrandTotal" class="hidden text-[11px] font-extrabold text-zinc-900">Total: Rp 5.000</p>
+          <!-- Ringkasan Estimasi Tarif -->
+          <div id="boxEstimasiTarif" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="text-[11px] text-[#14532D] font-semibold">Ongkos Becak (<span id="tvEstimasiJarak">0.0 km</span>)</p>
+                <p id="tvSubEstimasiBarang" class="hidden text-[11px] text-amber-800 font-semibold">+ Estimasi Belanja: Rp 0</p>
+              </div>
+              <div class="text-right">
+                <span id="tvEstimasiHarga" class="text-base font-extrabold text-[#14532D]">Rp 5.000</span>
+                <p id="tvEstimasiGrandTotal" class="hidden text-[11px] font-extrabold text-zinc-900">Total: Rp 5.000</p>
+              </div>
             </div>
           </div>
+
+          <button type="button" id="btnPesanBecca"
+                  class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
+            PESAN BECCA SEKARANG
+          </button>
         </div>
 
-        <button type="button" id="btnPesanBecca"
-                class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
-          PESAN BECCA SEKARANG
-        </button>
-      </div>
-
-      <!-- PANEL 2: MENCARI DRIVER -->
-      <div id="panelSearchingDriver" class="hidden text-center py-2 space-y-2.5">
-        <div class="flex items-center justify-center gap-2">
-          <div class="animate-spin h-5 w-5 border-2 border-[#B91C1C] border-t-transparent rounded-full"></div>
-          <h2 id="tvSearchingJudul" class="text-sm font-extrabold text-zinc-900">Mencari Mitra Driver Becca...</h2>
-        </div>
-        <p id="tvSearchingRute" class="text-xs text-zinc-500 truncate">Menghubungkan ke driver terdekat di Doloksanggul</p>
-        <p id="tvSearchingTarif" class="text-sm font-extrabold text-[#14532D]">Rp 0</p>
-        <button type="button" id="btnBatalOrderSearching"
-                class="w-full py-2.5 rounded-xl border border-red-200 text-[#B91C1C] font-bold text-xs hover:bg-red-50 transition">
-          Batalkan Pesanan
-        </button>
-      </div>
-
-      <!-- PANEL 3: DRIVER DITEMUKAN / DI PERJALANAN -->
-      <div id="panelTrackingDriver" class="hidden space-y-2.5">
-        <div class="flex items-center justify-between gap-1.5 flex-wrap">
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <span id="tvTrackingServiceBadge" class="text-[10px] font-extrabold bg-[#14532D] text-white px-2 py-0.5 rounded-md">
-              🛺 RIDE
-            </span>
-            <span id="tvTrackingStatusBadge" class="text-[10.5px] font-extrabold bg-[#18181B] text-white px-2 py-0.5 rounded-md">
-              DRIVER MENUJU TITIK JEMPUT
-            </span>
+        <!-- PANEL 2: MENCARI DRIVER -->
+        <div id="panelSearchingDriver" class="hidden text-center py-2 space-y-2.5">
+          <div class="flex items-center justify-center gap-2">
+            <div class="animate-spin h-5 w-5 border-2 border-[#B91C1C] border-t-transparent rounded-full"></div>
+            <h2 id="tvSearchingJudul" class="text-sm font-extrabold text-zinc-900">Mencari Mitra Driver Becca...</h2>
           </div>
-          <div class="flex items-center gap-1.5">
-            <span id="tvTrackingMetodeBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300">
-              💵 TUNAI
-            </span>
-            <span id="tvTrackingTarif" class="text-sm font-extrabold text-[#14532D] shrink-0">Rp 0</span>
-          </div>
+          <p id="tvSearchingRute" class="text-xs text-zinc-500 truncate">Menghubungkan ke driver terdekat di Doloksanggul</p>
+          <p id="tvSearchingTarif" class="text-sm font-extrabold text-[#14532D]">Rp 0</p>
+          <button type="button" id="btnBatalOrderSearching"
+                  class="w-full py-2.5 rounded-xl border border-red-200 text-[#B91C1C] font-bold text-xs hover:bg-red-50 transition">
+            Batalkan Pesanan
+          </button>
         </div>
 
-        <!-- Info Driver + Foto Wajah -->
-        <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
-          <img id="imgTrackingDriverAvatar" src="./icon.png" alt="Foto Driver"
-               onerror="handleAvatarError(this)"
-               class="w-11 h-11 rounded-full object-cover border-2 border-[#14532D] shrink-0 shadow-sm bg-white" />
-          <div class="min-w-0 flex-1">
-            <p id="tvTrackingDriverNama" class="text-sm font-extrabold text-zinc-900 truncate">Nama Driver</p>
-            <p id="tvTrackingDriverPlat" class="text-xs font-bold text-[#14532D] truncate">BB 1234 XX • ★ 5.0</p>
-            <p class="text-[10px] text-zinc-600">Ketuk ikon 🛺 di peta untuk melihat foto driver</p>
-          </div>
-          <a id="btnChatDriverWa" href="#" target="_blank" rel="noopener noreferrer"
-             class="bg-[#14532D] hover:bg-[#0F3D21] text-white font-bold px-3 py-2 rounded-xl text-xs shrink-0 shadow">
-            💬 WA
-          </a>
-        </div>
-
-        <!-- Kotak Info Rekening / E-Wallet Driver (Jika metode TRANSFER_DRIVER) -->
-        <div id="boxTrackingTransferDriver" class="hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-1">
-          <p class="font-extrabold text-sky-900">📲 Tujuan Transfer / QRIS Mitra Driver:</p>
-          <p id="tvTrackingDriverPaymentInfo" class="font-bold text-zinc-900 select-text">-</p>
-        </div>
-
-        <!-- Rincian Jastip / Kurir Aktif & Struk Belanja -->
-        <div id="boxTrackingDetailJastip" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
-          <p class="font-extrabold text-amber-900">📋 Rincian Titipan / Paket:</p>
-          <p id="tvTrackingDetailPesanan" class="text-zinc-800 whitespace-pre-line bg-white p-2 rounded-lg border border-amber-200/80"></p>
-          <p id="tvTrackingInfoPenerima" class="hidden text-[11px] font-semibold text-indigo-900"></p>
-
-          <div class="pt-1 border-t border-amber-200/80 flex items-center justify-between gap-2">
-            <div>
-              <span id="tvTrackingBelanjaNominal" class="block font-bold text-zinc-800">Belanja: Rp 0</span>
-              <a id="linkBuktiStrukPelanggan" href="#" target="_blank" rel="noopener noreferrer"
-                 class="hidden text-[11px] font-extrabold text-[#14532D] underline">
-                🧾 Lihat Foto Struk / Paket ↗
-              </a>
+        <!-- PANEL 3: DRIVER DITEMUKAN / DI PERJALANAN -->
+        <div id="panelTrackingDriver" class="hidden space-y-2.5">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="tvTrackingServiceBadge" class="text-[10px] font-extrabold bg-[#14532D] text-white px-2 py-0.5 rounded-md">
+                🛺 RIDE
+              </span>
+              <span id="tvTrackingStatusBadge" class="text-[10.5px] font-extrabold bg-[#18181B] text-white px-2 py-0.5 rounded-md">
+                DRIVER MENUJU TITIK JEMPUT
+              </span>
             </div>
-            <img id="imgThumbStrukPelanggan" src="" alt="Struk"
-                 class="hidden w-11 h-11 rounded-lg object-cover border border-amber-300 shrink-0" />
+            <div class="flex items-center gap-1.5">
+              <span id="tvTrackingMetodeBadge" class="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300">
+                💵 TUNAI
+              </span>
+              <span id="tvTrackingTarif" class="text-sm font-extrabold text-[#14532D] shrink-0">Rp 0</span>
+            </div>
           </div>
 
-          <p id="tvTrackingGrandTotal" class="text-xs font-extrabold text-[#B91C1C]">Total Tagihan Akhir: Rp 0</p>
+          <!-- Info Driver + Foto Wajah -->
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+            <img id="imgTrackingDriverAvatar" src="./icon.png" alt="Foto Driver"
+                 onerror="handleAvatarError(this)"
+                 class="w-11 h-11 rounded-full object-cover border-2 border-[#14532D] shrink-0 shadow-sm bg-white" />
+            <div class="min-w-0 flex-1">
+              <p id="tvTrackingDriverNama" class="text-sm font-extrabold text-zinc-900 truncate">Nama Driver</p>
+              <p id="tvTrackingDriverPlat" class="text-xs font-bold text-[#14532D] truncate">BB 1234 XX • ★ 5.0</p>
+              <p class="text-[10px] text-zinc-600">Ketuk ikon 🛺 di peta untuk melihat foto driver</p>
+            </div>
+            <a id="btnChatDriverWa" href="#" target="_blank" rel="noopener noreferrer"
+               class="bg-[#14532D] hover:bg-[#0F3D21] text-white font-bold px-3 py-2 rounded-xl text-xs shrink-0 shadow">
+              💬 WA
+            </a>
+          </div>
+
+          <!-- Kotak Info Rekening / E-Wallet Driver (Jika metode TRANSFER_DRIVER) -->
+          <div id="boxTrackingTransferDriver" class="hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-1">
+            <p class="font-extrabold text-sky-900">📲 Tujuan Transfer / QRIS Mitra Driver:</p>
+            <p id="tvTrackingDriverPaymentInfo" class="font-bold text-zinc-900 select-text">-</p>
+          </div>
+
+          <!-- Rincian Jastip / Kurir Aktif & Struk Belanja -->
+          <div id="boxTrackingDetailJastip" class="hidden p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs space-y-1.5">
+            <p class="font-extrabold text-amber-900">📋 Rincian Titipan / Paket:</p>
+            <p id="tvTrackingDetailPesanan" class="text-zinc-800 whitespace-pre-line bg-white p-2 rounded-lg border border-amber-200/80"></p>
+            <p id="tvTrackingInfoPenerima" class="hidden text-[11px] font-semibold text-indigo-900"></p>
+
+            <div class="pt-1 border-t border-amber-200/80 flex items-center justify-between gap-2">
+              <div>
+                <span id="tvTrackingBelanjaNominal" class="block font-bold text-zinc-800">Belanja: Rp 0</span>
+                <a id="linkBuktiStrukPelanggan" href="#" target="_blank" rel="noopener noreferrer"
+                   class="hidden text-[11px] font-extrabold text-[#14532D] underline">
+                  🧾 Lihat Foto Struk / Paket ↗
+                </a>
+              </div>
+              <img id="imgThumbStrukPelanggan" src="" alt="Struk"
+                   class="hidden w-11 h-11 rounded-lg object-cover border border-amber-300 shrink-0" />
+            </div>
+
+            <p id="tvTrackingGrandTotal" class="text-xs font-extrabold text-[#B91C1C]">Total Tagihan Akhir: Rp 0</p>
+          </div>
+
+          <div class="text-xs text-zinc-700 bg-zinc-50 p-2 rounded-xl border border-zinc-200 space-y-0.5">
+            <p id="tvTrackingJemput" class="truncate"></p>
+            <p id="tvTrackingTujuan" class="truncate"></p>
+          </div>
+
+          <button type="button" id="btnBatalOrderAccepted"
+                  class="w-full py-2 rounded-xl border border-red-200 text-[#B91C1C] font-bold text-xs hover:bg-red-50 transition">
+            Batalkan Pesanan
+          </button>
         </div>
 
-        <div class="text-xs text-zinc-700 bg-zinc-50 p-2 rounded-xl border border-zinc-200 space-y-0.5">
-          <p id="tvTrackingJemput" class="truncate"></p>
-          <p id="tvTrackingTujuan" class="truncate"></p>
+        <!-- PANEL 4: RATING PERJALANAN SELESAI -->
+        <div id="panelRatingTrip" class="hidden text-center space-y-2.5">
+          <h3 class="text-sm font-extrabold text-zinc-900">🎉 Pesanan Telah Selesai!</h3>
+          <p id="tvRatingDriverInfo" class="text-xs text-zinc-500">Beri penilaian untuk Mitra Driver Anda</p>
+
+          <div class="flex justify-center gap-2 py-1" id="starContainer">
+            <button type="button" data-star="1" class="star-btn text-2xl text-amber-400">★</button>
+            <button type="button" data-star="2" class="star-btn text-2xl text-amber-400">★</button>
+            <button type="button" data-star="3" class="star-btn text-2xl text-amber-400">★</button>
+            <button type="button" data-star="4" class="star-btn text-2xl text-amber-400">★</button>
+            <button type="button" data-star="5" class="star-btn text-2xl text-amber-400">★</button>
+          </div>
+
+          <input type="text" id="etUlasanDriver" placeholder="Tulis komentar singkat (opsional)..."
+                 class="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+
+          <button type="button" id="btnKirimRating"
+                  class="w-full bg-[#14532D] hover:bg-[#0F3D21] text-white font-bold py-3 rounded-xl text-xs shadow transition">
+            Kirim Penilaian &amp; Selesai
+          </button>
         </div>
-
-        <button type="button" id="btnBatalOrderAccepted"
-                class="w-full py-2 rounded-xl border border-red-200 text-[#B91C1C] font-bold text-xs hover:bg-red-50 transition">
-          Batalkan Pesanan
-        </button>
-      </div>
-
-      <!-- PANEL 4: RATING PERJALANAN SELESAI -->
-      <div id="panelRatingTrip" class="hidden text-center space-y-2.5">
-        <h3 class="text-sm font-extrabold text-zinc-900">🎉 Pesanan Telah Selesai!</h3>
-        <p id="tvRatingDriverInfo" class="text-xs text-zinc-500">Beri penilaian untuk Mitra Driver Anda</p>
-
-        <div class="flex justify-center gap-2 py-1" id="starContainer">
-          <button type="button" data-star="1" class="star-btn text-2xl text-amber-400">★</button>
-          <button type="button" data-star="2" class="star-btn text-2xl text-amber-400">★</button>
-          <button type="button" data-star="3" class="star-btn text-2xl text-amber-400">★</button>
-          <button type="button" data-star="4" class="star-btn text-2xl text-amber-400">★</button>
-          <button type="button" data-star="5" class="star-btn text-2xl text-amber-400">★</button>
-        </div>
-
-        <input type="text" id="etUlasanDriver" placeholder="Tulis komentar singkat (opsional)..."
-               class="w-full px-3.5 py-2 rounded-xl border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
-
-        <button type="button" id="btnKirimRating"
-                class="w-full bg-[#14532D] hover:bg-[#0F3D21] text-white font-bold py-3 rounded-xl text-xs shadow transition">
-          Kirim Penilaian &amp; Selesai
-        </button>
       </div>
     </div>
   </div>
@@ -772,6 +849,171 @@
     let compressedProfilPelBase64 = "";
     let compressedPelTopupBase64 = "";
 
+    // 4B. KONTROL BOTTOM SHEET BERLAPIS (MINI / HALF / FULL) & CROSSHAIR PIN PICKER
+    const bottomSheetEl = document.getElementById("bottomSheetContainer");
+    const btnToggleSheetMap = document.getElementById("btnToggleSheetMap");
+    const btnToggleSheetExpand = document.getElementById("btnToggleSheetExpand");
+    let currentSheetState = "half"; // "mini" | "half" | "full"
+    let isCrosshairPickerActive = false;
+
+    function getVisibleMapPaddingBottom() {
+      const h = bottomSheetEl ? bottomSheetEl.offsetHeight : 280;
+      return Math.min(Math.max(h + 24, 140), Math.round(window.innerHeight * 0.78));
+    }
+
+    function fitBoundsInVisibleMap(bounds, maxZoomVal = 17) {
+      if (!bounds || !bounds.isValid()) return;
+      map.fitBounds(bounds, {
+        paddingTopLeft: [36, 92],
+        paddingBottomRight: [36, getVisibleMapPaddingBottom()],
+        maxZoom: maxZoomVal
+      });
+    }
+
+    function setBottomSheetState(state) {
+      currentSheetState = state;
+      bottomSheetEl.classList.remove("sheet-mini", "sheet-half", "sheet-full");
+      bottomSheetEl.classList.add(`sheet-${state}`);
+
+      if (state === "mini") {
+        btnToggleSheetMap.textContent = "📋 Form";
+        btnToggleSheetMap.className = "px-2.5 py-1 rounded-xl bg-[#14532D] text-white text-[10.5px] font-extrabold shadow-sm transition";
+        btnToggleSheetExpand.textContent = "⇕ Penuh";
+      } else if (state === "full") {
+        btnToggleSheetMap.textContent = "🗺️ Peta";
+        btnToggleSheetMap.className = "px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#14532D] text-[10.5px] font-extrabold transition";
+        btnToggleSheetExpand.textContent = "⇕ Sedang";
+      } else {
+        btnToggleSheetMap.textContent = "🗺️ Peta";
+        btnToggleSheetMap.className = "px-2.5 py-1 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-[#14532D] text-[10.5px] font-extrabold transition";
+        btnToggleSheetExpand.textContent = "⇕ Penuh";
+      }
+    }
+
+    btnToggleSheetMap.addEventListener("click", () => {
+      if (isCrosshairPickerActive) tutupCrosshairPinPicker();
+      setBottomSheetState(currentSheetState === "mini" ? "half" : "mini");
+    });
+
+    btnToggleSheetExpand.addEventListener("click", () => {
+      if (isCrosshairPickerActive) tutupCrosshairPinPicker();
+      setBottomSheetState(currentSheetState === "full" ? "half" : "full");
+    });
+
+    // Klik & Gesture Geser Jari (Touch Swipe) pada Drag Handle
+    const sheetDragHandle = document.getElementById("sheetDragHandle");
+    let touchStartY = 0;
+    let touchMoved = false;
+
+    sheetDragHandle.addEventListener("touchstart", (e) => {
+      if (e.touches && e.touches.length > 0) {
+        touchStartY = e.touches[0].clientY;
+        touchMoved = false;
+      }
+    }, { passive: true });
+
+    sheetDragHandle.addEventListener("touchmove", (e) => {
+      if (e.touches && e.touches.length > 0) {
+        const diffY = e.touches[0].clientY - touchStartY;
+        if (Math.abs(diffY) > 12) touchMoved = true;
+      }
+    }, { passive: true });
+
+    sheetDragHandle.addEventListener("touchend", (e) => {
+      if (!touchMoved) return;
+      const endY = (e.changedTouches && e.changedTouches[0]) ? e.changedTouches[0].clientY : touchStartY;
+      const deltaY = endY - touchStartY;
+
+      if (deltaY < -28) {
+        // Geser ke atas -> perbesar lapisan
+        if (currentSheetState === "mini") setBottomSheetState("half");
+        else if (currentSheetState === "half") setBottomSheetState("full");
+      } else if (deltaY > 28) {
+        // Geser ke bawah -> perkecil lapisan agar peta terbuka
+        if (currentSheetState === "full") setBottomSheetState("half");
+        else if (currentSheetState === "half") setBottomSheetState("mini");
+      }
+    }, { passive: true });
+
+    sheetDragHandle.addEventListener("click", () => {
+      if (touchMoved) return;
+      if (currentSheetState === "mini") setBottomSheetState("half");
+      else if (currentSheetState === "half") setBottomSheetState("full");
+      else setBottomSheetState("mini");
+    });
+
+    // Mode Bidik Pin Tengah Peta (Crosshair Pin Picker)
+    function bukaCrosshairPinPicker() {
+      if (activeOrderId) return;
+      isCrosshairPickerActive = true;
+      setBottomSheetState("mini");
+
+      const isJemput = mapPinMode === "JEMPUT";
+      let labelTeks = "Geser peta ke titik penjemputan";
+      let emojiTeks = "🙋";
+
+      if (isJemput) {
+        if (currentServiceType === "JASTIP") {
+          labelTeks = "Geser peta ke lokasi Toko / Pasar";
+          emojiTeks = "🛍️";
+        } else if (currentServiceType === "KURIR") {
+          labelTeks = "Geser peta ke lokasi Ambil Paket";
+          emojiTeks = "📦";
+        }
+      } else {
+        labelTeks = currentServiceType === "JASTIP"
+          ? "Geser peta ke alamat pengantaran Anda"
+          : "Geser peta ke titik tujuan";
+        emojiTeks = "🏁";
+      }
+
+      document.getElementById("tvCrosshairLabel").textContent = labelTeks;
+      document.getElementById("tvCrosshairEmoji").textContent = emojiTeks;
+      document.getElementById("pinCrosshairOverlay").classList.remove("hidden");
+      document.getElementById("boxConfirmCrosshairPin").classList.remove("hidden");
+
+      const targetLat = isJemput ? jemputLat : tujuanLat;
+      const targetLng = isJemput ? jemputLng : tujuanLng;
+      if (targetLat && targetLng) {
+        map.panTo([targetLat, targetLng]);
+      }
+    }
+
+    function tutupCrosshairPinPicker() {
+      isCrosshairPickerActive = false;
+      document.getElementById("pinCrosshairOverlay").classList.add("hidden");
+      document.getElementById("boxConfirmCrosshairPin").classList.add("hidden");
+    }
+
+    document.getElementById("btnBidikPinPeta").addEventListener("click", bukaCrosshairPinPicker);
+    document.getElementById("btnBatalCrosshairPin").addEventListener("click", () => {
+      tutupCrosshairPinPicker();
+      setBottomSheetState("half");
+    });
+
+    document.getElementById("btnTetapkanCrosshairPin").addEventListener("click", async () => {
+      const center = map.getCenter();
+      const modeSaatIni = mapPinMode;
+      tutupCrosshairPinPicker();
+      setBottomSheetState("half");
+
+      const alamat = await reverseGeocode(center.lat, center.lng);
+      if (modeSaatIni === "JEMPUT") {
+        document.getElementById("etJemputAlamat").value = alamat;
+        setMarkerJemput(center.lat, center.lng, alamat);
+        setMapPinMode("TUJUAN");
+        showToast("Titik awal ditetapkan. Silakan tentukan titik tujuan.", "success");
+      } else {
+        document.getElementById("etTujuanAlamat").value = alamat;
+        setMarkerTujuan(center.lat, center.lng, alamat);
+        showToast("Titik tujuan berhasil ditetapkan.", "success");
+      }
+
+      if (jemputLat && tujuanLat) {
+        await hitungRuteDanTarif();
+      }
+    });
+
     // 5. SWITCHER MODE LAYANAN (RIDE / JASTIP / KURIR) & SUMBER DANA JASTIP
     function getNominalEstimasiBelanjaAktif() {
       if (currentServiceType !== "JASTIP") return 0;
@@ -783,6 +1025,11 @@
     function setServiceType(serviceType) {
       const prevService = currentServiceType;
       currentServiceType = serviceType;
+
+      // Pastikan panel berada pada lapis setengah layar agar peta tetap terlihat
+      if (currentSheetState === "full") {
+        setBottomSheetState("half");
+      }
 
       document.querySelectorAll(".btn-service-tab").forEach((btn) => {
         const isActive = btn.dataset.service === serviceType;
@@ -805,7 +1052,7 @@
         btnSubmit.textContent = "PESAN BECCA SEKARANG";
       } else if (serviceType === "JASTIP") {
         document.getElementById("tvJudulLayanan").textContent = "Titip beli makanan / belanja apa?";
-        document.getElementById("btnModeJemput").textContent = "🛍️ Pin Toko/Pasar";
+        document.getElementById("btnModeJemput").textContent = "🛍️ Pin Toko";
         document.getElementById("btnModeTujuan").textContent = "🏠 Pin Antar";
         document.getElementById("etJemputAlamat").placeholder = "Cari/pilih kedai, warung, pajak, atau apotek...";
         document.getElementById("etTujuanAlamat").placeholder = "Alamat pengantaran belanjaan Anda...";
@@ -828,8 +1075,8 @@
         }
       } else {
         document.getElementById("tvJudulLayanan").textContent = "Kirim paket / dokumen ke mana?";
-        document.getElementById("btnModeJemput").textContent = "📦 Pin Ambil Paket";
-        document.getElementById("btnModeTujuan").textContent = "🏁 Pin Penerima";
+        document.getElementById("btnModeJemput").textContent = "📦 Pin Ambil";
+        document.getElementById("btnModeTujuan").textContent = "🏁 Pin Terima";
         document.getElementById("etJemputAlamat").placeholder = "Lokasi pengambilan paket...";
         document.getElementById("etTujuanAlamat").placeholder = "Alamat tujuan penerima paket...";
         document.getElementById("lblDetailPesanan").textContent = "Deskripsi Isi Paket / Dokumen *";
@@ -846,7 +1093,10 @@
     }
 
     document.querySelectorAll(".btn-service-tab").forEach((btn) => {
-      btn.addEventListener("click", () => setServiceType(btn.dataset.service));
+      btn.addEventListener("click", () => {
+        if (currentSheetState === "mini") setBottomSheetState("half");
+        setServiceType(btn.dataset.service);
+      });
     });
 
     document.getElementById("selSumberDanaJastip").addEventListener("change", () => {
@@ -1119,14 +1369,19 @@
       mapPinMode = mode;
       const isJemput = mode === "JEMPUT";
       document.getElementById("btnModeJemput").className = isJemput
-        ? "py-1.5 rounded-lg text-[11px] font-bold bg-[#18181B] text-white transition"
-        : "py-1.5 rounded-lg text-[11px] font-semibold text-zinc-600 transition";
+        ? "py-1.5 px-1 rounded-lg text-[10.5px] font-bold bg-[#18181B] text-white transition truncate"
+        : "py-1.5 px-1 rounded-lg text-[10.5px] font-semibold text-zinc-600 transition truncate";
       document.getElementById("btnModeTujuan").className = !isJemput
-        ? "py-1.5 rounded-lg text-[11px] font-bold bg-[#B91C1C] text-white transition"
-        : "py-1.5 rounded-lg text-[11px] font-semibold text-zinc-600 transition";
+        ? "py-1.5 px-1 rounded-lg text-[10.5px] font-bold bg-[#B91C1C] text-white transition truncate"
+        : "py-1.5 px-1 rounded-lg text-[10.5px] font-semibold text-zinc-600 transition truncate";
       document.getElementById("tvHintPinPeta").textContent = isJemput
-        ? (currentServiceType === "JASTIP" ? "Ketuk peta untuk lokasi toko/warung" : "Ketuk peta untuk titik jemput")
-        : "Ketuk peta untuk titik tujuan";
+        ? (currentServiceType === "JASTIP" ? "Ketuk peta atas / Bidik Peta untuk Pin Toko" : "Ketuk peta atas / Bidik Peta untuk titik jemput")
+        : "Ketuk peta atas / Bidik Peta untuk titik antar";
+
+      // Jika panel sedang penuh, turunkan otomatis ke setengah agar peta terlihat saat memilih pin
+      if (currentSheetState === "full") {
+        setBottomSheetState("half");
+      }
     }
 
     document.getElementById("btnModeJemput").addEventListener("click", () => setMapPinMode("JEMPUT"));
@@ -1185,7 +1440,9 @@
     }
 
     map.on("click", async (e) => {
-      if (activeOrderId) return;
+      if (activeOrderId || isCrosshairPickerActive) return;
+      if (currentSheetState === "full") setBottomSheetState("half");
+
       const { lat, lng } = e.latlng;
       const alamat = await reverseGeocode(lat, lng);
 
@@ -1269,7 +1526,7 @@
         listEl.innerHTML = "";
 
         if (!results || results.length === 0) {
-          listEl.innerHTML = `<p class="p-2.5 text-zinc-500">Lokasi tidak ditemukan. Silakan ketuk langsung di peta.</p>`;
+          listEl.innerHTML = `<p class="p-2.5 text-zinc-500">Lokasi tidak ditemukan. Gunakan tombol 🎯 Bidik Peta.</p>`;
           return;
         }
 
@@ -1298,7 +1555,7 @@
           listEl.appendChild(btn);
         });
       } catch (e) {
-        listEl.innerHTML = `<p class="p-2.5 text-[#B91C1C]">Gagal mencari alamat. Ketuk langsung pada peta.</p>`;
+        listEl.innerHTML = `<p class="p-2.5 text-[#B91C1C]">Gagal mencari alamat. Gunakan tombol 🎯 Bidik Peta.</p>`;
       }
     }
 
@@ -1364,7 +1621,7 @@
 
           const coords = json.routes[0].geometry.coordinates.map((c) => [c[1], c[0]]);
           routeLayer = L.polyline(coords, { color: "#14532D", weight: 5, opacity: 0.88 }).addTo(map);
-          map.fitBounds(routeLayer.getBounds(), { padding: [95, 165] });
+          fitBoundsInVisibleMap(routeLayer.getBounds(), 17);
         }
       } catch (e) {
       } finally {
@@ -1470,6 +1727,7 @@
       if (res.success && res.data && (res.data.orderId || res.data.id)) {
         activeOrderId = res.data.orderId || res.data.id;
         hasFittedActiveOrderBounds = false;
+        tutupCrosshairPinPicker();
         showToast("Pesanan dibuat! Mencari mitra driver terdekat...", "success");
         mulaiPantauOrder();
       } else {
@@ -1554,6 +1812,7 @@
         tampilkanPanelPelanggan("SEARCHING");
         const labelLayanan = srv === "JASTIP" ? "Jastip Belanja" : srv === "KURIR" ? "Kirim Paket" : "Naik Becak";
         const mBadge = getMetodeBayarBadge(order.metodeBayar);
+        document.getElementById("tvJudulLayanan").textContent = `Mencari Mitra (${labelLayanan})`;
         document.getElementById("tvSearchingJudul").textContent = `Mencari Mitra (${labelLayanan})...`;
         document.getElementById("tvSearchingRute").textContent = `${order.jemputAlamat} → ${order.tujuanAlamat}`;
         document.getElementById("tvSearchingTarif").textContent = `Ongkos: ${formatRupiahSafe(order.tarifTotal)} (${mBadge.label})`;
@@ -1567,12 +1826,15 @@
         if (srv === "JASTIP") {
           srvBadge.textContent = "🛍️ JASTIP";
           srvBadge.className = "text-[10px] font-extrabold bg-amber-600 text-white px-2 py-0.5 rounded-md";
+          document.getElementById("tvJudulLayanan").textContent = "Pesanan Jastip Aktif";
         } else if (srv === "KURIR") {
           srvBadge.textContent = "📦 KURIR";
           srvBadge.className = "text-[10px] font-extrabold bg-indigo-700 text-white px-2 py-0.5 rounded-md";
+          document.getElementById("tvJudulLayanan").textContent = "Pengiriman Paket Aktif";
         } else {
           srvBadge.textContent = "🛺 RIDE";
           srvBadge.className = "text-[10px] font-extrabold bg-[#14532D] text-white px-2 py-0.5 rounded-md";
+          document.getElementById("tvJudulLayanan").textContent = "Perjalanan Becak Aktif";
         }
 
         const badge = document.getElementById("tvTrackingStatusBadge");
@@ -1685,7 +1947,7 @@
             if (order.jemputLat && order.jemputLng) pts.push([order.jemputLat, order.jemputLng]);
             if (order.tujuanLat && order.tujuanLng) pts.push([order.tujuanLat, order.tujuanLng]);
             if (pts.length > 1) {
-              map.fitBounds(L.latLngBounds(pts), { padding: [95, 175] });
+              fitBoundsInVisibleMap(L.latLngBounds(pts), 17);
             }
             hasFittedActiveOrderBounds = true;
           }
@@ -1702,6 +1964,7 @@
         } else {
           setStarSelection(5);
           tampilkanPanelPelanggan("RATING");
+          document.getElementById("tvJudulLayanan").textContent = "Pesanan Selesai";
           const biayaBarang = srv === "JASTIP"
             ? (order.hargaBarangAktual > 0 ? order.hargaBarangAktual : order.estimasiHargaBarang)
             : 0;
@@ -1713,10 +1976,16 @@
     }
 
     function tampilkanPanelPelanggan(mode) {
-      document.getElementById("panelFormOrder").classList.toggle("hidden", mode !== "FORM");
+      const isForm = mode === "FORM";
+      document.getElementById("barServiceTabs").classList.toggle("hidden", !isForm);
+      document.getElementById("panelFormOrder").classList.toggle("hidden", !isForm);
       document.getElementById("panelSearchingDriver").classList.toggle("hidden", mode !== "SEARCHING");
       document.getElementById("panelTrackingDriver").classList.toggle("hidden", mode !== "TRACKING");
       document.getElementById("panelRatingTrip").classList.toggle("hidden", mode !== "RATING");
+
+      if (!isForm && currentSheetState === "mini") {
+        setBottomSheetState("half");
+      }
     }
 
     function setStarSelection(ratingVal) {
@@ -1730,6 +1999,7 @@
 
     function resetKeFormPesan() {
       stopPantauOrder();
+      tutupCrosshairPinPicker();
       activeOrderId = "";
       tujuanLat = 0;
       tujuanLng = 0;
@@ -1738,6 +2008,7 @@
       lastActiveRouteKey = "";
       hasFittedActiveOrderBounds = false;
       setStarSelection(5);
+      setBottomSheetState("half");
       setMapPinMode("JEMPUT");
       document.getElementById("etTujuanAlamat").value = "";
       document.getElementById("etDetailPesanan").value = "";
