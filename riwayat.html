@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Riwayat Perjalanan - Becca Doloksanggul</title>
+  <title>Riwayat Pesanan - Becca Doloksanggul</title>
 
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#14532D" />
@@ -13,6 +13,12 @@
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-zinc-100 min-h-screen text-zinc-900 select-none pb-10">
+
+  <!-- TOAST NOTIFIKASI -->
+  <div id="toastRiwayat" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-[3000] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border text-xs font-extrabold flex items-center justify-between gap-3 transition-all">
+    <span id="toastRiwayatText" class="leading-relaxed">Notifikasi</span>
+    <button type="button" id="btnCloseToastRiwayat" class="text-sm opacity-80 hover:opacity-100 px-1">✕</button>
+  </div>
 
   <!-- HEADER STICKY -->
   <header class="sticky top-0 z-[1000] bg-white/95 backdrop-blur-sm shadow-md border-b border-zinc-200">
@@ -26,14 +32,14 @@
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <button type="button" id="btnKembaliBeranda"
-                class="w-9 h-9 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white flex items-center justify-center font-extrabold text-sm shadow-xs shrink-0 transition"
+                class="w-9 h-9 rounded-xl bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white flex items-center justify-center font-extrabold text-sm shadow-sm shrink-0 transition"
                 title="Kembali ke Beranda">
           ←
         </button>
         <div class="min-w-0">
           <div class="flex items-center gap-2">
             <h1 class="text-sm sm:text-base font-extrabold text-zinc-900 truncate">
-              Riwayat Perjalanan
+              Riwayat Pesanan
             </h1>
             <span id="badgeRoleUser" class="bg-[#14532D] text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full uppercase">
               Penumpang
@@ -46,78 +52,108 @@
       </div>
 
       <button type="button" id="btnRefreshRiwayat"
-              class="px-3 py-2 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] active:scale-95 text-white text-xs font-bold shadow-xs shrink-0 transition">
+              class="px-3 py-2 rounded-xl bg-[#14532D] hover:bg-[#0F3D21] active:scale-95 text-white text-xs font-bold shadow-sm shrink-0 transition">
         🔄 Muat Ulang
       </button>
     </div>
   </header>
 
-  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 space-y-4">
+  <main class="max-w-2xl mx-auto px-3 sm:px-4 pt-4 space-y-3.5">
 
-    <!-- RINGKASAN STATISTIK PERJALANAN -->
+    <!-- RINGKASAN STATISTIK PESANAN -->
     <section class="grid grid-cols-3 gap-2.5">
-      <div class="bg-white rounded-2xl p-3 shadow-xs border border-zinc-200">
-        <p class="text-[10px] font-bold text-zinc-500 uppercase">Trip Selesai</p>
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-zinc-200">
+        <p class="text-[10px] font-bold text-zinc-500 uppercase">Order Selesai</p>
         <p id="statTripSelesai" class="text-lg sm:text-xl font-extrabold text-[#14532D] mt-0.5">0</p>
-        <p class="text-[10px] text-zinc-400">Perjalanan</p>
+        <p class="text-[10px] text-zinc-400">Ride • Jastip • Kurir</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-3 shadow-xs border border-zinc-200">
-        <p id="lblTotalNominal" class="text-[10px] font-bold text-zinc-500 uppercase">Total Tarif</p>
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-zinc-200">
+        <p id="lblTotalNominal" class="text-[10px] font-bold text-zinc-500 uppercase">Total Transaksi</p>
         <p id="statTotalNominal" class="text-sm sm:text-base font-extrabold text-zinc-900 mt-1 truncate">Rp 0</p>
-        <p class="text-[10px] text-zinc-400">Akumulasi selesai</p>
+        <p id="subTotalNominal" class="text-[10px] text-zinc-400">Ongkos + Belanja</p>
       </div>
 
-      <div class="bg-white rounded-2xl p-3 shadow-xs border border-zinc-200">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-zinc-200">
         <p class="text-[10px] font-bold text-zinc-500 uppercase">Dibatalkan</p>
         <p id="statTripBatal" class="text-lg sm:text-xl font-extrabold text-[#B91C1C] mt-0.5">0</p>
         <p class="text-[10px] text-zinc-400">Pesanan batal</p>
       </div>
     </section>
 
-    <!-- FILTER STATUS -->
-    <nav class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl shadow-xs border border-zinc-200">
-      <button type="button" data-filter="ALL"
-              class="filter-riwayat-btn py-2 px-3 rounded-xl text-xs font-extrabold bg-[#18181B] text-white transition">
-        Semua (<span id="cntAll">0</span>)
-      </button>
-      <button type="button" data-filter="COMPLETED"
-              class="filter-riwayat-btn py-2 px-3 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 transition">
-        Selesai (<span id="cntCompleted">0</span>)
-      </button>
-      <button type="button" data-filter="CANCELLED"
-              class="filter-riwayat-btn py-2 px-3 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 transition">
-        Batal (<span id="cntCancelled">0</span>)
-      </button>
-    </nav>
+    <!-- FILTER STATUS & FILTER JENIS LAYANAN -->
+    <section class="space-y-2">
+      <nav class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-zinc-200">
+        <button type="button" data-filter="ALL"
+                class="filter-riwayat-btn py-2 px-3 rounded-xl text-xs font-extrabold bg-[#18181B] text-white transition">
+          Semua (<span id="cntAll">0</span>)
+        </button>
+        <button type="button" data-filter="COMPLETED"
+                class="filter-riwayat-btn py-2 px-3 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 transition">
+          Selesai (<span id="cntCompleted">0</span>)
+        </button>
+        <button type="button" data-filter="CANCELLED"
+                class="filter-riwayat-btn py-2 px-3 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-100 transition">
+          Batal (<span id="cntCancelled">0</span>)
+        </button>
+      </nav>
+
+      <!-- Filter Sub-Layanan -->
+      <div class="grid grid-cols-4 gap-1.5 bg-white p-1.5 rounded-2xl shadow-sm border border-zinc-200">
+        <button type="button" data-service="ALL"
+                class="filter-service-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-[#14532D] text-white transition">
+          Semua Jenis
+        </button>
+        <button type="button" data-service="RIDE"
+                class="filter-service-btn py-1.5 px-2 rounded-xl text-[11px] font-bold text-zinc-600 hover:bg-zinc-100 transition">
+          🛺 Ride
+        </button>
+        <button type="button" data-service="JASTIP"
+                class="filter-service-btn py-1.5 px-2 rounded-xl text-[11px] font-bold text-zinc-600 hover:bg-zinc-100 transition">
+          🛍️ Jastip
+        </button>
+        <button type="button" data-service="KURIR"
+                class="filter-service-btn py-1.5 px-2 rounded-xl text-[11px] font-bold text-zinc-600 hover:bg-zinc-100 transition">
+          📦 Kurir
+        </button>
+      </div>
+    </section>
 
     <!-- DAFTAR KARTU RIWAYAT -->
     <section id="listContainerRiwayat" class="space-y-3">
-      <div class="bg-white rounded-2xl p-8 text-center border border-zinc-200 shadow-xs">
+      <div class="bg-white rounded-2xl p-8 text-center border border-zinc-200 shadow-sm">
         <div class="inline-block animate-spin h-6 w-6 border-2 border-[#14532D] border-t-transparent rounded-full mb-2"></div>
-        <p class="text-xs font-semibold text-zinc-500">Memuat riwayat perjalanan Anda...</p>
+        <p class="text-xs font-semibold text-zinc-500">Memuat riwayat pesanan Anda...</p>
       </div>
     </section>
 
   </main>
 
-  <!-- MODAL DETAIL PERJALANAN -->
-  <div id="modalDetailTrip" class="hidden fixed inset-0 z-[2000] bg-black/70 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden">
-      <div class="h-1.5 w-full flex">
+  <!-- MODAL DETAIL PESANAN -->
+  <div id="modalDetailTrip" class="hidden fixed inset-0 z-[2000] bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-md rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden max-h-[92dvh] flex flex-col">
+      <div class="h-1.5 w-full flex shrink-0">
         <div class="w-1/3 bg-[#B91C1C]"></div>
         <div class="w-1/3 bg-[#18181B]"></div>
         <div class="w-1/3 bg-[#14532D]"></div>
       </div>
 
-      <div class="p-5 space-y-4">
+      <div class="p-5 space-y-4 overflow-y-auto">
         <div class="flex items-center justify-between border-b border-zinc-100 pb-3">
           <div>
-            <p id="mdOrderId" class="text-xs font-extrabold text-zinc-500">#ORD-000</p>
-            <h3 class="text-base font-extrabold text-zinc-900">Rincian Perjalanan</h3>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <p id="mdOrderId" class="text-xs font-extrabold text-zinc-500">#ORD-000</p>
+              <span id="mdServiceBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-[#14532D] text-white">
+                🛺 RIDE
+              </span>
+              <span id="mdMetodeBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-zinc-100 text-zinc-800 border border-zinc-300">
+                💵 TUNAI
+              </span>
+            </div>
+            <h3 class="text-base font-extrabold text-zinc-900 mt-1">Rincian Pesanan</h3>
           </div>
           <button type="button" id="btnTutupModalDetail"
-                  class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-sm">
+                  class="w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-700 font-bold text-sm shrink-0">
             ✕
           </button>
         </div>
@@ -132,7 +168,7 @@
           <div class="flex items-start gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#14532D] mt-1 shrink-0"></span>
             <div class="min-w-0">
-              <p class="text-[10px] font-bold text-zinc-400 uppercase">Titik Penjemputan</p>
+              <p id="mdLabelJemput" class="text-[10px] font-bold text-zinc-400 uppercase">Titik Penjemputan</p>
               <p id="mdJemputAlamat" class="font-bold text-zinc-900 leading-snug mt-0.5">-</p>
             </div>
           </div>
@@ -142,9 +178,32 @@
           <div class="flex items-start gap-2.5">
             <span class="w-2.5 h-2.5 rounded-full bg-[#B91C1C] mt-1 shrink-0"></span>
             <div class="min-w-0">
-              <p class="text-[10px] font-bold text-zinc-400 uppercase">Tujuan Pengantaran</p>
+              <p id="mdLabelTujuan" class="text-[10px] font-bold text-zinc-400 uppercase">Tujuan Pengantaran</p>
               <p id="mdTujuanAlamat" class="font-bold text-zinc-900 leading-snug mt-0.5">-</p>
             </div>
+          </div>
+        </div>
+
+        <!-- Rincian Jastip / Kurir & Foto Struk -->
+        <div id="boxModalDetailJastip" class="hidden bg-amber-50/80 border border-amber-200 rounded-2xl p-3.5 space-y-2 text-xs">
+          <p id="mdLabelDetailPesanan" class="text-[10.5px] font-extrabold text-amber-900 uppercase">
+            📋 Rincian Barang / Paket:
+          </p>
+          <p id="mdDetailPesanan" class="text-zinc-800 whitespace-pre-line bg-white p-2.5 rounded-xl border border-amber-200/80 leading-relaxed">-</p>
+          <p id="mdInfoPenerima" class="hidden text-[11px] font-semibold text-indigo-900"></p>
+
+          <div id="wrapModalBuktiStruk" class="hidden pt-2 border-t border-amber-200/80 flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[10.5px] font-bold text-zinc-700">Foto Struk Belanja / Paket:</p>
+              <a id="mdLinkBuktiStruk" href="#" target="_blank" rel="noopener noreferrer"
+                 class="inline-block mt-0.5 text-[11px] font-extrabold text-[#14532D] underline">
+                🧾 Buka Ukuran Penuh ↗
+              </a>
+            </div>
+            <a id="mdThumbLinkStruk" href="#" target="_blank" rel="noopener noreferrer" class="shrink-0">
+              <img id="mdImgBuktiStruk" src="" alt="Bukti Struk"
+                   class="w-14 h-14 rounded-xl object-cover border border-amber-300 shadow-sm bg-white" />
+            </a>
           </div>
         </div>
 
@@ -154,6 +213,10 @@
             <span id="mdLabelPartner" class="text-zinc-500">Mitra Driver</span>
             <span id="mdNamaPartner" class="font-extrabold text-zinc-900">-</span>
           </div>
+          <div id="rowPelangganAdmin" class="hidden flex items-center justify-between">
+            <span class="text-zinc-500">Pemesan</span>
+            <span id="mdNamaPelangganAdmin" class="font-bold text-zinc-800">-</span>
+          </div>
           <div id="rowPlatBecak" class="flex items-center justify-between">
             <span class="text-zinc-500">Nomor Plat Becak</span>
             <span id="mdPlatBecak" class="font-bold text-zinc-800">-</span>
@@ -162,12 +225,20 @@
             <span class="text-zinc-500">Jarak Tempuh</span>
             <span id="mdJarakKm" class="font-bold text-zinc-800">0.0 km</span>
           </div>
+          <div class="flex items-center justify-between">
+            <span class="text-zinc-500">Ongkos Becak</span>
+            <span id="mdOngkosBecak" class="font-bold text-zinc-800">Rp 0</span>
+          </div>
+          <div id="rowBiayaBelanja" class="hidden flex items-center justify-between">
+            <span id="mdLabelBiayaBelanja" class="text-zinc-500">Belanja Struk</span>
+            <span id="mdBiayaBelanja" class="font-bold text-amber-800">+ Rp 0</span>
+          </div>
           <div id="rowPotonganKredit" class="hidden flex items-center justify-between">
             <span class="text-zinc-500">Potongan Kredit Aplikasi</span>
             <span id="mdPotonganKredit" class="font-bold text-[#B91C1C]">- Rp 0</span>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-zinc-200">
-            <span class="font-extrabold text-zinc-900">Total Tarif Tunai</span>
+            <span id="mdLabelGrandTotal" class="font-extrabold text-zinc-900">Total Tagihan</span>
             <span id="mdTarifTotal" class="text-base font-extrabold text-[#14532D]">Rp 0</span>
           </div>
         </div>
@@ -175,7 +246,7 @@
         <!-- Rating & Ulasan -->
         <div id="boxModalRating" class="hidden bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 text-xs">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-[#14532D]">Penilaian Perjalanan</span>
+            <span class="font-bold text-[#14532D]">Penilaian Pesanan</span>
             <span id="mdRatingBintang" class="font-extrabold text-amber-600">★ 5.0</span>
           </div>
           <p id="mdUlasanTeks" class="text-zinc-600 italic mt-1">-</p>
@@ -191,6 +262,137 @@
 
   <script src="./js/api.js"></script>
   <script>
+    // 1. TOAST NOTIFIKASI
+    let toastTimer = null;
+    function showToast(message, type = "info") {
+      const box = document.getElementById("toastRiwayat");
+      const txt = document.getElementById("toastRiwayatText");
+      txt.textContent = message;
+
+      if (type === "error") {
+        box.className = "fixed top-20 left-1/2 -translate-x-1/2 z-[3000] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border border-red-300 bg-[#B91C1C] text-white text-xs font-extrabold flex items-center justify-between gap-3";
+      } else if (type === "success") {
+        box.className = "fixed top-20 left-1/2 -translate-x-1/2 z-[3000] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border border-emerald-300 bg-[#14532D] text-white text-xs font-extrabold flex items-center justify-between gap-3";
+      } else {
+        box.className = "fixed top-20 left-1/2 -translate-x-1/2 z-[3000] w-[92%] max-w-md px-4 py-3 rounded-2xl shadow-2xl border border-zinc-700 bg-[#18181B] text-white text-xs font-extrabold flex items-center justify-between gap-3";
+      }
+
+      box.classList.remove("hidden");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => box.classList.add("hidden"), 4000);
+    }
+
+    document.getElementById("btnCloseToastRiwayat").addEventListener("click", () => {
+      document.getElementById("toastRiwayat").classList.add("hidden");
+    });
+
+    // 2. UTILITAS SANITASI & NORMALISASI DATA
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function parseNumericValue(val) {
+      if (typeof val === "number") return isNaN(val) ? 0 : val;
+      const cleaned = String(val || "0").replace(/[^0-9.-]/g, "");
+      return Number(cleaned) || 0;
+    }
+
+    function formatRupiahAman(angka) {
+      if (typeof formatRupiah === "function") return formatRupiah(angka);
+      const num = Math.round(parseNumericValue(angka));
+      return "Rp " + num.toLocaleString("id-ID");
+    }
+
+    function formatDirectDrivePhoto(url, size = "w800") {
+      const str = String(url || "").trim();
+      if (!str) return "";
+      const m1 = str.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (m1) return `https://drive.google.com/thumbnail?id=${m1[1]}&sz=${size}`;
+      const m2 = str.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (m2) return `https://drive.google.com/thumbnail?id=${m2[1]}&sz=${size}`;
+      return str;
+    }
+
+    function ambilNilaiKolom(obj, daftarKandidat) {
+      if (!obj || typeof obj !== "object") return "";
+      const keys = Object.keys(obj);
+      for (const kandidat of daftarKandidat) {
+        const targetNorm = kandidat.toLowerCase().replace(/[^a-z0-9]/g, "");
+        for (const k of keys) {
+          const keyNorm = k.toLowerCase().replace(/[^a-z0-9]/g, "");
+          if (keyNorm === targetNorm && obj[k] !== undefined && obj[k] !== null && String(obj[k]).trim() !== "") {
+            return String(obj[k]).trim();
+          }
+        }
+      }
+      return "";
+    }
+
+    function normalisasiObjekOrder(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const jenisLayanan = (ambilNilaiKolom(raw, ["jenisLayanan", "layanan", "serviceType"]) || "RIDE").toUpperCase();
+      const tarifTotal = parseNumericValue(ambilNilaiKolom(raw, ["tarifTotal", "tarif", "harga"]) || 0);
+      const estimasiHargaBarang = parseNumericValue(ambilNilaiKolom(raw, ["estimasiHargaBarang", "estimasiBelanja"]) || 0);
+      const hargaBarangAktual = parseNumericValue(ambilNilaiKolom(raw, ["hargaBarangAktual", "hargaBelanjaAktual"]) || 0);
+      const biayaBarangFinal = jenisLayanan === "JASTIP"
+        ? (hargaBarangAktual > 0 ? hargaBarangAktual : estimasiHargaBarang)
+        : 0;
+
+      return {
+        ...raw,
+        orderId: ambilNilaiKolom(raw, ["orderId", "idOrder", "id"]) || "-",
+        statusOrder: (ambilNilaiKolom(raw, ["statusOrder", "status"]) || "SEARCHING").toUpperCase(),
+        jenisLayanan: jenisLayanan,
+        detailPesanan: ambilNilaiKolom(raw, ["detailPesanan", "rincianPesanan", "catatanBelanja"]),
+        estimasiHargaBarang: estimasiHargaBarang,
+        hargaBarangAktual: hargaBarangAktual,
+        biayaBarangFinal: biayaBarangFinal,
+        grandTotal: tarifTotal + biayaBarangFinal,
+        buktiStrukUrl: ambilNilaiKolom(raw, ["buktiStrukUrl", "strukUrl", "fotoStrukUrl"]),
+        infoPenerima: ambilNilaiKolom(raw, ["infoPenerima", "penerima"]),
+        metodeBayar: (ambilNilaiKolom(raw, ["metodeBayar"]) || "TUNAI").toUpperCase(),
+        jemputAlamat: ambilNilaiKolom(raw, ["jemputAlamat", "alamatJemput", "asal"]) || "-",
+        tujuanAlamat: ambilNilaiKolom(raw, ["tujuanAlamat", "alamatTujuan", "tujuan"]) || "-",
+        tarifTotal: tarifTotal,
+        biayaAplikasi: parseNumericValue(ambilNilaiKolom(raw, ["biayaAplikasi", "potonganKredit", "feeAplikasi"]) || 0),
+        jarakKm: Number(ambilNilaiKolom(raw, ["jarakKm", "jarak"]) || 0) || 0,
+        pelangganNama: ambilNilaiKolom(raw, ["pelangganNama", "namaPelanggan"]) || "Penumpang",
+        driverNama: ambilNilaiKolom(raw, ["driverNama", "namaDriver"]) || "Belum ditugaskan",
+        platBecak: ambilNilaiKolom(raw, ["platBecak", "noPlat", "plat"]) || "-",
+        rating: Number(ambilNilaiKolom(raw, ["rating"]) || 0) || 0,
+        ulasan: ambilNilaiKolom(raw, ["ulasan", "komentar"]),
+        createdAt: ambilNilaiKolom(raw, ["createdAt", "tanggal", "waktu"]) || "-"
+      };
+    }
+
+    function getServiceBadgeInfo(srv) {
+      const s = String(srv || "RIDE").toUpperCase();
+      if (s === "JASTIP") {
+        return { text: "🛍️ JASTIP", cls: "bg-amber-600 text-white" };
+      }
+      if (s === "KURIR") {
+        return { text: "📦 KURIR", cls: "bg-indigo-700 text-white" };
+      }
+      return { text: "🛺 RIDE", cls: "bg-[#14532D] text-white" };
+    }
+
+    function getMetodeBadgeInfo(metode) {
+      const m = String(metode || "TUNAI").toUpperCase();
+      if (m === "CREDIT") {
+        return { text: "💳 CREDIT", cls: "bg-emerald-50 text-[#14532D] border border-emerald-200" };
+      }
+      if (m === "TRANSFER_DRIVER") {
+        return { text: "📲 TRANSFER", cls: "bg-sky-50 text-sky-900 border border-sky-200" };
+      }
+      return { text: "💵 TUNAI", cls: "bg-zinc-100 text-zinc-700 border border-zinc-200" };
+    }
+
+    // 3. CEK SESI PENGGUNA
     function ambilUserSesi() {
       try {
         if (typeof BeccaSession !== "undefined" && typeof BeccaSession.getUser === "function") {
@@ -203,12 +405,6 @@
       return null;
     }
 
-    function formatRupiahAman(angka) {
-      if (typeof formatRupiah === "function") return formatRupiah(angka);
-      const num = Number(angka) || 0;
-      return "Rp " + num.toLocaleString("id-ID");
-    }
-
     const currentUser = ambilUserSesi();
     if (!currentUser || !currentUser.userId) {
       window.location.replace("index.html");
@@ -216,24 +412,28 @@
 
     const userRole = String((currentUser && currentUser.role) || "PELANGGAN").toUpperCase();
     const isDriver = userRole === "DRIVER";
+    const isAdmin = userRole === "ADMIN";
 
-    // Sesuaikan label header berdasarkan peran
-    document.getElementById("badgeRoleUser").textContent = isDriver ? "Mitra Driver" : "Penumpang";
+    document.getElementById("badgeRoleUser").textContent = isAdmin
+      ? "Admin"
+      : (isDriver ? "Mitra Driver" : "Penumpang");
     document.getElementById("tvSubheaderUser").textContent = `${currentUser?.nama || "Pengguna"} • Becca Doloksanggul`;
-    document.getElementById("lblTotalNominal").textContent = isDriver ? "Total Pendapatan" : "Total Pengeluaran";
+    document.getElementById("lblTotalNominal").textContent = isDriver ? "Total Omzet" : "Total Transaksi";
 
     document.getElementById("btnKembaliBeranda").addEventListener("click", () => {
       if (isDriver) {
         window.location.href = "driver.html";
-      } else if (userRole === "ADMIN") {
+      } else if (isAdmin) {
         window.location.href = "admin.html";
       } else {
         window.location.href = "pelanggan.html";
       }
     });
 
+    // 4. STATE & LOGIKA DETAIL MODAL
     let allOrders = [];
     let activeFilter = "ALL";
+    let activeServiceFilter = "ALL";
 
     function dapatkanBadgeStatus(statusRaw) {
       const st = String(statusRaw || "").toUpperCase();
@@ -260,44 +460,124 @@
       if (!ord) return;
 
       const badge = dapatkanBadgeStatus(ord.statusOrder);
-      document.getElementById("mdOrderId").textContent = `#${ord.orderId || "-"}`;
-      document.getElementById("mdTanggal").textContent = ord.createdAt || ord.tanggal || "-";
+      const srvBadge = getServiceBadgeInfo(ord.jenisLayanan);
+      const mBadge = getMetodeBadgeInfo(ord.metodeBayar);
+
+      document.getElementById("mdOrderId").textContent = `#${ord.orderId}`;
+      document.getElementById("mdTanggal").textContent = ord.createdAt;
+
+      const elSrv = document.getElementById("mdServiceBadge");
+      elSrv.textContent = srvBadge.text;
+      elSrv.className = `px-2 py-0.5 rounded-md text-[10px] font-extrabold ${srvBadge.cls}`;
+
+      const elMet = document.getElementById("mdMetodeBadge");
+      elMet.textContent = mBadge.text;
+      elMet.className = `px-2 py-0.5 rounded-md text-[10px] font-extrabold ${mBadge.cls}`;
 
       const elStatus = document.getElementById("mdStatusBadge");
       elStatus.textContent = badge.text;
       elStatus.className = `px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase ${badge.cls}`;
 
-      document.getElementById("mdJemputAlamat").textContent = ord.jemputAlamat || "-";
-      document.getElementById("mdTujuanAlamat").textContent = ord.tujuanAlamat || "-";
-
-      if (isDriver) {
-        document.getElementById("mdLabelPartner").textContent = "Nama Penumpang";
-        document.getElementById("mdNamaPartner").textContent = ord.pelangganNama || "Penumpang";
-        document.getElementById("rowPlatBecak").classList.add("hidden");
-
-        const fee = Number(ord.biayaAplikasi || ord.potonganKredit || 0);
-        if (fee > 0 && String(ord.statusOrder).toUpperCase() === "COMPLETED") {
-          document.getElementById("rowPotonganKredit").classList.remove("hidden");
-          document.getElementById("mdPotonganKredit").textContent = `- ${formatRupiahAman(fee)}`;
-        } else {
-          document.getElementById("rowPotonganKredit").classList.add("hidden");
-        }
+      // Label Titik Jemput & Tujuan sesuai jenis layanan
+      if (ord.jenisLayanan === "JASTIP") {
+        document.getElementById("mdLabelJemput").textContent = "Lokasi Toko / Pasar";
+        document.getElementById("mdLabelTujuan").textContent = "Alamat Pengantaran";
+      } else if (ord.jenisLayanan === "KURIR") {
+        document.getElementById("mdLabelJemput").textContent = "Lokasi Pengambilan Paket";
+        document.getElementById("mdLabelTujuan").textContent = "Alamat Penerima Paket";
       } else {
-        document.getElementById("mdLabelPartner").textContent = "Mitra Driver";
-        document.getElementById("mdNamaPartner").textContent = ord.driverNama || "Belum ditugaskan";
-        document.getElementById("rowPlatBecak").classList.remove("hidden");
-        document.getElementById("mdPlatBecak").textContent = ord.platBecak || "-";
-        document.getElementById("rowPotonganKredit").classList.add("hidden");
+        document.getElementById("mdLabelJemput").textContent = "Titik Penjemputan";
+        document.getElementById("mdLabelTujuan").textContent = "Tujuan Pengantaran";
       }
 
-      document.getElementById("mdJarakKm").textContent = `${Number(ord.jarakKm || 0).toFixed(1)} km`;
-      document.getElementById("mdTarifTotal").textContent = formatRupiahAman(ord.tarifTotal || 0);
+      document.getElementById("mdJemputAlamat").textContent = ord.jemputAlamat;
+      document.getElementById("mdTujuanAlamat").textContent = ord.tujuanAlamat;
 
+      // Rincian Jastip / Kurir
+      const boxJastip = document.getElementById("boxModalDetailJastip");
+      if (ord.jenisLayanan === "JASTIP" || ord.jenisLayanan === "KURIR" || ord.detailPesanan || ord.buktiStrukUrl) {
+        boxJastip.classList.remove("hidden");
+        document.getElementById("mdLabelDetailPesanan").textContent = ord.jenisLayanan === "JASTIP"
+          ? "🛍️ Daftar Belanja / Makanan Titipan:"
+          : "📦 Deskripsi Isi Paket / Dokumen:";
+        document.getElementById("mdDetailPesanan").textContent = ord.detailPesanan || "-";
+
+        const elPenerima = document.getElementById("mdInfoPenerima");
+        if (ord.infoPenerima) {
+          elPenerima.classList.remove("hidden");
+          elPenerima.textContent = `👤 Penerima: ${ord.infoPenerima}`;
+        } else {
+          elPenerima.classList.add("hidden");
+        }
+
+        const wrapStruk = document.getElementById("wrapModalBuktiStruk");
+        if (ord.buktiStrukUrl) {
+          const directUrl = formatDirectDrivePhoto(ord.buktiStrukUrl, "w800");
+          wrapStruk.classList.remove("hidden");
+          document.getElementById("mdLinkBuktiStruk").href = directUrl;
+          document.getElementById("mdThumbLinkStruk").href = directUrl;
+          document.getElementById("mdImgBuktiStruk").src = directUrl;
+        } else {
+          wrapStruk.classList.add("hidden");
+        }
+      } else {
+        boxJastip.classList.add("hidden");
+      }
+
+      // Info Partner
+      if (isDriver) {
+        document.getElementById("mdLabelPartner").textContent = "Nama Pemesan";
+        document.getElementById("mdNamaPartner").textContent = ord.pelangganNama;
+        document.getElementById("rowPelangganAdmin").classList.add("hidden");
+        document.getElementById("rowPlatBecak").classList.add("hidden");
+      } else if (isAdmin) {
+        document.getElementById("mdLabelPartner").textContent = "Mitra Driver";
+        document.getElementById("mdNamaPartner").textContent = ord.driverNama;
+        document.getElementById("rowPelangganAdmin").classList.remove("hidden");
+        document.getElementById("mdNamaPelangganAdmin").textContent = ord.pelangganNama;
+        document.getElementById("rowPlatBecak").classList.remove("hidden");
+        document.getElementById("mdPlatBecak").textContent = ord.platBecak;
+      } else {
+        document.getElementById("mdLabelPartner").textContent = "Mitra Driver";
+        document.getElementById("mdNamaPartner").textContent = ord.driverNama;
+        document.getElementById("rowPelangganAdmin").classList.add("hidden");
+        document.getElementById("rowPlatBecak").classList.remove("hidden");
+        document.getElementById("mdPlatBecak").textContent = ord.platBecak;
+      }
+
+      // Rincian Nominal Biaya
+      document.getElementById("mdJarakKm").textContent = `${ord.jarakKm.toFixed(1)} km`;
+      document.getElementById("mdOngkosBecak").textContent = formatRupiahAman(ord.tarifTotal);
+
+      const rowBelanja = document.getElementById("rowBiayaBelanja");
+      if (ord.jenisLayanan === "JASTIP" && ord.biayaBarangFinal > 0) {
+        rowBelanja.classList.remove("hidden");
+        document.getElementById("mdLabelBiayaBelanja").textContent = ord.hargaBarangAktual > 0
+          ? "Harga Belanja (Struk Riil)"
+          : "Estimasi Belanja";
+        document.getElementById("mdBiayaBelanja").textContent = `+ ${formatRupiahAman(ord.biayaBarangFinal)}`;
+      } else {
+        rowBelanja.classList.add("hidden");
+      }
+
+      const rowPotongan = document.getElementById("rowPotonganKredit");
+      if ((isDriver || isAdmin) && ord.biayaAplikasi > 0 && ord.statusOrder === "COMPLETED") {
+        rowPotongan.classList.remove("hidden");
+        document.getElementById("mdPotonganKredit").textContent = `- ${formatRupiahAman(ord.biayaAplikasi)}`;
+      } else {
+        rowPotongan.classList.add("hidden");
+      }
+
+      document.getElementById("mdLabelGrandTotal").textContent = isDriver
+        ? "Total Diterima Driver"
+        : "Total Pembayaran";
+      document.getElementById("mdTarifTotal").textContent = formatRupiahAman(ord.grandTotal);
+
+      // Rating & Ulasan
       const boxRating = document.getElementById("boxModalRating");
-      const ratingVal = Number(ord.rating || 0);
-      if (ratingVal > 0) {
+      if (ord.rating > 0) {
         boxRating.classList.remove("hidden");
-        document.getElementById("mdRatingBintang").textContent = `★ ${ratingVal.toFixed(1)}`;
+        document.getElementById("mdRatingBintang").textContent = `★ ${ord.rating.toFixed(1)}`;
         document.getElementById("mdUlasanTeks").textContent = ord.ulasan ? `"${ord.ulasan}"` : "Tidak ada catatan ulasan.";
       } else {
         boxRating.classList.add("hidden");
@@ -312,14 +592,18 @@
 
     document.getElementById("btnTutupModalDetail").addEventListener("click", tutupModalDetail);
     document.getElementById("btnTutupModalDetailBawah").addEventListener("click", tutupModalDetail);
+    document.getElementById("modalDetailTrip").addEventListener("click", (e) => {
+      if (e.target.id === "modalDetailTrip") tutupModalDetail();
+    });
 
+    // 5. RENDER DAFTAR KARTU RIWAYAT
     function renderDaftarRiwayat() {
       const container = document.getElementById("listContainerRiwayat");
 
-      const completedList = allOrders.filter((o) => String(o.statusOrder || "").toUpperCase() === "COMPLETED");
-      const cancelledList = allOrders.filter((o) => String(o.statusOrder || "").toUpperCase() === "CANCELLED");
+      const completedList = allOrders.filter((o) => o.statusOrder === "COMPLETED");
+      const cancelledList = allOrders.filter((o) => o.statusOrder === "CANCELLED");
 
-      const totalNominal = completedList.reduce((acc, item) => acc + (Number(item.tarifTotal) || 0), 0);
+      const totalNominal = completedList.reduce((acc, item) => acc + item.grandTotal, 0);
 
       document.getElementById("statTripSelesai").textContent = completedList.length;
       document.getElementById("statTotalNominal").textContent = formatRupiahAman(totalNominal);
@@ -332,16 +616,17 @@
       const filtered = allOrders
         .map((item, idx) => ({ item, originalIndex: idx }))
         .filter(({ item }) => {
-          if (activeFilter === "ALL") return true;
-          return String(item.statusOrder || "").toUpperCase() === activeFilter;
+          const matchStatus = activeFilter === "ALL" || item.statusOrder === activeFilter;
+          const matchService = activeServiceFilter === "ALL" || item.jenisLayanan === activeServiceFilter;
+          return matchStatus && matchService;
         });
 
       if (filtered.length === 0) {
         container.innerHTML = `
-          <div class="bg-white rounded-2xl p-8 text-center border border-zinc-200 shadow-xs space-y-2">
+          <div class="bg-white rounded-2xl p-8 text-center border border-zinc-200 shadow-sm space-y-2">
             <p class="text-3xl">🛺</p>
-            <p class="text-sm font-extrabold text-zinc-900">Belum Ada Riwayat Perjalanan</p>
-            <p class="text-xs text-zinc-500">Daftar perjalanan Anda di wilayah Doloksanggul akan tampil di sini.</p>
+            <p class="text-sm font-extrabold text-zinc-900">Belum Ada Riwayat Pesanan</p>
+            <p class="text-xs text-zinc-500">Daftar perjalanan, jastip belanja, dan pengiriman paket di Doloksanggul akan tampil di sini.</p>
           </div>
         `;
         return;
@@ -350,19 +635,33 @@
       container.innerHTML = "";
       filtered.forEach(({ item: ord, originalIndex }) => {
         const badge = dapatkanBadgeStatus(ord.statusOrder);
+        const srvBadge = getServiceBadgeInfo(ord.jenisLayanan);
+        const mBadge = getMetodeBadgeInfo(ord.metodeBayar);
+
         const partnerLabel = isDriver
-          ? `Penumpang: <b>${ord.pelangganNama || "Penumpang"}</b>`
-          : `Driver: <b>${ord.driverNama || "-"}</b>${ord.platBecak ? " (" + ord.platBecak + ")" : ""}`;
+          ? `Pemesan: <b>${escapeHtml(ord.pelangganNama)}</b>`
+          : `Driver: <b>${escapeHtml(ord.driverNama)}</b>${ord.platBecak && ord.platBecak !== "-" ? " (" + escapeHtml(ord.platBecak) + ")" : ""}`;
+
+        const detailSnippetHtml = (ord.jenisLayanan === "JASTIP" || ord.jenisLayanan === "KURIR") && ord.detailPesanan
+          ? `<p class="text-[11px] text-amber-900 bg-amber-50 border border-amber-200/80 px-2.5 py-1.5 rounded-lg truncate">
+               <b>${ord.jenisLayanan === "JASTIP" ? "Titipan:" : "Paket:"}</b> ${escapeHtml(ord.detailPesanan)}
+             </p>`
+          : "";
+
+        const subBelanjaHtml = ord.jenisLayanan === "JASTIP" && ord.biayaBarangFinal > 0
+          ? `<span class="block text-[10px] font-semibold text-amber-800">Ongkos ${formatRupiahAman(ord.tarifTotal)} + Belanja ${formatRupiahAman(ord.biayaBarangFinal)}</span>`
+          : "";
 
         const card = document.createElement("div");
         card.onclick = () => bukaDetailTrip(originalIndex);
-        card.className = "bg-white rounded-2xl p-4 shadow-xs border border-zinc-200 hover:border-[#14532D] active:scale-[0.99] transition cursor-pointer space-y-2.5";
+        card.className = "bg-white rounded-2xl p-4 shadow-sm border border-zinc-200 hover:border-[#14532D] active:scale-[0.99] transition cursor-pointer space-y-2.5";
 
         card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <span class="text-[11px] font-extrabold text-zinc-900">#${ord.orderId || "-"}</span>
-              <span class="text-[11px] text-zinc-400 ml-1.5">• ${ord.createdAt || ord.tanggal || "-"}</span>
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md ${srvBadge.cls}">${srvBadge.text}</span>
+              <span class="text-[11px] font-extrabold text-zinc-900">#${escapeHtml(ord.orderId)}</span>
+              <span class="text-[10.5px] text-zinc-400">• ${escapeHtml(ord.createdAt)}</span>
             </div>
             <span class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full shrink-0 ${badge.cls}">
               ${badge.text}
@@ -372,19 +671,25 @@
           <div class="space-y-1.5 text-xs">
             <div class="flex items-start gap-2">
               <span class="w-2 h-2 rounded-full bg-[#14532D] mt-1.5 shrink-0"></span>
-              <p class="text-zinc-800 font-semibold truncate">${ord.jemputAlamat || "-"}</p>
+              <p class="text-zinc-800 font-semibold truncate">${escapeHtml(ord.jemputAlamat)}</p>
             </div>
             <div class="flex items-start gap-2">
               <span class="w-2 h-2 rounded-full bg-[#B91C1C] mt-1.5 shrink-0"></span>
-              <p class="text-zinc-800 font-semibold truncate">${ord.tujuanAlamat || "-"}</p>
+              <p class="text-zinc-800 font-semibold truncate">${escapeHtml(ord.tujuanAlamat)}</p>
             </div>
           </div>
 
+          ${detailSnippetHtml}
+
           <div class="pt-2 border-t border-zinc-100 flex items-center justify-between gap-2 text-[11px]">
-            <span class="text-zinc-600 truncate">${partnerLabel}</span>
+            <div class="min-w-0 space-y-1">
+              <p class="text-zinc-600 truncate">${partnerLabel}</p>
+              <span class="inline-block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded ${mBadge.cls}">${mBadge.text}</span>
+            </div>
             <div class="text-right shrink-0">
-              <span class="font-extrabold text-sm text-[#14532D]">${formatRupiahAman(ord.tarifTotal || 0)}</span>
-              <span class="text-zinc-400 ml-1">(${Number(ord.jarakKm || 0).toFixed(1)} km)</span>
+              <span class="font-extrabold text-sm text-[#14532D]">${formatRupiahAman(ord.grandTotal)}</span>
+              <span class="text-zinc-400 ml-1">(${ord.jarakKm.toFixed(1)} km)</span>
+              ${subBelanjaHtml}
             </div>
           </div>
         `;
@@ -392,7 +697,7 @@
       });
     }
 
-    // Filter Tab Click
+    // Filter Status Click
     document.querySelectorAll(".filter-riwayat-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeFilter = btn.dataset.filter;
@@ -405,7 +710,21 @@
       });
     });
 
-    async function muatRiwayatPerjalanan() {
+    // Filter Jenis Layanan Click
+    document.querySelectorAll(".filter-service-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeServiceFilter = btn.dataset.service;
+        document.querySelectorAll(".filter-service-btn").forEach((b) => {
+          b.className = b.dataset.service === activeServiceFilter
+            ? "filter-service-btn py-1.5 px-2 rounded-xl text-[11px] font-extrabold bg-[#14532D] text-white transition"
+            : "filter-service-btn py-1.5 px-2 rounded-xl text-[11px] font-bold text-zinc-600 hover:bg-zinc-100 transition";
+        });
+        renderDaftarRiwayat();
+      });
+    });
+
+    // 6. MUAT DATA RIWAYAT DARI BACKEND
+    async function muatRiwayatPerjalanan(showNotif = false) {
       const btn = document.getElementById("btnRefreshRiwayat");
       btn.disabled = true;
       btn.textContent = "⏳ Memuat...";
@@ -420,25 +739,31 @@
       btn.textContent = "🔄 Muat Ulang";
 
       if (res.success && res.data) {
+        let rawList = [];
         if (Array.isArray(res.data)) {
-          allOrders = res.data;
+          rawList = res.data;
         } else if (Array.isArray(res.data.orders)) {
-          allOrders = res.data.orders;
+          rawList = res.data.orders;
         } else if (Array.isArray(res.data.history)) {
-          allOrders = res.data.history;
-        } else {
-          allOrders = [];
+          rawList = res.data.history;
+        }
+        allOrders = rawList.map(normalisasiObjekOrder).filter(Boolean);
+        if (showNotif) {
+          showToast(`Berhasil memuat ${allOrders.length} riwayat pesanan.`, "success");
         }
       } else {
         allOrders = [];
+        if (showNotif || !res.success) {
+          showToast(res.message || "Gagal memuat riwayat pesanan.", "error");
+        }
       }
 
       renderDaftarRiwayat();
     }
 
-    document.getElementById("btnRefreshRiwayat").addEventListener("click", muatRiwayatPerjalanan);
+    document.getElementById("btnRefreshRiwayat").addEventListener("click", () => muatRiwayatPerjalanan(true));
 
-    muatRiwayatPerjalanan();
+    muatRiwayatPerjalanan(false);
   </script>
 </body>
 </html>
