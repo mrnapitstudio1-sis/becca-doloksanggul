@@ -1,5 +1,5 @@
 // Naikkan angka versi ini setiap kali Anda mengunggah pembaruan file ke server
-const CACHE_NAME = "becca-doloksanggul-v2.005";
+const CACHE_NAME = "becca-doloksanggul-v2.006";
 
 const STATIC_ASSETS = [
   "./",
