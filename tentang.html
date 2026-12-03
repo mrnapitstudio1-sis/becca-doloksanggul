@@ -8,11 +8,13 @@
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#14532D" />
   <link rel="icon" type="image/png" href="./icon.png" />
-  <link rel="apple-touch-icon" href="./icon.png" />
 
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    html {
+      font-size: 18px; /* Skala huruf naik 1 tingkat dari standar 16px */
+    }
     button, a {
       touch-action: manipulation;
     }
@@ -20,242 +22,135 @@
 </head>
 <body class="min-h-dvh bg-zinc-100 text-zinc-900 select-none pb-12">
 
-  <!-- HEADER STICKY -->
-  <header class="sticky top-0 z-[1000] bg-white/95 backdrop-blur-sm border-b border-zinc-200 shadow-sm">
+  <!-- HEADER AKSEN GORGOR BATAK -->
+  <header class="sticky top-0 z-[1000] bg-white border-b border-zinc-200 shadow-xs">
     <div class="h-1.5 w-full flex">
       <div class="w-1/3 bg-[#B91C1C]"></div>
       <div class="w-1/3 bg-[#18181B]"></div>
       <div class="w-1/3 bg-[#14532D]"></div>
     </div>
 
-    <div class="max-w-lg mx-auto px-3.5 py-2.5 flex items-center justify-between gap-2">
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <a id="btnKembaliTentang" href="./index.html"
+        <a href="./index.html"
            class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold shrink-0 transition">
           ← Kembali
         </a>
-        <div class="min-w-0">
-          <h1 class="text-sm font-extrabold text-zinc-900 truncate">Tentang Becca</h1>
-          <p class="text-[10.5px] text-zinc-500 truncate">Transportasi &amp; Kurir Lokal Doloksanggul</p>
-        </div>
+        <h1 class="text-sm font-extrabold text-zinc-900 truncate">Tentang Becca</h1>
       </div>
 
-      <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[#14532D] text-[10px] font-extrabold shrink-0">
-        v3.0 Multi-Armada
+      <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[#14532D] text-[11px] font-extrabold shrink-0">
+        Versi 3.0
       </span>
     </div>
   </header>
 
-  <main class="max-w-lg mx-auto px-3.5 pt-4 space-y-4">
+  <main class="max-w-md mx-auto px-4 py-4 space-y-4">
 
-    <!-- HERO PROFIL APLIKASI -->
-    <section class="bg-white rounded-3xl border border-zinc-200 p-5 shadow-sm text-center space-y-3">
+    <!-- IDENTITAS UTAMA APLIKASI -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-5 text-center space-y-2.5">
       <img src="./icon.png" alt="Logo Becca Doloksanggul"
            onerror="this.style.display='none'"
-           class="w-20 h-20 rounded-2xl mx-auto object-cover border-2 border-[#14532D] shadow-md" />
-
+           class="w-16 h-16 rounded-3xl object-cover border-2 border-[#14532D] mx-auto shadow-sm" />
       <div>
-        <span class="inline-block px-2.5 py-0.5 rounded-full bg-zinc-900 text-white text-[10px] font-extrabold tracking-wide uppercase">
-          Doloksanggul • Humbang Hasundutan
-        </span>
-        <h2 class="text-lg font-extrabold text-zinc-900 mt-1.5">BECCA DOLOKSANGGUL</h2>
-        <p class="text-xs text-zinc-600 leading-relaxed mt-1.5">
-          Platform pemesanan transportasi lokal, jasa titip belanja (Jastip), dan pengiriman barang berbasis digital yang menghubungkan warga Doloksanggul dengan mitra pengemudi lokal secara cepat, transparan, dan terpercaya.
-        </p>
+        <h2 class="text-base font-extrabold text-zinc-900">BECCA DOLOKSANGGUL</h2>
+        <p class="text-xs font-bold text-[#14532D] mt-0.5">Transportasi Lokal, Jastip &amp; Kurir Humbahas</p>
       </div>
-
-      <div class="pt-2 border-t border-zinc-100 grid grid-cols-3 gap-2 text-center">
-        <div class="p-2 rounded-xl bg-zinc-50">
-          <p class="text-sm font-extrabold text-[#14532D]">3 Armada</p>
-          <p class="text-[10px] text-zinc-500 font-semibold">Motor, Mesin &amp; Barang</p>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-50">
-          <p class="text-sm font-extrabold text-zinc-900">3 Layanan</p>
-          <p class="text-[10px] text-zinc-500 font-semibold">Ride, Jastip &amp; Kurir</p>
-        </div>
-        <div class="p-2 rounded-xl bg-zinc-50">
-          <p class="text-sm font-extrabold text-[#B91C1C]">Real-Time</p>
-          <p class="text-[10px] text-zinc-500 font-semibold">Peta &amp; Tarif Jelas</p>
-        </div>
-      </div>
+      <p class="text-xs text-zinc-600 leading-relaxed">
+        Aplikasi pemesanan transportasi lokal dan jasa titip belanja berbasis komunitas untuk memudahkan mobilitas warga serta meningkatkan pendapatan mitra pengemudi di Kota Doloksanggul dan sekitarnya.
+      </p>
     </section>
 
-    <!-- 1. PILIHAN 3 JENIS ANGKUTAN -->
-    <section class="bg-white rounded-3xl border border-zinc-200 p-4 shadow-sm space-y-3">
-      <div class="border-b border-zinc-100 pb-2">
-        <h3 class="text-sm font-extrabold text-zinc-900">1. Pilihan 3 Jenis Angkutan</h3>
-        <p class="text-[11px] text-zinc-500 mt-0.5">Sesuaikan armada dengan kebutuhan perjalanan maupun kapasitas muatan Anda.</p>
-      </div>
+    <!-- 3 PILIHAN ARMADA ANGKUTAN -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-3">
+      <h3 class="text-sm font-extrabold text-zinc-900">🚦 3 Jenis Armada Layanan</h3>
 
-      <div class="space-y-2.5">
-        <!-- Sepeda Motor -->
-        <div class="p-3.5 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white border border-zinc-200 flex items-center justify-center text-2xl shrink-0 shadow-xs">
-            🏍️
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h4 class="text-xs font-extrabold text-zinc-900">Sepeda Motor</h4>
-              <span class="px-2 py-0.5 rounded bg-zinc-200 text-zinc-800 text-[9.5px] font-bold">Cepat &amp; Ekonomis</span>
-            </div>
-            <p class="text-[11.5px] text-zinc-600 leading-relaxed mt-1">
-              Ideal untuk mobilitas individu (1 penumpang) yang membutuhkan waktu tempuh cepat, mengantar dokumen, makanan siap saji, atau paket berukuran ringkas.
+      <div class="space-y-2.5 text-xs">
+        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="text-xl shrink-0">🏍️</span>
+          <div>
+            <p class="font-extrabold text-zinc-900">Sepeda Motor</p>
+            <p class="text-zinc-600 leading-relaxed mt-0.5">
+              Cepat dan gesit untuk antar-jemput 1 penumpang maupun pengantaran paket kecil dan makanan.
             </p>
           </div>
         </div>
 
-        <!-- Becak Mesin -->
-        <div class="p-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-start gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white border border-emerald-200 flex items-center justify-center text-2xl shrink-0 shadow-xs">
-            🛺
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h4 class="text-xs font-extrabold text-[#14532D]">Becak Mesin</h4>
-              <span class="px-2 py-0.5 rounded bg-emerald-100 text-[#14532D] text-[9.5px] font-extrabold">Angkutan Khas Lokal</span>
-            </div>
-            <p class="text-[11.5px] text-zinc-700 leading-relaxed mt-1">
-              Transportasi ikonik Doloksanggul yang nyaman untuk 1 hingga 3 penumpang beserta tas belanjaan pasar, barang rumah tangga sedang, serta layanan Jastip harian.
+        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-3">
+          <span class="text-xl shrink-0">🛺</span>
+          <div>
+            <p class="font-extrabold text-[#14532D]">Becak Mesin (Khas Doloksanggul)</p>
+            <p class="text-zinc-700 leading-relaxed mt-0.5">
+              Nyaman dan terlindung dari cuaca untuk perjalanan keluarga, belanja pekan (onan), serta titip beli kebutuhan harian.
             </p>
           </div>
         </div>
 
-        <!-- Becak Barang -->
-        <div class="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 flex items-start gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-white border border-amber-200 flex items-center justify-center text-2xl shrink-0 shadow-xs">
-            🚛
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <h4 class="text-xs font-extrabold text-amber-950">Becak Barang</h4>
-              <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 text-[9.5px] font-extrabold">Kapasitas Kargo / Besar</span>
-            </div>
-            <p class="text-[11.5px] text-zinc-700 leading-relaxed mt-1">
-              Armada bak muatan khusus untuk mengangkut belanjaan grosir, karung hasil bumi/pertanian, tabung gas, bahan bangunan ringan, hingga pindahan barang dalam kota.
+        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-start gap-3">
+          <span class="text-xl shrink-0">🚛</span>
+          <div>
+            <p class="font-extrabold text-zinc-900">Becak Barang</p>
+            <p class="text-zinc-600 leading-relaxed mt-0.5">
+              Kapasitas bak luas khusus angkutan hasil pertanian, pupuk, bahan bangunan ringan, hingga pindahan barang rumah tangga.
             </p>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- 2. TIGA LAYANAN UTAMA -->
-    <section class="bg-white rounded-3xl border border-zinc-200 p-4 shadow-sm space-y-3">
-      <div class="border-b border-zinc-100 pb-2">
-        <h3 class="text-sm font-extrabold text-zinc-900">2. Tiga Layanan Utama</h3>
-        <p class="text-[11px] text-zinc-500 mt-0.5">Satu aplikasi untuk perjalanan, titip belanja, dan pengiriman barang.</p>
-      </div>
-
-      <div class="grid grid-cols-1 gap-2.5">
-        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200">
-          <p class="text-xs font-extrabold text-zinc-900">🙋 Antar Penumpang (RIDE)</p>
-          <p class="text-[11px] text-zinc-600 mt-1 leading-relaxed">
-            Pesan penjemputan langsung dari titik lokasi Anda menuju tujuan mana pun di Doloksanggul dan sekitarnya dengan pilihan Sepeda Motor atau Becak Mesin.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200">
-          <p class="text-xs font-extrabold text-zinc-900">🛍️ Jastip Belanja (JASTIP)</p>
-          <p class="text-[11px] text-zinc-600 mt-1 leading-relaxed">
-            Titip beli makanan, kebutuhan dapur, atau barang di pasar/toko. Mitra driver akan membelanjakan pesanan Anda dan mengunggah foto bukti struk belanja secara transparan.
-          </p>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200">
-          <p class="text-xs font-extrabold text-zinc-900">📦 Kirim Paket / Kurir (KURIR)</p>
-          <p class="text-[11px] text-zinc-600 mt-1 leading-relaxed">
-            Kirim paket, dokumen, maupun muatan usaha antar-alamat. Pilih Sepeda Motor untuk paket kecil, Becak Mesin untuk paket sedang, atau Becak Barang untuk muatan kargo besar.
-          </p>
-        </div>
-      </div>
+    <!-- CARA PENGGUNAAN SINGKAT -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2.5">
+      <h3 class="text-sm font-extrabold text-zinc-900">📌 Cara Memesan</h3>
+      <ol class="list-decimal list-inside space-y-2 text-xs text-zinc-700 leading-relaxed">
+        <li><b>Masuk atau Daftar Akun</b> sebagai Penumpang menggunakan nomor WhatsApp aktif.</li>
+        <li>Pilih jenis layanan (<b>Antar Penumpang</b> atau <b>Jastip / Kirim Barang</b>) serta armada yang dibutuhkan.</li>
+        <li>Tentukan <b>Titik Jemput</b> dan <b>Titik Tujuan</b> pada peta untuk melihat perkiraan jarak dan ongkos transparan.</li>
+        <li>Tekan <b>Pesan Sekarang</b> dan tunggu Mitra Driver terdekat menerima pesanan Anda.</li>
+      </ol>
     </section>
 
-    <!-- 3. SISTEM TARIF & PEMBAYARAN -->
-    <section class="bg-white rounded-3xl border border-zinc-200 p-4 shadow-sm space-y-3">
-      <div class="border-b border-zinc-100 pb-2">
-        <h3 class="text-sm font-extrabold text-zinc-900">3. Sistem Tarif &amp; Metode Pembayaran</h3>
-      </div>
-
-      <div class="space-y-2.5 text-xs text-zinc-700 leading-relaxed">
-        <div class="p-3 rounded-2xl bg-emerald-50/70 border border-emerald-200">
-          <p class="font-extrabold text-[#14532D]">📐 Perhitungan Ongkos Otomatis &amp; Transparan</p>
-          <p class="text-[11px] mt-1">
-            Ongkos perjalanan dihitung secara otomatis berdasarkan jarak rute pada peta menggunakan formula <b>Tarif Dasar (0 – 1 km pertama) + Tarif per KM Berikutnya</b> yang disesuaikan khusus untuk setiap jenis angkutan (Motor, Becak Mesin, dan Becak Barang).
-          </p>
-        </div>
-
-        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200">
-          <p class="font-extrabold text-zinc-900">💳 Pembayaran Tunai &amp; Saldo Credit</p>
-          <p class="text-[11px] mt-1">
-            Pengguna dapat membayar ongkos secara <b>Tunai</b> langsung kepada mitra saat tiba, maupun menggunakan <b>Saldo Credit</b> non-tunai di dalam aplikasi. Mitra driver dapat mencairkan (Cashout) saldo pendapatannya ke rekening bank atau dompet digital (DANA).
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4. KEAMANAN & STANDAR MITRA -->
-    <section class="bg-white rounded-3xl border border-zinc-200 p-4 shadow-sm space-y-3">
-      <div class="border-b border-zinc-100 pb-2">
-        <h3 class="text-sm font-extrabold text-zinc-900">4. Keamanan &amp; Verifikasi Mitra</h3>
-      </div>
-
-      <ul class="space-y-2 text-[11.5px] text-zinc-700">
-        <li class="flex items-start gap-2">
-          <span class="text-[#14532D] font-extrabold">✓</span>
-          <span><b>Verifikasi Dokumen Fisik:</b> Setiap mitra pengemudi wajib melampirkan foto profil asli, KTP, serta foto fisik armada beserta nomor plat kendaraan yang diverifikasi oleh Admin.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="text-[#14532D] font-extrabold">✓</span>
-          <span><b>Pencocokan Armada Tepat Sasaran:</b> Pesanan hanya diteruskan kepada mitra aktif yang memiliki jenis kendaraan sesuai pilihan pemesan.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="text-[#14532D] font-extrabold">✓</span>
-          <span><b>Komunikasi &amp; Penilaian Terbuka:</b> Penumpang dan mitra dapat saling menghubungi langsung melalui WhatsApp/telepon dari kartu pesanan aktif serta memberikan rating ulasan setelah perjalanan selesai.</span>
-        </li>
-        <li class="flex items-start gap-2">
-          <span class="text-[#14532D] font-extrabold">✓</span>
-          <span><b>Ringan &amp; Bisa Dipasang di HP (PWA):</b> Dapat ditambahkan langsung ke layar utama ponsel Android maupun iOS tanpa memakan ruang penyimpanan besar.</span>
-        </li>
+    <!-- KETENTUAN & KEAMANAN -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2">
+      <h3 class="text-sm font-extrabold text-zinc-900">🛡️ Ketentuan Layanan</h3>
+      <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-600 leading-relaxed">
+        <li>Seluruh Mitra Driver wajib melewati verifikasi KTP dan foto fisik armada oleh Admin sebelum beroperasi.</li>
+        <li>Pembayaran mendukung <b>Tunai (Cash)</b> langsung ke mitra atau non-tunai melalui <b>Saldo Credit</b>.</li>
+        <li>Untuk layanan <b>Jastip Belanja</b>, pastikan nominal belanja telah disepakati bersama mitra melalui chat/telepon.</li>
       </ul>
     </section>
 
-    <!-- 5. INFORMASI PENGEMBANG -->
-    <section class="bg-zinc-900 text-white rounded-3xl p-4 shadow-sm space-y-2 text-center">
-      <p class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Dikembangkan Oleh</p>
-      <h4 class="text-sm font-extrabold text-white">Mr. Napit Studio</h4>
-      <p class="text-[11px] text-zinc-300 leading-relaxed">
-        Doloksanggul, Kabupaten Humbang Hasundutan<br />
-        Provinsi Sumatera Utara, Indonesia
+    <!-- PUSAT BANTUAN ADMIN -->
+    <section class="bg-zinc-900 text-white rounded-3xl p-4 space-y-2.5 shadow-md">
+      <h3 class="text-sm font-extrabold text-emerald-400">📞 Pusat Bantuan &amp; Pengaduan</h3>
+      <p id="txtInfoAdminTentang" class="text-xs text-zinc-300 leading-relaxed">
+        Butuh bantuan verifikasi akun Mitra Driver, kendala Top Up Saldo Credit, atau pengaduan perjalanan di wilayah Doloksanggul? Hubungi Admin kami.
       </p>
-      <p class="text-[10px] text-zinc-400 pt-2 border-t border-zinc-800">
-        © 2026 Becca Doloksanggul. Seluruh hak cipta dilindungi.
-      </p>
+      <a id="linkWaAdminTentang" href="https://wa.me/6281200000000" target="_blank"
+         class="block w-full text-center py-3 rounded-2xl bg-[#14532D] hover:bg-emerald-800 text-white text-xs font-extrabold transition">
+        💬 Hubungi Admin via WhatsApp
+      </a>
     </section>
 
   </main>
 
+  <footer class="max-w-md mx-auto px-4 pt-2 text-center text-xs text-zinc-500">
+    <p>© 2026 Becca Doloksanggul • Kabupaten Humbang Hasundutan</p>
+  </footer>
+
+  <script src="./js/api.js"></script>
   <script>
-    // Arahkan tombol Kembali sesuai sesi login yang aktif
-    (function setupSmartBackLink() {
+    (async function muatInfoAdmin() {
       try {
-        const raw = localStorage.getItem("becca_user");
-        if (!raw) return;
-        const user = JSON.parse(raw);
-        if (!user || !user.userId) return;
-
-        const role = String(user.role || "").toUpperCase();
-        const btn = document.getElementById("btnKembaliTentang");
-        if (!btn) return;
-
-        if (role === "DRIVER") {
-          btn.href = "./driver.html";
-        } else if (role === "ADMIN") {
-          btn.href = "./admin.html";
-        } else {
-          btn.href = "./pelanggan.html";
+        const res = await callBeccaApi("get_tarif", {});
+        if (res && res.success && res.data) {
+          if (res.data.waAdmin) {
+            const hpClean = String(res.data.waAdmin).replace(/[^0-9]/g, "");
+            const hpWa = hpClean.startsWith("0") ? "62" + hpClean.substring(1) : hpClean;
+            document.getElementById("linkWaAdminTentang").href =
+              `https://wa.me/${hpWa}?text=${encodeURIComponent("Horas Admin Becca Doloksanggul, saya butuh bantuan terkait aplikasi.")}`;
+          }
         }
-      } catch (e) {
-        // Tetap gunakan default ./index.html
-      }
+      } catch (e) {}
     })();
   </script>
 </body>
