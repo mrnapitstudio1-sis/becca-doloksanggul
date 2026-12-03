@@ -9,6 +9,7 @@ const CORE_ASSETS = [
   "./riwayat.html",
   "./js/api.js",
   "./manifest.json",
+  "./tentang.html",
   "./icon.png"
 ];
 
