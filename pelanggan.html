@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pesan Becca - Ride, Jastip &amp; Kurir Doloksanggul</title>
+  <title>Pesan Becca - Ojek, Becak, Jastip &amp; Kurir Doloksanggul</title>
 
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#14532D" />
@@ -62,10 +62,10 @@
       max-height: 116px;
     }
     #bottomSheetContainer.sheet-half {
-      max-height: 46dvh;
+      max-height: 49dvh;
     }
     #bottomSheetContainer.sheet-full {
-      max-height: 76dvh;
+      max-height: 78dvh;
     }
     #bottomSheetContainer.sheet-mini #sheetScrollBody {
       overflow: hidden;
@@ -149,7 +149,7 @@
 
   <!-- PANEL BAWAH BERLAPIS (3 TINGKAT: MINI / HALF / FULL) -->
   <div class="fixed bottom-3 left-3 right-3 z-[1000] max-w-lg mx-auto flex flex-col items-end pointer-events-none">
-    <!-- Tombol Lokasi GPS Saya (Mengambang tepat di atas Sheet) -->
+    <!-- Tombol Lokasi GPS Saya -->
     <button type="button" id="btnGpsSaya" title="Lokasi GPS Saya"
             class="pointer-events-auto mb-2 bg-[#18181B] hover:bg-zinc-800 active:scale-95 text-white p-2.5 rounded-full shadow-lg border border-white/20 transition">
       <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -189,11 +189,11 @@
           </div>
         </div>
 
-        <!-- PILIHAN JENIS LAYANAN (TETAP TERLIHAT WALAU PANEL DIKECILKAN) -->
+        <!-- PILIHAN JENIS LAYANAN -->
         <div id="barServiceTabs" class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
           <button type="button" data-service="RIDE"
                   class="btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-extrabold bg-[#14532D] text-white shadow-sm transition">
-            🛺 Naik Becak
+            🛵 Penumpang
           </button>
           <button type="button" data-service="JASTIP"
                   class="btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-zinc-600 hover:text-zinc-900 transition">
@@ -208,8 +208,45 @@
 
       <!-- LAPISAN ISI SCROLL INTERNAL -->
       <div id="sheetScrollBody" class="p-3.5 overflow-y-auto overscroll-contain flex-1">
-        <!-- PANEL 1: FORM PEMESANAN MULTI-LAYANAN -->
+        <!-- PANEL 1: FORM PEMESANAN MULTI-LAYANAN & MULTI-ANGKUTAN -->
         <div id="panelFormOrder" class="space-y-2.5">
+
+          <!-- PILIHAN JENIS ANGKUTAN (SEPEDA MOTOR / BECAK MESIN / BECAK BARANG) -->
+          <div class="space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="text-[10.5px] font-extrabold text-zinc-700 uppercase tracking-wide">Pilih Jenis Angkutan:</span>
+              <span id="tvInfoKapasitasAngkutan" class="text-[10px] font-semibold text-zinc-500">1–3 Penumpang • Nyaman</span>
+            </div>
+            <div id="gridPilihAngkutan" class="grid grid-cols-2 gap-1.5">
+              <button type="button" data-angkutan="Sepeda Motor"
+                      class="btn-angkutan-opt p-2 rounded-xl border border-zinc-300 bg-white text-left transition flex flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-zinc-900">🏍️ Motor</span>
+                  <span id="lblTarifDasarMotor" class="text-[10px] font-bold text-zinc-500">Mulai Rp 4rb</span>
+                </div>
+                <span class="text-[10px] text-zinc-500 mt-0.5">Cepat &amp; Ekonomis</span>
+              </button>
+
+              <button type="button" data-angkutan="Becak Mesin"
+                      class="btn-angkutan-opt p-2 rounded-xl border-2 border-[#14532D] bg-emerald-50/70 text-left transition flex flex-col justify-between shadow-sm">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-[#14532D]">🛺 Becak Mesin</span>
+                  <span id="lblTarifDasarMesin" class="text-[10px] font-extrabold text-[#14532D]">Mulai Rp 5rb</span>
+                </div>
+                <span class="text-[10px] text-zinc-600 mt-0.5">1–3 Org / Belanjaan</span>
+              </button>
+
+              <button type="button" id="btnOptBecakBarang" data-angkutan="Becak Barang"
+                      class="hidden btn-angkutan-opt p-2 rounded-xl border border-zinc-300 bg-white text-left transition flex-col justify-between">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold text-zinc-900">🚛 Becak Barang</span>
+                  <span id="lblTarifDasarBarang" class="text-[10px] font-bold text-zinc-500">Mulai Rp 10rb</span>
+                </div>
+                <span class="text-[10px] text-zinc-500 mt-0.5">Muatan Besar / Berat</span>
+              </button>
+            </div>
+          </div>
+
           <!-- Mode Pilih Titik di Peta + Tombol Bidik Peta -->
           <div class="grid grid-cols-3 gap-1.5 bg-zinc-100 p-1 rounded-xl">
             <button type="button" id="btnModeJemput"
@@ -296,7 +333,7 @@
             </div>
           </div>
 
-          <!-- PILIHAN METODE PEMBAYARAN (UNTUK SEMUA LAYANAN) -->
+          <!-- PILIHAN METODE PEMBAYARAN -->
           <div class="p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2">
             <label for="selMetodeBayar" class="text-[11px] font-extrabold text-zinc-800 shrink-0">
               💳 Metode Bayar:
@@ -313,7 +350,9 @@
           <div id="boxEstimasiTarif" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
             <div class="flex items-center justify-between">
               <div>
-                <p class="text-[11px] text-[#14532D] font-semibold">Ongkos Becak (<span id="tvEstimasiJarak">0.0 km</span>)</p>
+                <p class="text-[11px] text-[#14532D] font-semibold">
+                  Ongkos <span id="tvEstimasiAngkutan">Becak Mesin</span> (<span id="tvEstimasiJarak">0.0 km</span>)
+                </p>
                 <p id="tvSubEstimasiBarang" class="hidden text-[11px] text-amber-800 font-semibold">+ Estimasi Belanja: Rp 0</p>
               </div>
               <div class="text-right">
@@ -325,7 +364,7 @@
 
           <button type="button" id="btnPesanBecca"
                   class="w-full bg-[#B91C1C] hover:bg-red-800 active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
-            PESAN BECCA SEKARANG
+            PESAN BECAK MESIN SEKARANG
           </button>
         </div>
 
@@ -369,8 +408,8 @@
                  class="w-11 h-11 rounded-full object-cover border-2 border-[#14532D] shrink-0 shadow-sm bg-white" />
             <div class="min-w-0 flex-1">
               <p id="tvTrackingDriverNama" class="text-sm font-extrabold text-zinc-900 truncate">Nama Driver</p>
-              <p id="tvTrackingDriverPlat" class="text-xs font-bold text-[#14532D] truncate">BB 1234 XX • ★ 5.0</p>
-              <p class="text-[10px] text-zinc-600">Ketuk ikon 🛺 di peta untuk melihat foto driver</p>
+              <p id="tvTrackingDriverPlat" class="text-xs font-bold text-[#14532D] truncate">BB 1234 XX • Becak Mesin • ★ 5.0</p>
+              <p class="text-[10px] text-zinc-600">Ketuk ikon armada di peta untuk melihat foto driver</p>
             </div>
             <a id="btnChatDriverWa" href="#" target="_blank" rel="noopener noreferrer"
                class="bg-[#14532D] hover:bg-[#0F3D21] text-white font-bold px-3 py-2 rounded-xl text-xs shrink-0 shadow">
@@ -378,7 +417,7 @@
             </a>
           </div>
 
-          <!-- Kotak Info Rekening / E-Wallet Driver (Jika metode TRANSFER_DRIVER) -->
+          <!-- Kotak Info Rekening / E-Wallet Driver -->
           <div id="boxTrackingTransferDriver" class="hidden p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs space-y-1">
             <p class="font-extrabold text-sky-900">📲 Tujuan Transfer / QRIS Mitra Driver:</p>
             <p id="tvTrackingDriverPaymentInfo" class="font-bold text-zinc-900 select-text">-</p>
@@ -664,6 +703,27 @@
       return "Rp " + Math.round(parseNumericValue(val)).toLocaleString("id-ID");
     }
 
+    function formatSingkatRb(val) {
+      const n = Math.round(parseNumericValue(val));
+      if (n >= 1000 && n % 1000 === 0) return `Rp ${n / 1000}rb`;
+      return formatRupiahSafe(n);
+    }
+
+    function normalisasiJenisAngkutan(raw) {
+      const s = String(raw || "").trim().toUpperCase();
+      if (!s) return "Becak Mesin";
+      if (s.indexOf("MOTOR") !== -1) return "Sepeda Motor";
+      if (s.indexOf("BARANG") !== -1) return "Becak Barang";
+      return "Becak Mesin";
+    }
+
+    function getEmojiAngkutan(jenis) {
+      const j = normalisasiJenisAngkutan(jenis);
+      if (j === "Sepeda Motor") return "🏍️";
+      if (j === "Becak Barang") return "🚛";
+      return "🛺";
+    }
+
     function formatDirectDrivePhoto(url, size = "w400") {
       const str = String(url || "").trim();
       if (!str) return DEFAULT_AVATAR_SVG;
@@ -692,11 +752,15 @@
     function normalisasiObjekOrder(raw) {
       if (!raw || typeof raw !== "object") return null;
       const isRatedRaw = ambilNilaiKolom(raw, ["isRated", "rated", "sudahRating"]).toLowerCase();
+      const jenisAngkutanNorm = normalisasiJenisAngkutan(
+        ambilNilaiKolom(raw, ["jenisAngkutan", "jenisBecak", "kendaraan"])
+      );
       return {
         ...raw,
         orderId: ambilNilaiKolom(raw, ["orderId", "idOrder", "id"]),
         statusOrder: (ambilNilaiKolom(raw, ["statusOrder", "status"]) || "SEARCHING").toUpperCase(),
         jenisLayanan: (ambilNilaiKolom(raw, ["jenisLayanan", "layanan", "serviceType"]) || "RIDE").toUpperCase(),
+        jenisAngkutan: jenisAngkutanNorm,
         detailPesanan: ambilNilaiKolom(raw, ["detailPesanan", "rincianPesanan", "catatanBelanja"]),
         estimasiHargaBarang: parseNumericValue(ambilNilaiKolom(raw, ["estimasiHargaBarang", "estimasiBelanja"]) || 0),
         hargaBarangAktual: parseNumericValue(ambilNilaiKolom(raw, ["hargaBarangAktual", "hargaBelanjaAktual"]) || 0),
@@ -716,7 +780,7 @@
         driverFotoUrl: ambilNilaiKolom(raw, ["driverFotoUrl", "fotoDriverUrl", "fotoProfilUrl"]),
         driverInfoPembayaran: ambilNilaiKolom(raw, ["driverInfoPembayaran", "infoPembayaran"]),
         platBecak: ambilNilaiKolom(raw, ["platBecak", "noPlat", "plat"]) || "-",
-        jenisBecak: ambilNilaiKolom(raw, ["jenisBecak", "kendaraan", "jenis"]) || "Becak Mesin",
+        jenisBecak: jenisAngkutanNorm,
         driverRating: Number(ambilNilaiKolom(raw, ["driverRating", "ratingAvg", "rating"]) || 5.0) || 5.0,
         driverLat: Number(ambilNilaiKolom(raw, ["driverLat", "latDriver"]) || 0) || 0,
         driverLng: Number(ambilNilaiKolom(raw, ["driverLng", "lngDriver"]) || 0) || 0,
@@ -819,12 +883,17 @@
     }
 
     const iconTujuan = createPinIcon("#B91C1C", "🏁");
-    const iconDriver = createPinIcon("#14532D", "🛺");
 
-    let tarifDasar = 5000;
-    let tarifPerKm = 3000;
+    // Skema Tarif Terpisah per Jenis Angkutan (Disinkronkan dengan get_tarif)
+    let tarifAngkutanMap = {
+      "Sepeda Motor": { tarifDasar: 4000, tarifPerKm: 2000 },
+      "Becak Mesin": { tarifDasar: 5000, tarifPerKm: 3000 },
+      "Becak Barang": { tarifDasar: 10000, tarifPerKm: 5000 }
+    };
+
     let mapPinMode = "JEMPUT";
     let currentServiceType = "RIDE"; // RIDE | JASTIP | KURIR
+    let currentAngkutan = "Becak Mesin"; // Sepeda Motor | Becak Mesin | Becak Barang
 
     let jemputLat = centerLat;
     let jemputLng = centerLng;
@@ -837,6 +906,7 @@
     let markerJemput = null;
     let markerTujuan = null;
     let markerDriver = null;
+    let lastDriverEmoji = "";
     let routeLayer = null;
     let lastJemputPinService = "";
     let lastActiveRouteKey = "";
@@ -857,7 +927,7 @@
     let isCrosshairPickerActive = false;
 
     function getVisibleMapPaddingBottom() {
-      const h = bottomSheetEl ? bottomSheetEl.offsetHeight : 280;
+      const h = bottomSheetEl ? bottomSheetEl.offsetHeight : 300;
       return Math.min(Math.max(h + 24, 140), Math.round(window.innerHeight * 0.78));
     }
 
@@ -900,7 +970,7 @@
       setBottomSheetState(currentSheetState === "full" ? "half" : "full");
     });
 
-    // Klik & Gesture Geser Jari (Touch Swipe) pada Drag Handle
+    // Gesture Geser Jari (Touch Swipe) pada Drag Handle
     const sheetDragHandle = document.getElementById("sheetDragHandle");
     let touchStartY = 0;
     let touchMoved = false;
@@ -925,11 +995,9 @@
       const deltaY = endY - touchStartY;
 
       if (deltaY < -28) {
-        // Geser ke atas -> perbesar lapisan
         if (currentSheetState === "mini") setBottomSheetState("half");
         else if (currentSheetState === "half") setBottomSheetState("full");
       } else if (deltaY > 28) {
-        // Geser ke bawah -> perkecil lapisan agar peta terbuka
         if (currentSheetState === "full") setBottomSheetState("half");
         else if (currentSheetState === "half") setBottomSheetState("mini");
       }
@@ -1014,7 +1082,71 @@
       }
     });
 
-    // 5. SWITCHER MODE LAYANAN (RIDE / JASTIP / KURIR) & SUMBER DANA JASTIP
+    // 5. KONTROL PILIHAN JENIS ANGKUTAN & MODE LAYANAN
+    function updateLabelTarifDasarAngkutanUI() {
+      document.getElementById("lblTarifDasarMotor").textContent =
+        `Mulai ${formatSingkatRb(tarifAngkutanMap["Sepeda Motor"].tarifDasar)}`;
+      document.getElementById("lblTarifDasarMesin").textContent =
+        `Mulai ${formatSingkatRb(tarifAngkutanMap["Becak Mesin"].tarifDasar)}`;
+      document.getElementById("lblTarifDasarBarang").textContent =
+        `Mulai ${formatSingkatRb(tarifAngkutanMap["Becak Barang"].tarifDasar)}`;
+    }
+
+    function updateTombolSubmitLabel() {
+      const btnSubmit = document.getElementById("btnPesanBecca");
+      const namaUpper = currentAngkutan.toUpperCase();
+      if (currentServiceType === "JASTIP") {
+        btnSubmit.textContent = `PESAN JASTIP (${namaUpper})`;
+      } else if (currentServiceType === "KURIR") {
+        btnSubmit.textContent = `KIRIM PAKET (${namaUpper})`;
+      } else {
+        btnSubmit.textContent = `PESAN ${namaUpper} SEKARANG`;
+      }
+    }
+
+    function setJenisAngkutan(jenis) {
+      let target = normalisasiJenisAngkutan(jenis);
+      // Cegah Becak Barang dipilih pada mode Penumpang (RIDE)
+      if (currentServiceType === "RIDE" && target === "Becak Barang") {
+        target = "Becak Mesin";
+      }
+      currentAngkutan = target;
+
+      const infoKapasitas = document.getElementById("tvInfoKapasitasAngkutan");
+      if (target === "Sepeda Motor") {
+        infoKapasitas.textContent = "1 Penumpang / Paket Kecil • Hemat";
+      } else if (target === "Becak Barang") {
+        infoKapasitas.textContent = "Bak Terbuka • Muatan Berat / Besar";
+      } else {
+        infoKapasitas.textContent = "1–3 Penumpang / Belanjaan • Nyaman";
+      }
+
+      document.querySelectorAll(".btn-angkutan-opt").forEach((btn) => {
+        const isSelected = btn.dataset.angkutan === target;
+        const baseHidden = btn.classList.contains("hidden") ? "hidden " : "flex ";
+        if (isSelected) {
+          btn.className = `${baseHidden}btn-angkutan-opt p-2 rounded-xl border-2 border-[#14532D] bg-emerald-50/80 text-left transition flex-col justify-between shadow-sm`;
+        } else {
+          btn.className = `${baseHidden}btn-angkutan-opt p-2 rounded-xl border border-zinc-300 bg-white hover:border-zinc-400 text-left transition flex-col justify-between`;
+        }
+      });
+
+      updateTombolSubmitLabel();
+
+      // Jika rute sudah dihitung, langsung hitung ulang ongkos sesuai armada baru
+      if (jemputLat && tujuanLat && estimasiJarakKm > 0) {
+        const ulang = kalkulasiOngkosDariJarak(estimasiJarakKm);
+        estimasiTarifTotal = ulang.total;
+        updateRingkasanEstimasiUI();
+      }
+    }
+
+    document.querySelectorAll(".btn-angkutan-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setJenisAngkutan(btn.dataset.angkutan);
+      });
+    });
+
     function getNominalEstimasiBelanjaAktif() {
       if (currentServiceType !== "JASTIP") return 0;
       const sumber = document.getElementById("selSumberDanaJastip").value;
@@ -1026,7 +1158,6 @@
       const prevService = currentServiceType;
       currentServiceType = serviceType;
 
-      // Pastikan panel berada pada lapis setengah layar agar peta tetap terlihat
       if (currentSheetState === "full") {
         setBottomSheetState("half");
       }
@@ -1038,19 +1169,30 @@
           : "btn-service-tab py-1.5 px-1.5 rounded-lg text-[11px] font-bold text-zinc-600 hover:text-zinc-900 transition";
       });
 
+      const gridAngkutan = document.getElementById("gridPilihAngkutan");
+      const btnBarang = document.getElementById("btnOptBecakBarang");
       const boxExtra = document.getElementById("boxFormJastipKurir");
       const wrapEst = document.getElementById("wrapEstimasiBarang");
-      const btnSubmit = document.getElementById("btnPesanBecca");
 
       if (serviceType === "RIDE") {
+        gridAngkutan.className = "grid grid-cols-2 gap-1.5";
+        btnBarang.classList.add("hidden");
+        btnBarang.classList.remove("flex");
+        if (currentAngkutan === "Becak Barang") {
+          currentAngkutan = "Becak Mesin";
+        }
+
         document.getElementById("tvJudulLayanan").textContent = "Mau ke mana hari ini?";
         document.getElementById("btnModeJemput").textContent = "🙋 Pin Jemput";
         document.getElementById("btnModeTujuan").textContent = "🏁 Pin Tujuan";
         document.getElementById("etJemputAlamat").placeholder = "Titik penjemputan penumpang...";
         document.getElementById("etTujuanAlamat").placeholder = "Ketik tujuan di Doloksanggul...";
         boxExtra.classList.add("hidden");
-        btnSubmit.textContent = "PESAN BECCA SEKARANG";
       } else if (serviceType === "JASTIP") {
+        gridAngkutan.className = "grid grid-cols-3 gap-1.5";
+        btnBarang.classList.remove("hidden");
+        btnBarang.classList.add("flex");
+
         document.getElementById("tvJudulLayanan").textContent = "Titip beli makanan / belanja apa?";
         document.getElementById("btnModeJemput").textContent = "🛍️ Pin Toko";
         document.getElementById("btnModeTujuan").textContent = "🏠 Pin Antar";
@@ -1060,9 +1202,7 @@
         document.getElementById("etDetailPesanan").placeholder = "Contoh: 2 Nasi Goreng Spesial + 1 Es Teh di Kedai Simpang Empat...";
         boxExtra.classList.remove("hidden");
         wrapEst.classList.remove("hidden");
-        btnSubmit.textContent = "PESAN JASTIP BELANJA";
 
-        // Pindahkan titik GPS awal pengguna menjadi alamat tujuan antar jika sebelumnya di mode RIDE
         if (prevService === "RIDE" && !tujuanLat && jemputLat && document.getElementById("etJemputAlamat").value.trim()) {
           const alamatSaya = document.getElementById("etJemputAlamat").value.trim();
           document.getElementById("etTujuanAlamat").value = alamatSaya;
@@ -1074,17 +1214,22 @@
           setMapPinMode("JEMPUT");
         }
       } else {
-        document.getElementById("tvJudulLayanan").textContent = "Kirim paket / dokumen ke mana?";
+        gridAngkutan.className = "grid grid-cols-3 gap-1.5";
+        btnBarang.classList.remove("hidden");
+        btnBarang.classList.add("flex");
+
+        document.getElementById("tvJudulLayanan").textContent = "Kirim paket / barang ke mana?";
         document.getElementById("btnModeJemput").textContent = "📦 Pin Ambil";
         document.getElementById("btnModeTujuan").textContent = "🏁 Pin Terima";
-        document.getElementById("etJemputAlamat").placeholder = "Lokasi pengambilan paket...";
-        document.getElementById("etTujuanAlamat").placeholder = "Alamat tujuan penerima paket...";
-        document.getElementById("lblDetailPesanan").textContent = "Deskripsi Isi Paket / Dokumen *";
-        document.getElementById("etDetailPesanan").placeholder = "Contoh: 1 dus kue / amplop berkas (jangan dibanting)...";
+        document.getElementById("etJemputAlamat").placeholder = "Lokasi pengambilan paket / barang...";
+        document.getElementById("etTujuanAlamat").placeholder = "Alamat tujuan penerima barang...";
+        document.getElementById("lblDetailPesanan").textContent = "Deskripsi Isi Paket / Muatan *";
+        document.getElementById("etDetailPesanan").placeholder = "Contoh: 2 karung pupuk / 1 dus barang pecah belah...";
         boxExtra.classList.remove("hidden");
         wrapEst.classList.add("hidden");
-        btnSubmit.textContent = "KIRIM PAKET DENGAN BECCA";
       }
+
+      setJenisAngkutan(currentAngkutan);
 
       if (markerJemput && jemputLat && jemputLng) {
         setMarkerJemput(jemputLat, jemputLng, document.getElementById("etJemputAlamat").value, serviceType);
@@ -1117,6 +1262,7 @@
       const sumberJastip = document.getElementById("selSumberDanaJastip").value;
       const metode = document.getElementById("selMetodeBayar").value;
 
+      document.getElementById("tvEstimasiAngkutan").textContent = currentAngkutan;
       document.getElementById("tvEstimasiJarak").textContent = `${estimasiJarakKm.toFixed(1)} km`;
       document.getElementById("tvEstimasiHarga").textContent = formatRupiahSafe(estimasiTarifTotal);
 
@@ -1378,7 +1524,6 @@
         ? (currentServiceType === "JASTIP" ? "Ketuk peta atas / Bidik Peta untuk Pin Toko" : "Ketuk peta atas / Bidik Peta untuk titik jemput")
         : "Ketuk peta atas / Bidik Peta untuk titik antar";
 
-      // Jika panel sedang penuh, turunkan otomatis ke setengah agar peta terlihat saat memilih pin
       if (currentSheetState === "full") {
         setBottomSheetState("half");
       }
@@ -1585,10 +1730,12 @@
       return R * (2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
     }
 
-    function kalkulasiOngkosDariJarak(jarakKm) {
+    function kalkulasiOngkosDariJarak(jarakKm, jenisOverride = null) {
+      const jenis = normalisasiJenisAngkutan(jenisOverride || currentAngkutan);
+      const skema = tarifAngkutanMap[jenis] || tarifAngkutanMap["Becak Mesin"];
       const dist = Math.max(0.2, Math.round(jarakKm * 10) / 10);
-      const rawTarif = dist <= 1 ? tarifDasar : tarifDasar + (dist - 1) * tarifPerKm;
-      const total = Math.max(tarifDasar, Math.round(rawTarif / 500) * 500);
+      const rawTarif = dist <= 1 ? skema.tarifDasar : skema.tarifDasar + (dist - 1) * skema.tarifPerKm;
+      const total = Math.max(skema.tarifDasar, Math.round(rawTarif / 500) * 500);
       return { dist, total };
     }
 
@@ -1668,11 +1815,16 @@
         return;
       }
 
+      if (currentAngkutan === "Becak Barang" && currentServiceType === "RIDE") {
+        showToast("Becak Barang khusus untuk Kirim Paket atau Jastip muatan besar.", "error");
+        return;
+      }
+
       if ((currentServiceType === "JASTIP" || currentServiceType === "KURIR") && !detailPesanan) {
         showToast(
           currentServiceType === "JASTIP"
             ? "Silakan isi daftar barang atau makanan yang dititipkan."
-            : "Silakan isi deskripsi paket yang akan dikirim.",
+            : "Silakan isi deskripsi paket/muatan yang akan dikirim.",
           "error"
         );
         return;
@@ -1687,7 +1839,8 @@
         return;
       }
 
-      if (!estimasiTarifTotal || estimasiTarifTotal < tarifDasar) {
+      const skemaAktif = tarifAngkutanMap[currentAngkutan] || tarifAngkutanMap["Becak Mesin"];
+      if (!estimasiTarifTotal || estimasiTarifTotal < skemaAktif.tarifDasar) {
         await hitungRuteDanTarif();
       }
 
@@ -1702,7 +1855,7 @@
 
       const btn = document.getElementById("btnPesanBecca");
       btn.disabled = true;
-      btn.textContent = "Membuat pesanan...";
+      btn.textContent = `Memesan ${currentAngkutan}...`;
 
       const res = await callBeccaApi("create_order", {
         pelangganId: currentUser ? currentUser.userId : "",
@@ -1715,6 +1868,7 @@
         jarakKm: estimasiJarakKm,
         tarifTotal: estimasiTarifTotal,
         jenisLayanan: currentServiceType,
+        jenisAngkutan: currentAngkutan,
         detailPesanan: detailPesanan,
         estimasiHargaBarang: estimasiBarang,
         infoPenerima: infoPenerima,
@@ -1722,13 +1876,13 @@
       });
 
       btn.disabled = false;
-      setServiceType(currentServiceType);
+      updateTombolSubmitLabel();
 
       if (res.success && res.data && (res.data.orderId || res.data.id)) {
         activeOrderId = res.data.orderId || res.data.id;
         hasFittedActiveOrderBounds = false;
         tutupCrosshairPinPicker();
-        showToast("Pesanan dibuat! Mencari mitra driver terdekat...", "success");
+        showToast(`Pesanan ${currentAngkutan} dibuat! Mencari mitra terdekat...`, "success");
         mulaiPantauOrder();
       } else {
         showToast(res.message || "Gagal membuat pesanan.", "error");
@@ -1792,6 +1946,8 @@
 
       const st = order.statusOrder;
       const srv = order.jenisLayanan;
+      const armada = order.jenisAngkutan;
+      const emojiArmada = getEmojiAngkutan(armada);
 
       if (order.jemputLat && order.jemputLng) {
         setMarkerJemput(order.jemputLat, order.jemputLng, order.jemputAlamat, srv);
@@ -1810,10 +1966,10 @@
 
       if (st === "SEARCHING") {
         tampilkanPanelPelanggan("SEARCHING");
-        const labelLayanan = srv === "JASTIP" ? "Jastip Belanja" : srv === "KURIR" ? "Kirim Paket" : "Naik Becak";
+        const labelLayanan = srv === "JASTIP" ? "Jastip" : srv === "KURIR" ? "Kurir" : "Penumpang";
         const mBadge = getMetodeBayarBadge(order.metodeBayar);
-        document.getElementById("tvJudulLayanan").textContent = `Mencari Mitra (${labelLayanan})`;
-        document.getElementById("tvSearchingJudul").textContent = `Mencari Mitra (${labelLayanan})...`;
+        document.getElementById("tvJudulLayanan").textContent = `Mencari Mitra ${armada}`;
+        document.getElementById("tvSearchingJudul").textContent = `Mencari ${emojiArmada} ${armada} (${labelLayanan})...`;
         document.getElementById("tvSearchingRute").textContent = `${order.jemputAlamat} → ${order.tujuanAlamat}`;
         document.getElementById("tvSearchingTarif").textContent = `Ongkos: ${formatRupiahSafe(order.tarifTotal)} (${mBadge.label})`;
         return;
@@ -1824,17 +1980,17 @@
 
         const srvBadge = document.getElementById("tvTrackingServiceBadge");
         if (srv === "JASTIP") {
-          srvBadge.textContent = "🛍️ JASTIP";
+          srvBadge.textContent = `${emojiArmada} JASTIP`;
           srvBadge.className = "text-[10px] font-extrabold bg-amber-600 text-white px-2 py-0.5 rounded-md";
-          document.getElementById("tvJudulLayanan").textContent = "Pesanan Jastip Aktif";
+          document.getElementById("tvJudulLayanan").textContent = `Jastip (${armada}) Aktif`;
         } else if (srv === "KURIR") {
-          srvBadge.textContent = "📦 KURIR";
+          srvBadge.textContent = `${emojiArmada} KURIR`;
           srvBadge.className = "text-[10px] font-extrabold bg-indigo-700 text-white px-2 py-0.5 rounded-md";
-          document.getElementById("tvJudulLayanan").textContent = "Pengiriman Paket Aktif";
+          document.getElementById("tvJudulLayanan").textContent = `Kurir (${armada}) Aktif`;
         } else {
-          srvBadge.textContent = "🛺 RIDE";
+          srvBadge.textContent = `${emojiArmada} ${armada.toUpperCase()}`;
           srvBadge.className = "text-[10px] font-extrabold bg-[#14532D] text-white px-2 py-0.5 rounded-md";
-          document.getElementById("tvJudulLayanan").textContent = "Perjalanan Becak Aktif";
+          document.getElementById("tvJudulLayanan").textContent = `Perjalanan ${armada} Aktif`;
         }
 
         const badge = document.getElementById("tvTrackingStatusBadge");
@@ -1855,13 +2011,12 @@
         document.getElementById("imgTrackingDriverAvatar").src = formatDirectDrivePhoto(order.driverFotoUrl);
         document.getElementById("tvTrackingDriverNama").textContent = order.driverNama;
         document.getElementById("tvTrackingDriverPlat").textContent =
-          `${order.platBecak} • ${order.jenisBecak} • ★ ${order.driverRating.toFixed(1)}`;
+          `${order.platBecak} • ${armada} • ★ ${order.driverRating.toFixed(1)}`;
         document.getElementById("tvTrackingJemput").innerHTML =
           `<span class="text-[#14532D] font-bold">●</span> Awal: ${escapeHtml(order.jemputAlamat)}`;
         document.getElementById("tvTrackingTujuan").innerHTML =
           `<span class="text-[#B91C1C] font-bold">●</span> Tujuan: ${escapeHtml(order.tujuanAlamat)}`;
 
-        // Info Rekening / E-Wallet Driver jika metode bayar TRANSFER_DRIVER
         const boxTransfer = document.getElementById("boxTrackingTransferDriver");
         if (order.metodeBayar === "TRANSFER_DRIVER") {
           boxTransfer.classList.remove("hidden");
@@ -1871,7 +2026,6 @@
           boxTransfer.classList.add("hidden");
         }
 
-        // Tampilkan detail khusus Jastip / Kurir
         const boxDetail = document.getElementById("boxTrackingDetailJastip");
         if (srv === "JASTIP" || srv === "KURIR") {
           boxDetail.classList.remove("hidden");
@@ -1890,7 +2044,7 @@
             : 0;
           const labelBiaya = order.hargaBarangAktual > 0 ? "Harga Struk Riil" : "Estimasi Belanja";
           document.getElementById("tvTrackingBelanjaNominal").textContent =
-            srv === "JASTIP" ? `${labelBiaya}: ${formatRupiahSafe(biayaBarang)}` : "Layanan Kurir Paket";
+            srv === "JASTIP" ? `${labelBiaya}: ${formatRupiahSafe(biayaBarang)}` : `Layanan Kurir (${armada})`;
 
           const linkStruk = document.getElementById("linkBuktiStrukPelanggan");
           const thumbStruk = document.getElementById("imgThumbStrukPelanggan");
@@ -1920,22 +2074,26 @@
         if (order.driverNoHp) {
           const digitsOnly = String(order.driverNoHp).replace(/[^0-9]/g, "");
           const cleanHp = digitsOnly.startsWith("0") ? "62" + digitsOnly.substring(1) : digitsOnly;
-          const msg = encodeURIComponent(`Halo Bang ${order.driverNama}, saya pemesan Becca (${srv}) di ${order.jemputAlamat}.`);
+          const msg = encodeURIComponent(`Halo Bang ${order.driverNama}, saya pemesan Becca (${armada} • ${srv}) di ${order.jemputAlamat}.`);
           document.getElementById("btnChatDriverWa").href = `https://wa.me/${cleanHp}?text=${msg}`;
         }
 
         if (order.driverLat && order.driverLng) {
           const driverPopupHtml = buildProfilePopupHtml({
-            roleLabel: "MITRA DRIVER BECCA",
+            roleLabel: `MITRA ${armada.toUpperCase()}`,
             roleColor: "#14532D",
             nama: order.driverNama,
             fotoUrl: order.driverFotoUrl,
             sub1: `${order.platBecak} • ★ ${order.driverRating.toFixed(1)}`,
-            sub2: `${order.jenisBecak} (${srv})`
+            sub2: `${armada} (${srv})`
           });
 
-          if (!markerDriver) {
-            markerDriver = L.marker([order.driverLat, order.driverLng], { icon: iconDriver }).addTo(map);
+          if (!markerDriver || lastDriverEmoji !== emojiArmada) {
+            if (markerDriver) map.removeLayer(markerDriver);
+            lastDriverEmoji = emojiArmada;
+            markerDriver = L.marker([order.driverLat, order.driverLng], {
+              icon: createPinIcon("#14532D", emojiArmada)
+            }).addTo(map);
             markerDriver.bindPopup(driverPopupHtml, { maxWidth: 250 });
           } else {
             markerDriver.setLatLng([order.driverLat, order.driverLng]);
@@ -1970,7 +2128,7 @@
             : 0;
           const totalAkhir = order.tarifTotal + biayaBarang;
           document.getElementById("tvRatingDriverInfo").textContent =
-            `Driver: ${order.driverNama} (${order.platBecak}) • Total: ${formatRupiahSafe(totalAkhir)}`;
+            `Driver: ${order.driverNama} (${order.platBecak} • ${armada}) • Total: ${formatRupiahSafe(totalAkhir)}`;
         }
       }
     }
@@ -2006,7 +2164,9 @@
       estimasiJarakKm = 0;
       estimasiTarifTotal = 0;
       lastActiveRouteKey = "";
+      lastDriverEmoji = "";
       hasFittedActiveOrderBounds = false;
+      currentAngkutan = "Becak Mesin";
       setStarSelection(5);
       setBottomSheetState("half");
       setMapPinMode("JEMPUT");
@@ -2079,12 +2239,42 @@
     async function inisialisasiAwalPelanggan() {
       const tarifRes = await callBeccaApi("get_tarif");
       if (tarifRes.success && tarifRes.data) {
-        tarifDasar = parseNumericValue(tarifRes.data.tarifDasar) || 5000;
-        tarifPerKm = parseNumericValue(tarifRes.data.tarifPerKm) || 3000;
-        if (tarifRes.data.infoTopup) {
-          infoTopupServer = tarifRes.data.infoTopup;
+        const d = tarifRes.data;
+        if (d.tarifAngkutan) {
+          if (d.tarifAngkutan["Sepeda Motor"]) {
+            tarifAngkutanMap["Sepeda Motor"] = {
+              tarifDasar: parseNumericValue(d.tarifAngkutan["Sepeda Motor"].tarifDasar) || 4000,
+              tarifPerKm: parseNumericValue(d.tarifAngkutan["Sepeda Motor"].tarifPerKm) || 2000
+            };
+          }
+          if (d.tarifAngkutan["Becak Mesin"]) {
+            tarifAngkutanMap["Becak Mesin"] = {
+              tarifDasar: parseNumericValue(d.tarifAngkutan["Becak Mesin"].tarifDasar) || 5000,
+              tarifPerKm: parseNumericValue(d.tarifAngkutan["Becak Mesin"].tarifPerKm) || 3000
+            };
+          }
+          if (d.tarifAngkutan["Becak Barang"]) {
+            tarifAngkutanMap["Becak Barang"] = {
+              tarifDasar: parseNumericValue(d.tarifAngkutan["Becak Barang"].tarifDasar) || 10000,
+              tarifPerKm: parseNumericValue(d.tarifAngkutan["Becak Barang"].tarifPerKm) || 5000
+            };
+          }
+        } else {
+          if (d.tarifDasarMotor) tarifAngkutanMap["Sepeda Motor"].tarifDasar = parseNumericValue(d.tarifDasarMotor);
+          if (d.tarifPerKmMotor) tarifAngkutanMap["Sepeda Motor"].tarifPerKm = parseNumericValue(d.tarifPerKmMotor);
+          if (d.tarifDasar) tarifAngkutanMap["Becak Mesin"].tarifDasar = parseNumericValue(d.tarifDasar);
+          if (d.tarifPerKm) tarifAngkutanMap["Becak Mesin"].tarifPerKm = parseNumericValue(d.tarifPerKm);
+          if (d.tarifDasarBecakBarang) tarifAngkutanMap["Becak Barang"].tarifDasar = parseNumericValue(d.tarifDasarBecakBarang);
+          if (d.tarifPerKmBecakBarang) tarifAngkutanMap["Becak Barang"].tarifPerKm = parseNumericValue(d.tarifPerKmBecakBarang);
+        }
+
+        if (d.infoTopup) {
+          infoTopupServer = d.infoTopup;
         }
       }
+
+      updateLabelTarifDasarAngkutanUI();
+      setJenisAngkutan(currentAngkutan);
 
       await muatProfilDanSaldoPelanggan();
 
