@@ -25,7 +25,7 @@
       touch-action: manipulation;
     }
     #mapPelanggan {
-      height: 230px;
+      height: 255px;
       width: 100%;
       z-index: 10;
     }
@@ -82,7 +82,7 @@
 
   <main class="max-w-md mx-auto px-3.5 py-3.5 space-y-3.5">
 
-    <!-- PETA INTERAKTIF LOKASI & RUTE -->
+    <!-- PETA INTERAKTIF LOKASI, SATELIT & RUTE -->
     <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
       <div class="relative">
         <div id="mapPelanggan"></div>
@@ -93,6 +93,12 @@
           <span id="txtJumlahMitraOnline" class="text-[11px] font-extrabold text-zinc-800">Memuat mitra...</span>
         </div>
 
+        <!-- TOMBOL SWITCH PETA JALAN VS CITRA SATELIT -->
+        <button type="button" id="btnToggleMapLayer"
+                class="absolute top-2.5 right-2.5 z-[500] bg-zinc-900/90 hover:bg-zinc-900 text-white px-2.5 py-1 rounded-xl border border-zinc-700 shadow-md text-[11px] font-extrabold transition">
+          🛰️ Satelit
+        </button>
+
         <!-- TOMBOL PUSATKAN GPS -->
         <button type="button" id="btnCenterGps"
                 class="absolute bottom-2.5 right-2.5 z-[500] bg-white hover:bg-zinc-50 text-zinc-900 px-3 py-1.5 rounded-xl border border-zinc-300 shadow-md text-xs font-extrabold">
@@ -102,15 +108,15 @@
 
       <!-- PILIH MODE KLIK PETA -->
       <div class="px-3 py-2 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-2 text-xs">
-        <span class="font-bold text-zinc-600">Ketuk peta untuk atur:</span>
+        <span class="font-bold text-zinc-600">Ketuk peta/geser pin:</span>
         <div class="flex gap-1.5">
           <button type="button" id="btnModePinJemput"
                   class="px-2.5 py-1 rounded-lg bg-[#14532D] text-white font-extrabold">
-            🟢 Titik Jemput
+            🟢 Jemput
           </button>
           <button type="button" id="btnModePinTujuan"
                   class="px-2.5 py-1 rounded-lg bg-white border border-zinc-300 text-zinc-700 font-bold">
-            🔴 Titik Tujuan
+            🔴 Tujuan
           </button>
         </div>
       </div>
@@ -242,35 +248,105 @@
         </p>
       </div>
 
-      <!-- 3. TITIK JEMPUT & TUJUAN -->
-      <div class="space-y-2.5 pt-1 border-t border-zinc-100">
-        <div>
+      <!-- 3. TITIK JEMPUT & TUJUAN (DENGAN PINTASAN DOLOKSANGGUL & AUTOCOMPLETE) -->
+      <div class="space-y-3 pt-1 border-t border-zinc-100">
+
+        <!-- PINTASAN CEPAT LOKASI POPULER & DESA DOLOKSANGGUL -->
+        <div class="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="selLandmarkDoloksanggul" class="text-[11px] font-extrabold text-zinc-700 uppercase">
+              📍 Pintasan Titik Populer &amp; Desa:
+            </label>
+            <select id="selTargetLandmark" class="px-2 py-0.5 rounded-lg border border-zinc-300 bg-white text-[11px] font-extrabold text-[#14532D]">
+              <option value="TUJUAN">Set ke Tujuan 🔴</option>
+              <option value="JEMPUT">Set ke Jemput 🟢</option>
+            </select>
+          </div>
+          <select id="selLandmarkDoloksanggul"
+                  class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]">
+            <option value="">-- Pilih Lokasi / Desa di Kec. Doloksanggul --</option>
+            <optgroup label="Pusat Kota & Fasilitas Umum">
+              <option value="2.2638,98.7486|Pasar Tradisional Doloksanggul">🏪 Pasar Tradisional Doloksanggul (Onan)</option>
+              <option value="2.2621,98.7469|Simpang Empat Kota Doloksanggul">🚦 Simpang Empat Kota Doloksanggul</option>
+              <option value="2.2667,98.7448|RSUD Doloksanggul">🏥 RSUD Doloksanggul</option>
+              <option value="2.2574,98.7519|Terminal Doloksanggul">🚌 Terminal Doloksanggul</option>
+              <option value="2.2652,98.7505|Taman Kota / Lapangan Merdeka Doloksanggul">🌳 Taman Kota / Lapangan Merdeka</option>
+              <option value="2.2485,98.7632|Kompleks Perkantoran Bupati (Bukit Inspirasi)">🏛️ Kantor Bupati / Bukit Inspirasi</option>
+              <option value="2.2634,98.7455|Gereja HKBP Doloksanggul Kota">⛪ Gereja HKBP Doloksanggul Kota</option>
+              <option value="2.2649,98.7478|Gereja Katolik St. Fidelis Doloksanggul">⛪ Gereja Katolik St. Fidelis</option>
+              <option value="2.2610,98.7525|SMAN 1 Doloksanggul">🏫 SMAN 1 Doloksanggul</option>
+              <option value="2.2545,98.7420|SMKN 1 & SMKN 2 Doloksanggul">🏫 SMKN 1 &amp; SMKN 2 Doloksanggul</option>
+            </optgroup>
+            <optgroup label="Kelurahan & Desa di Kec. Doloksanggul">
+              <option value="2.2635,98.7480|Kelurahan Pasar Doloksanggul">🏘️ Kelurahan Pasar Doloksanggul</option>
+              <option value="2.2695,98.7445|Desa Pasaribu, Doloksanggul">🏘️ Desa Pasaribu</option>
+              <option value="2.2585,98.7415|Desa Bonani Onan, Doloksanggul">🏘️ Desa Bonani Onan</option>
+              <option value="2.2530,98.7555|Desa Sosor Gonting, Doloksanggul">🏘️ Desa Sosor Gonting</option>
+              <option value="2.2735,98.7520|Desa Purba Dolok, Doloksanggul">🏘️ Desa Purba Dolok</option>
+              <option value="2.2760,98.7395|Desa Purba Manalu, Doloksanggul">🏘️ Desa Purba Manalu</option>
+              <option value="2.2450,98.7490|Desa Matiti I, Doloksanggul">🏘️ Desa Matiti I</option>
+              <option value="2.2380,98.7540|Desa Matiti II, Doloksanggul">🏘️ Desa Matiti II</option>
+              <option value="2.2710,98.7610|Desa Sihite I, Doloksanggul">🏘️ Desa Sihite I</option>
+              <option value="2.2775,98.7660|Desa Sihite II, Doloksanggul">🏘️ Desa Sihite II</option>
+              <option value="2.2615,98.7350|Desa Lumban Purba, Doloksanggul">🏘️ Desa Lumban Purba</option>
+              <option value="2.2520,98.7310|Desa Lumban Tobing, Doloksanggul">🏘️ Desa Lumban Tobing</option>
+              <option value="2.2820,98.7485|Desa Sirisirisi, Doloksanggul">🏘️ Desa Sirisirisi</option>
+              <option value="2.2880,98.7550|Desa Sosor Tambok, Doloksanggul">🏘️ Desa Sosor Tambok</option>
+              <option value="2.2440,98.7360|Desa Huta Bagasan, Doloksanggul">🏘️ Desa Huta Bagasan</option>
+              <option value="2.2350,98.7410|Desa Hutagurgur, Doloksanggul">🏘️ Desa Hutagurgur</option>
+              <option value="2.2660,98.7680|Desa Saitnihuta, Doloksanggul">🏘️ Desa Saitnihuta</option>
+              <option value="2.2565,98.7695|Desa Silaga-laga, Doloksanggul">🏘️ Desa Silaga-laga</option>
+              <option value="2.2410,98.7710|Desa Aek Lung, Doloksanggul">🏘️ Desa Aek Lung</option>
+              <option value="2.2310,98.7620|Desa Pakkat Hauagong, Doloksanggul">🏘️ Desa Pakkat Hauagong</option>
+              <option value="2.2840,98.7340|Desa Simangaronsang, Doloksanggul">🏘️ Desa Simangaronsang</option>
+              <option value="2.2910,98.7420|Desa Simarigung, Doloksanggul">🏘️ Desa Simarigung</option>
+              <option value="2.2750,98.7260|Desa Hutaraja, Doloksanggul">🏘️ Desa Hutaraja</option>
+              <option value="2.2680,98.7220|Desa Janji, Doloksanggul">🏘️ Desa Janji</option>
+              <option value="2.2590,98.7230|Desa Parik Sinomba, Doloksanggul">🏘️ Desa Parik Sinomba</option>
+              <option value="2.2480,98.7210|Desa Sampean, Doloksanggul">🏘️ Desa Sampean</option>
+              <option value="2.2390,98.7280|Desa Sosor Tolong, Doloksanggul">🏘️ Desa Sosor Tolong</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <!-- INPUT ALAMAT JEMPUT + SARAN OTOMATIS -->
+        <div class="relative">
           <label for="etJemputAlamat" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             🟢 Alamat Jemput / Toko Belanja *
           </label>
           <div class="flex gap-1.5">
-            <input type="text" id="etJemputAlamat" placeholder="Ketik lokasi jemput atau ketuk peta"
-                   class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+            <div class="relative w-full">
+              <input type="text" id="etJemputAlamat" placeholder="Ketik jalan/tempat atau ketuk peta" autocomplete="off"
+                     class="w-full pr-7 pl-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+              <button type="button" id="btnClearJemput" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs font-bold">✕</button>
+            </div>
             <button type="button" id="btnCariJemput"
                     class="px-3 rounded-xl bg-zinc-900 text-white text-xs font-extrabold shrink-0">
               🔍
             </button>
           </div>
+          <div id="dropdownSuggestJemput" class="hidden absolute left-0 right-0 mt-1 z-[1200] bg-white border border-zinc-300 rounded-2xl shadow-xl max-h-48 overflow-y-auto divide-y divide-zinc-100"></div>
         </div>
 
-        <div>
+        <!-- INPUT ALAMAT TUJUAN + SARAN OTOMATIS -->
+        <div class="relative">
           <label for="etTujuanAlamat" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             🔴 Alamat Tujuan Antar *
           </label>
           <div class="flex gap-1.5">
-            <input type="text" id="etTujuanAlamat" placeholder="Ketik tujuan (mis. Pasar Doloksanggul)"
-                   class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+            <div class="relative w-full">
+              <input type="text" id="etTujuanAlamat" placeholder="Ketik tujuan atau pilih pintasan di atas" autocomplete="off"
+                     class="w-full pr-7 pl-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+              <button type="button" id="btnClearTujuan" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 text-xs font-bold">✕</button>
+            </div>
             <button type="button" id="btnCariTujuan"
                     class="px-3 rounded-xl bg-zinc-900 text-white text-xs font-extrabold shrink-0">
               🔍
             </button>
           </div>
+          <div id="dropdownSuggestTujuan" class="hidden absolute left-0 right-0 mt-1 z-[1200] bg-white border border-zinc-300 rounded-2xl shadow-xl max-h-48 overflow-y-auto divide-y divide-zinc-100"></div>
         </div>
+
       </div>
 
       <!-- 4. DETAIL KHUSUS JASTIP / KIRIM BARANG -->
@@ -435,6 +511,7 @@
       jarakKm: 0,
       tarifTotal: 5000,
       pinMode: "JEMPUT",
+      isSatellite: false,
       activeOrderId: null,
       lastTrackedStatus: null,
       lastDriverInfo: null
@@ -489,26 +566,63 @@
     });
 
     // =========================================================================
-    // 2. INISIALISASI PETA LEAFLET & MARKER
+    // 2. INISIALISASI PETA LEAFLET (PETA JALAN OSM & CITRA SATELIT ESRI)
     // =========================================================================
-    const map = L.map("mapPelanggan", { zoomControl: false }).setView(DEFAULT_CENTER, 15);
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    const osmRoadLayer = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
       maxZoom: 19,
       attribution: "© OpenStreetMap"
-    }).addTo(map);
+    });
+
+    const esriSatelliteLayer = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19,
+        attribution: "© Esri World Imagery"
+      }
+    );
+
+    const esriLabelsOverlay = L.tileLayer(
+      "https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}",
+      {
+        maxZoom: 19
+      }
+    );
+
+    const map = L.map("mapPelanggan", {
+      zoomControl: false,
+      layers: [osmRoadLayer]
+    }).setView(DEFAULT_CENTER, 15);
+
+    const btnToggleMapLayer = document.getElementById("btnToggleMapLayer");
+    btnToggleMapLayer.addEventListener("click", () => {
+      stateOrder.isSatellite = !stateOrder.isSatellite;
+      if (stateOrder.isSatellite) {
+        map.removeLayer(osmRoadLayer);
+        esriSatelliteLayer.addTo(map);
+        esriLabelsOverlay.addTo(map);
+        btnToggleMapLayer.textContent = "🗺️ Peta Jalan";
+        btnToggleMapLayer.className = "absolute top-2.5 right-2.5 z-[500] bg-[#14532D] text-white px-2.5 py-1 rounded-xl border border-emerald-300 shadow-md text-[11px] font-extrabold transition";
+      } else {
+        map.removeLayer(esriSatelliteLayer);
+        map.removeLayer(esriLabelsOverlay);
+        osmRoadLayer.addTo(map);
+        btnToggleMapLayer.textContent = "🛰️ Satelit";
+        btnToggleMapLayer.className = "absolute top-2.5 right-2.5 z-[500] bg-zinc-900/90 hover:bg-zinc-900 text-white px-2.5 py-1 rounded-xl border border-zinc-700 shadow-md text-[11px] font-extrabold transition";
+      }
+    });
 
     const iconJemput = L.divIcon({
       className: "",
-      html: `<div style="background:#14532D;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);">🟢</div>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14]
+      html: `<div style="background:#14532D;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);">🟢</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
     });
 
     const iconTujuan = L.divIcon({
       className: "",
-      html: `<div style="background:#B91C1C;color:#fff;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35);">🔴</div>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 14]
+      html: `<div style="background:#B91C1C;color:#fff;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.4);">🔴</div>`,
+      iconSize: [30, 30],
+      iconAnchor: [15, 15]
     });
 
     let markerJemput = L.marker(DEFAULT_CENTER, { icon: iconJemput, draggable: true }).addTo(map);
@@ -516,12 +630,21 @@
     let routeLine = null;
     let driverMarkersLayer = L.layerGroup().addTo(map);
 
+    function updateClearButtons() {
+      const valJ = document.getElementById("etJemputAlamat").value.trim();
+      const valT = document.getElementById("etTujuanAlamat").value.trim();
+      document.getElementById("btnClearJemput").classList.toggle("hidden", !valJ);
+      document.getElementById("btnClearTujuan").classList.toggle("hidden", !valT);
+    }
+
     function setTitikJemput(lat, lng, autoAlamat = true) {
       stateOrder.jemputLat = Number(lat);
       stateOrder.jemputLng = Number(lng);
       markerJemput.setLatLng([stateOrder.jemputLat, stateOrder.jemputLng]);
       if (autoAlamat) {
         reverseGeocodeNominatim(stateOrder.jemputLat, stateOrder.jemputLng, "etJemputAlamat");
+      } else {
+        updateClearButtons();
       }
       hitungRuteDanTarif();
     }
@@ -540,6 +663,8 @@
       }
       if (autoAlamat) {
         reverseGeocodeNominatim(stateOrder.tujuanLat, stateOrder.tujuanLng, "etTujuanAlamat");
+      } else {
+        updateClearButtons();
       }
       hitungRuteDanTarif();
     }
@@ -551,6 +676,9 @@
 
     map.on("click", (e) => {
       if (stateOrder.activeOrderId) return;
+      document.getElementById("dropdownSuggestJemput").classList.add("hidden");
+      document.getElementById("dropdownSuggestTujuan").classList.add("hidden");
+
       if (stateOrder.pinMode === "JEMPUT") {
         setTitikJemput(e.latlng.lat, e.latlng.lng, true);
       } else {
@@ -561,17 +689,19 @@
     const btnModePinJemput = document.getElementById("btnModePinJemput");
     const btnModePinTujuan = document.getElementById("btnModePinTujuan");
 
-    btnModePinJemput.addEventListener("click", () => {
-      stateOrder.pinMode = "JEMPUT";
-      btnModePinJemput.className = "px-2.5 py-1 rounded-lg bg-[#14532D] text-white font-extrabold";
-      btnModePinTujuan.className = "px-2.5 py-1 rounded-lg bg-white border border-zinc-300 text-zinc-700 font-bold";
-    });
+    function setPinMode(mode) {
+      stateOrder.pinMode = mode;
+      if (mode === "JEMPUT") {
+        btnModePinJemput.className = "px-2.5 py-1 rounded-lg bg-[#14532D] text-white font-extrabold";
+        btnModePinTujuan.className = "px-2.5 py-1 rounded-lg bg-white border border-zinc-300 text-zinc-700 font-bold";
+      } else {
+        btnModePinTujuan.className = "px-2.5 py-1 rounded-lg bg-[#B91C1C] text-white font-extrabold";
+        btnModePinJemput.className = "px-2.5 py-1 rounded-lg bg-white border border-zinc-300 text-zinc-700 font-bold";
+      }
+    }
 
-    btnModePinTujuan.addEventListener("click", () => {
-      stateOrder.pinMode = "TUJUAN";
-      btnModePinTujuan.className = "px-2.5 py-1 rounded-lg bg-[#B91C1C] text-white font-extrabold";
-      btnModePinJemput.className = "px-2.5 py-1 rounded-lg bg-white border border-zinc-300 text-zinc-700 font-bold";
-    });
+    btnModePinJemput.addEventListener("click", () => setPinMode("JEMPUT"));
+    btnModePinTujuan.addEventListener("click", () => setPinMode("TUJUAN"));
 
     function deteksiGpsSaya() {
       if (!navigator.geolocation) return;
@@ -592,8 +722,37 @@
     document.getElementById("btnCenterGps").addEventListener("click", deteksiGpsSaya);
 
     // =========================================================================
-    // 3. GEOCODING ALAMAT & HITUNG RUTE / TARIF 3 ARMADA
+    // 3. PINTASAN LOKASI POPULER & DESA KECAMATAN DOLOKSANGGUL
     // =========================================================================
+    document.getElementById("selLandmarkDoloksanggul").addEventListener("change", function () {
+      const val = this.value;
+      if (!val) return;
+      const [coordsPart, labelPart] = val.split("|");
+      const [latStr, lngStr] = coordsPart.split(",");
+      const lat = Number(latStr);
+      const lng = Number(lngStr);
+      const target = document.getElementById("selTargetLandmark").value;
+
+      map.setView([lat, lng], 16);
+      if (target === "JEMPUT") {
+        document.getElementById("etJemputAlamat").value = labelPart;
+        setTitikJemput(lat, lng, false);
+        setPinMode("TUJUAN");
+        showToast("Titik Jemput diarahkan ke " + labelPart + ". Geser pin jika perlu.", "success");
+      } else {
+        document.getElementById("etTujuanAlamat").value = labelPart;
+        setTitikTujuan(lat, lng, false);
+        setPinMode("TUJUAN");
+        showToast("Titik Tujuan diarahkan ke " + labelPart + ". Geser pin jika perlu.", "success");
+      }
+    });
+
+    // =========================================================================
+    // 4. GEOCODING ALAMAT & AUTOCOMPLETE LOKAL DOLOKSANGGUL
+    // =========================================================================
+    // Bounding box Humbang Hasundutan / Kecamatan Doloksanggul
+    const DOLOKSANGGUL_VIEWBOX = "98.62,2.38,98.88,2.15";
+
     async function reverseGeocodeNominatim(lat, lng, targetInputId) {
       try {
         const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18`);
@@ -601,36 +760,113 @@
         if (json && json.display_name) {
           const singkat = json.display_name.split(",").slice(0, 3).join(",").trim();
           document.getElementById(targetInputId).value = singkat;
+          updateClearButtons();
         }
       } catch (e) {}
     }
 
-    async function cariAlamatKeKoordinat(queryText, isJemput) {
+    async function fetchSaranLokasiLokal(queryText) {
+      const q = String(queryText || "").trim();
+      if (q.length < 2) return [];
+      try {
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + " Doloksanggul")}&viewbox=${DOLOKSANGGUL_VIEWBOX}&bounded=0&limit=5&countrycodes=id`;
+        const res = await fetch(url);
+        const arr = await res.json();
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function pasangAutocompleteInput(inputId, dropdownId, clearBtnId, isJemput) {
+      const inputEl = document.getElementById(inputId);
+      const dropEl = document.getElementById(dropdownId);
+      const clearEl = document.getElementById(clearBtnId);
+      let debounceTimer = null;
+
+      clearEl.addEventListener("click", () => {
+        inputEl.value = "";
+        dropEl.classList.add("hidden");
+        updateClearButtons();
+        inputEl.focus();
+      });
+
+      inputEl.addEventListener("input", () => {
+        updateClearButtons();
+        if (debounceTimer) clearTimeout(debounceTimer);
+        const q = inputEl.value.trim();
+        if (q.length < 3) {
+          dropEl.classList.add("hidden");
+          return;
+        }
+
+        debounceTimer = setTimeout(async () => {
+          const hasil = await fetchSaranLokasiLokal(q);
+          if (!hasil.length) {
+            dropEl.classList.add("hidden");
+            return;
+          }
+
+          dropEl.innerHTML = hasil.map((item, idx) => {
+            const namaPendek = item.display_name.split(",").slice(0, 3).join(",").trim();
+            return `
+              <button type="button" data-idx="${idx}"
+                      class="w-full text-left px-3 py-2.5 hover:bg-emerald-50 text-xs text-zinc-800 block">
+                <span class="font-extrabold text-zinc-900">📍 ${namaPendek}</span>
+              </button>
+            `;
+          }).join("");
+
+          dropEl.querySelectorAll("button").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const item = hasil[Number(btn.getAttribute("data-idx"))];
+              const namaPendek = item.display_name.split(",").slice(0, 3).join(",").trim();
+              const lat = Number(item.lat);
+              const lng = Number(item.lon);
+
+              inputEl.value = namaPendek;
+              dropEl.classList.add("hidden");
+              map.setView([lat, lng], 16);
+
+              if (isJemput) {
+                setTitikJemput(lat, lng, false);
+              } else {
+                setTitikTujuan(lat, lng, false);
+              }
+            });
+          });
+
+          dropEl.classList.remove("hidden");
+        }, 450);
+      });
+    }
+
+    pasangAutocompleteInput("etJemputAlamat", "dropdownSuggestJemput", "btnClearJemput", true);
+    pasangAutocompleteInput("etTujuanAlamat", "dropdownSuggestTujuan", "btnClearTujuan", false);
+
+    async function cariAlamatManual(queryText, isJemput) {
       const q = String(queryText || "").trim();
       if (!q) return showToast("Ketik nama jalan atau lokasi terlebih dahulu.", "error");
-      try {
-        const res = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(q + " Doloksanggul")}&limit=1`);
-        const arr = await res.json();
-        if (arr && arr.length > 0) {
-          const lat = Number(arr[0].lat);
-          const lng = Number(arr[0].lon);
-          map.setView([lat, lng], 16);
-          if (isJemput) setTitikJemput(lat, lng, false);
-          else setTitikTujuan(lat, lng, false);
-          showToast("Titik lokasi ditemukan di peta.", "success");
-        } else {
-          showToast("Lokasi tidak ditemukan. Coba ketuk langsung pada peta.", "info");
-        }
-      } catch (e) {
-        showToast("Gagal mencari alamat.", "error");
+      const hasil = await fetchSaranLokasiLokal(q);
+      if (hasil.length > 0) {
+        const lat = Number(hasil[0].lat);
+        const lng = Number(hasil[0].lon);
+        map.setView([lat, lng], 16);
+        if (isJemput) setTitikJemput(lat, lng, false);
+        else setTitikTujuan(lat, lng, false);
+        showToast("Titik lokasi ditemukan di peta.", "success");
+      } else {
+        showToast("Lokasi tidak ditemukan. Pilih dari Pintasan Desa di atas atau ketuk peta.", "info");
       }
     }
 
     document.getElementById("btnCariJemput").addEventListener("click", () => {
-      cariAlamatKeKoordinat(document.getElementById("etJemputAlamat").value, true);
+      document.getElementById("dropdownSuggestJemput").classList.add("hidden");
+      cariAlamatManual(document.getElementById("etJemputAlamat").value, true);
     });
     document.getElementById("btnCariTujuan").addEventListener("click", () => {
-      cariAlamatKeKoordinat(document.getElementById("etTujuanAlamat").value, false);
+      document.getElementById("dropdownSuggestTujuan").classList.add("hidden");
+      cariAlamatManual(document.getElementById("etTujuanAlamat").value, false);
     });
 
     function haversineKm(lat1, lon1, lat2, lon2) {
@@ -690,7 +926,7 @@
     }
 
     // =========================================================================
-    // 4. PILIH LAYANAN (RIDE vs JASTIP) & 3 JENIS ANGKUTAN
+    // 5. PILIH LAYANAN (RIDE vs JASTIP) & 3 JENIS ANGKUTAN
     // =========================================================================
     const btnLayananRide = document.getElementById("btnLayananRide");
     const btnLayananJastip = document.getElementById("btnLayananJastip");
@@ -750,7 +986,7 @@
     document.getElementById("btnArmadaBarang").addEventListener("click", () => setJenisAngkutan("Becak Barang"));
 
     // =========================================================================
-    // 5. BUAT PESANAN & PANTAU STATUS PESANAN AKTIF
+    // 6. BUAT PESANAN & PANTAU STATUS PESANAN AKTIF
     // =========================================================================
     document.getElementById("btnPesanSekarang").addEventListener("click", async () => {
       const jemputAlamat = document.getElementById("etJemputAlamat").value.trim();
@@ -760,7 +996,7 @@
         return showToast("Alamat jemput dan tujuan wajib diisi.", "error");
       }
       if (!stateOrder.tujuanLat || !stateOrder.tujuanLng) {
-        return showToast("Silakan tentukan titik tujuan di peta terlebih dahulu.", "error");
+        return showToast("Silakan pilih titik tujuan dari pintasan desa atau ketuk pada peta.", "error");
       }
 
       const detailPesanan = document.getElementById("etDetailPesanan").value.trim();
@@ -805,7 +1041,6 @@
 
     function renderOrderAktif(ord) {
       if (!ord || !ord.orderId) {
-        // Jika sebelumnya ada order aktif lalu sekarang hilang -> cek apakah sudah COMPLETED untuk popup rating
         if (stateOrder.activeOrderId && stateOrder.lastTrackedStatus && stateOrder.lastTrackedStatus !== "CANCELLED") {
           cekStatusTerakhirUntukRating(stateOrder.activeOrderId);
         }
@@ -912,7 +1147,7 @@
     });
 
     // =========================================================================
-    // 6. RATING, DOMPET TOP UP & POLLING BERKALA
+    // 7. RATING, DOMPET TOP UP & POLLING BERKALA
     // =========================================================================
     document.querySelectorAll(".btn-star").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -941,7 +1176,6 @@
       }
     });
 
-    // Modal Top Up
     document.getElementById("btnOpenSaldoTopup").addEventListener("click", () => {
       document.getElementById("txtModalSaldoPelanggan").textContent = formatRupiah(currentUser.credit || 0);
       document.getElementById("txtInfoTopupAdmin").textContent = tarifConfig.infoTopup || "Hubungi Admin Becca Doloksanggul.";
@@ -1065,7 +1299,7 @@
       }
     }
 
-    // Inisialisasi awal saat halaman dibuka
+    // Inisialisasi awal
     deteksiGpsSaya();
     muatTarifDanProfil();
     muatMitraOnline();
