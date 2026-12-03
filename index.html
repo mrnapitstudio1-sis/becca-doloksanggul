@@ -13,6 +13,9 @@
   <script src="https://cdn.tailwindcss.com"></script>
 
   <style>
+    html {
+      font-size: 18px; /* Skala huruf naik 1 tingkat dari standar 16px */
+    }
     input, textarea, select {
       -webkit-user-select: text !important;
       user-select: text !important;
@@ -42,10 +45,10 @@
       <div class="flex items-center gap-2.5 min-w-0">
         <img src="./icon.png" alt="Logo Becca"
              onerror="this.style.display='none'"
-             class="w-10 h-10 rounded-2xl object-cover border-2 border-[#14532D] shrink-0" />
+             class="w-11 h-11 rounded-2xl object-cover border-2 border-[#14532D] shrink-0" />
         <div class="min-w-0">
           <h1 class="text-sm font-extrabold text-zinc-900 truncate">BECCA DOLOKSANGGUL</h1>
-          <p class="text-[10.5px] text-zinc-500 truncate">Motor • Becak Mesin • Becak Barang</p>
+          <p class="text-[11px] text-zinc-500 truncate">Motor • Becak Mesin • Becak Barang</p>
         </div>
       </div>
 
@@ -76,23 +79,23 @@
       <!-- FORM LOGIN -->
       <form id="formLoginBecca" class="p-4 space-y-3.5">
         <div>
-          <label for="etLoginHp" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          <label for="etLoginHp" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             Nomor HP / WhatsApp
           </label>
           <input type="tel" id="etLoginHp" placeholder="Contoh: 0812xxxxxxxx" required
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
         </div>
 
         <div>
-          <label for="etLoginPassword" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          <label for="etLoginPassword" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             Kata Sandi
           </label>
           <input type="password" id="etLoginPassword" placeholder="Masukkan kata sandi" required
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
         </div>
 
         <button type="submit" id="btnSubmitLogin"
-                class="w-full bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-xs shadow-md transition">
+                class="w-full bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
           MASUK SEKARANG
         </button>
       </form>
@@ -100,7 +103,7 @@
       <!-- FORM REGISTER (PENUMPANG / MITRA DRIVER 3 ARMADA) -->
       <form id="formRegisterBecca" class="hidden p-4 space-y-3.5">
         <div>
-          <label class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1.5">
+          <label class="block text-xs font-extrabold text-zinc-700 uppercase mb-1.5">
             Daftar Sebagai
           </label>
           <div class="grid grid-cols-2 gap-2">
@@ -117,49 +120,49 @@
         </div>
 
         <div>
-          <label for="etRegNama" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          <label for="etRegNama" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             Nama Lengkap *
           </label>
           <input type="text" id="etRegNama" placeholder="Nama sesuai KTP" required
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
         </div>
 
         <div>
-          <label for="etRegHp" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          <label for="etRegHp" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             Nomor HP / WhatsApp Aktif *
           </label>
           <input type="tel" id="etRegHp" placeholder="0812xxxxxxxx" required
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
         </div>
 
         <div>
-          <label for="etRegPassword" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          <label for="etRegPassword" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             Buat Kata Sandi *
           </label>
           <input type="password" id="etRegPassword" placeholder="Minimal 4 karakter" required
-                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                 class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
         </div>
 
         <div>
-          <label for="fileRegFotoProfil" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          <label for="fileRegFotoProfil" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
             Foto Profil (Opsional)
           </label>
           <input type="file" id="fileRegFotoProfil" accept="image/*"
-                 class="w-full text-[11px] text-zinc-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-zinc-100 file:text-zinc-800" />
+                 class="w-full text-xs text-zinc-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-zinc-100 file:text-zinc-800" />
         </div>
 
         <!-- KHUSUS MITRA DRIVER (3 JENIS ANGKUTAN) -->
         <div id="boxFieldMitraDriver" class="hidden pt-2 border-t border-zinc-200 space-y-3">
-          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-950 font-semibold">
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950 font-semibold leading-relaxed">
             Lengkapi data armada Anda. Admin Becca akan memverifikasi KTP dan foto kendaraan sebelum akun diaktifkan.
           </div>
 
           <div>
-            <label for="selRegJenisAngkutan" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            <label for="selRegJenisAngkutan" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
               Jenis Angkutan / Armada *
             </label>
             <select id="selRegJenisAngkutan"
-                    class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-xs font-extrabold text-zinc-900 focus:outline-none focus:border-[#14532D]">
+                    class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 bg-white text-sm font-extrabold text-zinc-900 focus:outline-none focus:border-[#14532D]">
               <option value="Sepeda Motor">🏍️ Sepeda Motor</option>
               <option value="Becak Mesin" selected>🛺 Becak Mesin</option>
               <option value="Becak Barang">🚛 Becak Barang</option>
@@ -167,50 +170,50 @@
           </div>
 
           <div>
-            <label for="etRegPlat" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            <label for="etRegPlat" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
               Nomor Plat Kendaraan *
             </label>
             <input type="text" id="etRegPlat" placeholder="Contoh: BB 1234 EE"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs font-extrabold uppercase text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm font-extrabold uppercase text-zinc-900 focus:outline-none focus:border-[#14532D]" />
           </div>
 
           <div>
-            <label for="etRegInfoBayar" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            <label for="etRegInfoBayar" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
               No. DANA / Rekening Pencairan Saldo
             </label>
             <input type="text" id="etRegInfoBayar" placeholder="Contoh: DANA 0812xxxx a.n. Nama Anda"
-                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-xs text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+                   class="w-full px-3.5 py-2.5 rounded-xl border border-zinc-300 text-sm text-zinc-900 focus:outline-none focus:border-[#14532D]" />
           </div>
 
           <div>
-            <label for="fileRegFotoKtp" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            <label for="fileRegFotoKtp" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
               Foto KTP Asli *
             </label>
             <input type="file" id="fileRegFotoKtp" accept="image/*"
-                   class="w-full text-[11px] text-zinc-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-[#14532D]" />
+                   class="w-full text-xs text-zinc-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-[#14532D]" />
           </div>
 
           <div>
-            <label for="fileRegFotoArmada" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            <label for="fileRegFotoArmada" class="block text-xs font-extrabold text-zinc-700 uppercase mb-1">
               Foto Fisik Armada (Tampak Plat) *
             </label>
             <input type="file" id="fileRegFotoArmada" accept="image/*"
-                   class="w-full text-[11px] text-zinc-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-[#14532D]" />
+                   class="w-full text-xs text-zinc-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-[#14532D]" />
           </div>
         </div>
 
         <button type="submit" id="btnSubmitRegister"
-                class="w-full bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-xs shadow-md transition">
+                class="w-full bg-[#14532D] hover:bg-[#0F3D21] active:scale-[0.99] text-white font-extrabold py-3 rounded-xl text-sm shadow-md transition">
           DAFTAR SEKARANG
         </button>
       </form>
     </section>
 
-    <!-- TAUTAN INSTAL PWA (OPSIONAL JIKA MUNCUL PROMPT) -->
+    <!-- TAUTAN INSTAL PWA -->
     <div id="boxInstallPwa" class="hidden bg-zinc-900 text-white rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-md">
       <div class="min-w-0">
         <p class="text-xs font-extrabold">Pasang Aplikasi di Layar Utama</p>
-        <p class="text-[10.5px] text-zinc-300 truncate">Akses lebih cepat tanpa buka browser</p>
+        <p class="text-[11px] text-zinc-300 truncate">Akses lebih cepat tanpa buka browser</p>
       </div>
       <button type="button" id="btnInstallPwa"
               class="px-3 py-2 rounded-xl bg-[#14532D] hover:bg-emerald-800 text-white text-xs font-extrabold shrink-0">
@@ -220,14 +223,13 @@
 
   </main>
 
-  <!-- FOOTER RINGKAS TANPA TAUTAN GANDA -->
-  <footer class="max-w-md mx-auto w-full px-4 py-4 text-center text-[11px] text-zinc-500">
+  <!-- FOOTER RINGKAS -->
+  <footer class="max-w-md mx-auto w-full px-4 py-4 text-center text-xs text-zinc-500">
     <p>Becca Doloksanggul • Kabupaten Humbang Hasundutan</p>
   </footer>
 
   <script src="./js/api.js"></script>
   <script>
-    // 1. CEK JIKA SUDAH LOGIN -> ARAHKAN KE HALAMAN ROLE MASING-MASING
     (function checkExistingLogin() {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get("logout") === "1") {
@@ -247,7 +249,6 @@
       } catch (e) {}
     })();
 
-    // 2. TOAST NOTIFIKASI
     let toastIdxTimer = null;
     function showToast(message, type = "success") {
       const box = document.getElementById("toastIndex");
@@ -271,7 +272,6 @@
       document.getElementById("toastIndex").classList.add("hidden");
     });
 
-    // 3. NAVIGASI TAB MASUK / DAFTAR & PILIHAN ROLE
     const tabBtnMasuk = document.getElementById("tabBtnMasuk");
     const tabBtnDaftar = document.getElementById("tabBtnDaftar");
     const formLogin = document.getElementById("formLoginBecca");
@@ -312,7 +312,6 @@
     btnRolePelanggan.addEventListener("click", () => setRolePendaftaran("PELANGGAN"));
     btnRoleDriver.addEventListener("click", () => setRolePendaftaran("DRIVER"));
 
-    // 4. KOMPRESI GAMBAR KE BASE64 (MAKS 800PX)
     function compressFileToBase64(fileInput) {
       return new Promise((resolve) => {
         const file = fileInput && fileInput.files && fileInput.files[0];
@@ -349,7 +348,6 @@
       });
     }
 
-    // 5. PROSES LOGIN
     formLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
       const noHp = document.getElementById("etLoginHp").value.trim();
@@ -379,7 +377,6 @@
       }
     });
 
-    // 6. PROSES REGISTER (PENUMPANG & MITRA DRIVER 3 ARMADA)
     formRegister.addEventListener("submit", async (e) => {
       e.preventDefault();
       const role = hdnRoleDaftar.value;
@@ -449,7 +446,6 @@
       }
     });
 
-    // 7. REGISTRASI SERVICE WORKER & TOMBOL INSTAL PWA
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
