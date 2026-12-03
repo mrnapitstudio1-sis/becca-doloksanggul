@@ -1,19 +1,18 @@
-const CACHE_NAME = "becca-doloksanggul-v3-multiarmada";
+const CACHE_NAME = "becca-doloksanggul-v3-1-multiarmada";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
+  "./tentang.html",
   "./pelanggan.html",
   "./driver.html",
   "./admin.html",
   "./riwayat.html",
   "./js/api.js",
   "./manifest.json",
-  "./tentang.html",
   "./icon.png"
 ];
 
-// 1. INSTALL: Simpan aset inti & langsung aktifkan Service Worker baru
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
@@ -23,7 +22,6 @@ self.addEventListener("install", (event) => {
   self.skipWaiting();
 });
 
-// 2. ACTIVATE: Hapus seluruh cache versi lama
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((cacheNames) => {
@@ -39,14 +37,12 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
-// 3. FETCH: Network-First untuk halaman/skrip, bypass untuk API & peta
 self.addEventListener("fetch", (event) => {
   const req = event.request;
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
 
-  // Jangan pernah cache API Google Apps Script, Drive, Geocoding, atau Tile Peta
   if (
     url.hostname.includes("script.google.com") ||
     url.hostname.includes("script.googleusercontent.com") ||
@@ -57,7 +53,6 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Untuk navigasi HTML & file lokal: utamakan jaringan (Network-First)
   if (req.mode === "navigate" || url.origin === self.location.origin) {
     event.respondWith(
       fetch(req)
@@ -78,7 +73,6 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// 4. MESSAGE: Dukungan pembaruan instan dari halaman klien
 self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") {
     self.skipWaiting();
