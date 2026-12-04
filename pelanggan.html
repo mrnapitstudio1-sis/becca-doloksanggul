@@ -1503,6 +1503,12 @@ document.getElementById("formTambahTitikPopuler")?.addEventListener("submit", as
 // Panggil saat halaman pelanggan.html dimuat
 document.addEventListener("DOMContentLoaded", muatDatabaseTitikPopuler);
 
+    if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+    
     
   </script>
 </body>
