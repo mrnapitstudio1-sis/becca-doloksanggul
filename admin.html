@@ -94,6 +94,60 @@
     </div>
   </div>
 
+  <!-- MODAL TAMBAH TITIK POPULER OLEH ADMIN -->
+  <div id="modalTambahTitikAdmin" class="hidden fixed inset-0 z-[3150] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl border border-zinc-200">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-extrabold text-zinc-900">📌 Tambah Titik Populer</h3>
+        <button type="button" id="btnTutupModalTitikAdmin" class="text-xs font-extrabold text-zinc-500 px-2 py-1">✕</button>
+      </div>
+
+      <form id="formTambahTitikAdmin" class="space-y-3">
+        <div>
+          <label for="etAdminTitikNama" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            Nama Lokasi / Tempat *
+          </label>
+          <input type="text" id="etAdminTitikNama" placeholder="Contoh: Kantor Camat Doloksanggul" required
+                 class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+        </div>
+
+        <div>
+          <label for="selAdminTitikKategori" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+            Kategori
+          </label>
+          <select id="selAdminTitikKategori"
+                  class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 bg-white text-xs font-bold text-zinc-900">
+            <option value="Pusat Kota & Fasilitas Umum">🏪 Pusat Kota &amp; Fasilitas Umum</option>
+            <option value="Desa & Kelurahan">🏘️ Desa &amp; Kelurahan</option>
+            <option value="Kantor & Sekolah">🏫 Kantor &amp; Sekolah</option>
+            <option value="Rumah Ibadah">⛪ Rumah Ibadah</option>
+            <option value="Usaha, Kafe & Kuliner">☕ Usaha, Kafe &amp; Kuliner</option>
+          </select>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="etAdminTitikKoordinat" class="text-[11px] font-extrabold text-zinc-700 uppercase">
+              Koordinat (Lat, Lng) *
+            </label>
+            <button type="button" id="btnGpsTitikAdmin"
+                    class="px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-[#14532D] text-[10.5px] font-extrabold">
+              📡 Pakai GPS Saya
+            </button>
+          </div>
+          <input type="text" id="etAdminTitikKoordinat" placeholder="Contoh: 2.2638, 98.7486" required
+                 class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+          <p class="text-[10.5px] text-zinc-500 mt-1">Tempel koordinat dari Google Maps (pisahkan dengan koma).</p>
+        </div>
+
+        <button type="submit" id="btnSimpanTitikAdmin"
+                class="w-full py-3 rounded-xl bg-[#14532D] hover:bg-emerald-900 text-white text-xs font-extrabold shadow-md">
+          SIMPAN TITIK POPULER
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- HEADER AKSEN GORGOR BATAK -->
   <header class="sticky top-0 z-[1000] bg-white border-b border-zinc-200 shadow-xs">
     <div class="h-1.5 w-full flex">
@@ -122,22 +176,26 @@
       </button>
     </div>
 
-    <!-- NAVIGASI TAB ADMIN -->
-    <nav class="max-w-md mx-auto px-2 pb-2 grid grid-cols-4 gap-1.5 bg-white">
+    <!-- NAVIGASI 5 TAB ADMIN -->
+    <nav class="max-w-md mx-auto px-2 pb-2 grid grid-cols-5 gap-1 bg-white">
       <button type="button" data-tab="tabMitraAkun"
-              class="admin-tab-btn py-2 px-1 rounded-xl bg-[#14532D] text-white text-[11px] font-extrabold text-center transition">
-        🛺 Mitra &amp; Akun
+              class="admin-tab-btn py-2 px-1 rounded-xl bg-[#14532D] text-white text-[10.5px] font-extrabold text-center transition">
+        🛺 Akun
       </button>
       <button type="button" data-tab="tabKeuangan"
-              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[11px] font-bold text-center transition">
-        💰 Top Up/Cair
+              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[10.5px] font-bold text-center transition">
+        💰 Saldo
+      </button>
+      <button type="button" data-tab="tabTitikPopuler"
+              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[10.5px] font-bold text-center transition">
+        📍 Titik
       </button>
       <button type="button" data-tab="tabTarif"
-              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[11px] font-bold text-center transition">
+              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[10.5px] font-bold text-center transition">
         ⚙️ Tarif
       </button>
       <button type="button" data-tab="tabOrders"
-              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[11px] font-bold text-center transition">
+              class="admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[10.5px] font-bold text-center transition">
         📋 Order
       </button>
     </nav>
@@ -257,7 +315,55 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: PENGATURAN TARIF 3 JENIS ANGKUTAN                            -->
+    <!-- TAB 3: KELOLA & HAPUS DATABASE TITIK POPULER KOMUNITAS              -->
+    <!-- =================================================================== -->
+    <div id="tabTitikPopuler" class="admin-tab-panel hidden space-y-4">
+      <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <h2 class="text-sm font-extrabold text-zinc-900 truncate">📍 Titik Populer &amp; Desa</h2>
+              <span id="badgeJumlahTitikPopuler" class="px-2 py-0.5 rounded-md bg-emerald-100 text-[#14532D] text-[10px] font-extrabold shrink-0">0</span>
+            </div>
+            <p class="text-[11px] text-zinc-500">Moderasi lokasi yang ditambahkan warga &amp; mitra</p>
+          </div>
+
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" id="btnBukaModalTitikAdmin"
+                    class="px-2.5 py-1.5 rounded-xl bg-[#14532D] hover:bg-emerald-900 text-white text-xs font-extrabold transition">
+              ➕ Tambah
+            </button>
+            <button type="button" id="btnRefreshTitikPopulerAdmin"
+                    class="px-2.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold transition">
+              🔄
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter & Pencarian Titik Populer -->
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="etCariTitikAdmin" placeholder="Cari nama lokasi / penyumbang..."
+                 class="col-span-2 px-3 py-2 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+          <select id="selFilterKategoriTitikAdmin"
+                  class="px-2 py-2 rounded-xl border border-zinc-300 bg-white text-xs font-extrabold text-zinc-800">
+            <option value="ALL">Semua Kategori</option>
+            <option value="Pusat Kota & Fasilitas Umum">Fasilitas Umum</option>
+            <option value="Desa & Kelurahan">Desa / Kel.</option>
+            <option value="Kantor & Sekolah">Kantor / Sekolah</option>
+            <option value="Rumah Ibadah">Rumah Ibadah</option>
+            <option value="Usaha, Kafe & Kuliner">Usaha &amp; Kuliner</option>
+          </select>
+        </div>
+
+        <!-- Daftar Titik Populer -->
+        <div id="listTitikPopulerAdmin" class="space-y-2 max-h-[500px] overflow-y-auto pr-0.5">
+          <p class="text-xs text-zinc-400 text-center py-4">Memuat daftar titik populer...</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: PENGATURAN TARIF 3 JENIS ANGKUTAN                            -->
     <!-- =================================================================== -->
     <div id="tabTarif" class="admin-tab-panel hidden space-y-4">
       <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-3.5">
@@ -343,7 +449,7 @@
     </div>
 
     <!-- =================================================================== -->
-    <!-- TAB 4: MONITOR SEMUA PESANAN (ORDERS)                               -->
+    <!-- TAB 5: MONITOR SEMUA PESANAN (ORDERS)                               -->
     <!-- =================================================================== -->
     <div id="tabOrders" class="admin-tab-panel hidden space-y-4">
       <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-3">
@@ -462,9 +568,9 @@
       btn.addEventListener("click", () => {
         const targetId = btn.getAttribute("data-tab");
         tabButtons.forEach((b) => {
-          b.className = "admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[11px] font-bold text-center transition";
+          b.className = "admin-tab-btn py-2 px-1 rounded-xl bg-zinc-100 text-zinc-700 text-[10.5px] font-bold text-center transition";
         });
-        btn.className = "admin-tab-btn py-2 px-1 rounded-xl bg-[#14532D] text-white text-[11px] font-extrabold text-center transition";
+        btn.className = "admin-tab-btn py-2 px-1 rounded-xl bg-[#14532D] text-white text-[10.5px] font-extrabold text-center transition";
 
         tabPanels.forEach((p) => p.classList.add("hidden"));
         document.getElementById(targetId)?.classList.remove("hidden");
@@ -503,7 +609,6 @@
         return;
       }
 
-      // Urutkan yang PENDING paling atas
       drivers.sort((a, b) => (a.statusAkun === "PENDING" ? -1 : 1) - (b.statusAkun === "PENDING" ? -1 : 1));
 
       container.innerHTML = drivers.map((d) => {
@@ -703,7 +808,167 @@
     document.getElementById("selFilterRoleAkun").addEventListener("change", renderDaftarAkunAdmin);
 
     // =========================================================================
-    // 6. PENYESUAIAN SALDO CREDIT MANUAL OLEH ADMIN
+    // 6. KELOLA & HAPUS TITIK POPULER KOMUNITAS (DELETE_TITIK_POPULER)
+    // =========================================================================
+    let cacheTitikPopulerAdmin = [];
+
+    async function loadTitikPopulerAdmin() {
+      const container = document.getElementById("listTitikPopulerAdmin");
+      container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4">Memuat daftar titik populer...</p>`;
+
+      const res = await callBeccaApi("get_titik_populer", {});
+      if (!res || !res.success) {
+        container.innerHTML = `<p class="text-xs text-red-600 font-bold text-center py-3">${escapeHtml(res?.message || "Gagal memuat Titik Populer.")}</p>`;
+        return;
+      }
+
+      cacheTitikPopulerAdmin = Array.isArray(res.data) ? res.data : [];
+      document.getElementById("badgeJumlahTitikPopuler").textContent = `${cacheTitikPopulerAdmin.length} titik`;
+      renderTitikPopulerAdmin();
+    }
+
+    function renderTitikPopulerAdmin() {
+      const container = document.getElementById("listTitikPopulerAdmin");
+      const keyword = String(document.getElementById("etCariTitikAdmin").value || "").trim().toLowerCase();
+      const katFilter = String(document.getElementById("selFilterKategoriTitikAdmin").value || "ALL");
+
+      const filtered = cacheTitikPopulerAdmin.filter((item) => {
+        if (katFilter !== "ALL" && item.kategori !== katFilter) return false;
+        if (!keyword) return true;
+        const hay = `${item.namaLokasi} ${item.kategori} ${item.ditambahkanOleh} ${item.titikId}`.toLowerCase();
+        return hay.includes(keyword);
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">Tidak ada Titik Populer yang cocok.</p>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((pt) => {
+        const mapsUrl = `https://www.google.com/maps?q=${encodeURIComponent(pt.lat + "," + pt.lng)}`;
+        return `
+          <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2.5">
+            <div class="min-w-0 space-y-0.5">
+              <p class="text-xs font-extrabold text-zinc-900 leading-snug">${escapeHtml(pt.namaLokasi)}</p>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-[#14532D] text-[10px] font-extrabold">
+                  ${escapeHtml(pt.kategori)}
+                </span>
+                <span class="text-[10.5px] text-zinc-500 truncate">Oleh: ${escapeHtml(pt.ditambahkanOleh || "Warga")}</span>
+              </div>
+              <p class="text-[10.5px] font-bold text-zinc-600">
+                ${Number(pt.lat).toFixed(5)}, ${Number(pt.lng).toFixed(5)} •
+                <a href="${mapsUrl}" target="_blank" class="text-[#14532D] underline">🗺️ Cek Peta</a>
+              </p>
+            </div>
+
+            <button type="button"
+                    onclick="konfirmasiHapusTitikPopuler('${escapeJsStr(pt.titikId)}', '${escapeJsStr(pt.namaLokasi)}')"
+                    class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white border border-red-200 text-[11px] font-extrabold shrink-0 transition">
+              🗑️ Hapus
+            </button>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function konfirmasiHapusTitikPopuler(titikId, namaLokasi) {
+      if (!confirm(`Hapus titik populer "${namaLokasi}" secara permanen dari database?`)) return;
+
+      showToast("Menghapus titik populer...", "info");
+
+      const res = await callBeccaApi("delete_titik_populer", {
+        adminUserId: adminUser.userId,
+        titikId: titikId
+      });
+
+      if (res && res.success) {
+        localStorage.removeItem("becca_titik_populer_cache");
+        showToast(res.message || "Titik populer berhasil dihapus.", "success");
+        await loadTitikPopulerAdmin();
+      } else {
+        showToast(res?.message || "Gagal menghapus titik populer.", "error");
+      }
+    }
+
+    document.getElementById("btnRefreshTitikPopulerAdmin").addEventListener("click", loadTitikPopulerAdmin);
+    document.getElementById("etCariTitikAdmin").addEventListener("input", renderTitikPopulerAdmin);
+    document.getElementById("selFilterKategoriTitikAdmin").addEventListener("change", renderTitikPopulerAdmin);
+
+    // Modal Tambah Titik Populer oleh Admin
+    document.getElementById("btnBukaModalTitikAdmin").addEventListener("click", () => {
+      document.getElementById("etAdminTitikNama").value = "";
+      document.getElementById("etAdminTitikKoordinat").value = "";
+      document.getElementById("modalTambahTitikAdmin").classList.remove("hidden");
+    });
+
+    document.getElementById("btnTutupModalTitikAdmin").addEventListener("click", () => {
+      document.getElementById("modalTambahTitikAdmin").classList.add("hidden");
+    });
+
+    document.getElementById("btnGpsTitikAdmin").addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        showToast("Browser tidak mendukung GPS.", "error");
+        return;
+      }
+      showToast("Membaca lokasi GPS perangkat...", "info");
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          document.getElementById("etAdminTitikKoordinat").value =
+            `${pos.coords.latitude.toFixed(6)}, ${pos.coords.longitude.toFixed(6)}`;
+          showToast("Koordinat GPS berhasil diisi.", "success");
+        },
+        () => showToast("Gagal mengambil lokasi GPS.", "error"),
+        { enableHighAccuracy: true, timeout: 8000 }
+      );
+    });
+
+    document.getElementById("formTambahTitikAdmin").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const namaLokasi = document.getElementById("etAdminTitikNama").value.trim();
+      const kategori = document.getElementById("selAdminTitikKategori").value;
+      const rawCoord = document.getElementById("etAdminTitikKoordinat").value.trim();
+      const parts = rawCoord.split(",");
+
+      if (parts.length !== 2) {
+        showToast("Format koordinat harus Lat, Lng (contoh: 2.2638, 98.7486).", "error");
+        return;
+      }
+
+      const lat = Number(parts[0].trim());
+      const lng = Number(parts[1].trim());
+      if (isNaN(lat) || isNaN(lng) || !lat || !lng) {
+        showToast("Angka koordinat Lat/Lng tidak valid.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btnSimpanTitikAdmin");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan...";
+
+      const res = await callBeccaApi("add_titik_populer", {
+        namaLokasi,
+        kategori,
+        lat,
+        lng,
+        ditambahkanOleh: `Admin (${adminUser.nama || "Admin"})`
+      });
+
+      btn.disabled = false;
+      btn.textContent = "SIMPAN TITIK POPULER";
+
+      if (res && res.success) {
+        localStorage.removeItem("becca_titik_populer_cache");
+        document.getElementById("modalTambahTitikAdmin").classList.add("hidden");
+        showToast(res.message || "Titik populer ditambahkan.", "success");
+        await loadTitikPopulerAdmin();
+      } else {
+        showToast(res?.message || "Gagal menambahkan titik populer.", "error");
+      }
+    });
+
+    // =========================================================================
+    // 7. PENYESUAIAN SALDO CREDIT MANUAL OLEH ADMIN
     // =========================================================================
     function bukaModalAdjustCredit(userId, driverId, nama, saldoSaatIni) {
       document.getElementById("hdnCreditUserId").value = userId || "";
@@ -755,7 +1020,7 @@
     });
 
     // =========================================================================
-    // 7. KELOLA TOP UP & CASHOUT
+    // 8. KELOLA TOP UP & CASHOUT
     // =========================================================================
     async function loadTopupAdmin() {
       const container = document.getElementById("listTopupAdmin");
@@ -900,7 +1165,7 @@
     document.getElementById("btnRefreshCashoutAdmin").addEventListener("click", loadCashoutAdmin);
 
     // =========================================================================
-    // 8. PENGATURAN TARIF 3 ARMADA
+    // 9. PENGATURAN TARIF 3 ARMADA
     // =========================================================================
     async function loadTarifAdmin() {
       const res = await callBeccaApi("get_tarif", {});
@@ -945,7 +1210,7 @@
     });
 
     // =========================================================================
-    // 9. MONITOR PESANAN (ORDERS)
+    // 10. MONITOR PESANAN (ORDERS)
     // =========================================================================
     async function loadOrdersAdmin() {
       const container = document.getElementById("listOrdersAdmin");
@@ -995,12 +1260,13 @@
     document.getElementById("btnRefreshOrdersAdmin").addEventListener("click", loadOrdersAdmin);
 
     // =========================================================================
-    // 10. INISIALISASI SAAT HALAMAN DIBUKA
+    // 11. INISIALISASI SAAT HALAMAN DIBUKA
     // =========================================================================
     document.addEventListener("DOMContentLoaded", () => {
       if (!adminUser) return;
       loadDriversAdmin();
       muatSemuaAkunAdmin();
+      loadTitikPopulerAdmin();
       loadTopupAdmin();
       loadCashoutAdmin();
       loadTarifAdmin();
