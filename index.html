@@ -60,7 +60,45 @@
     </div>
   </header>
 
-  <main class="w-full max-w-md mx-auto px-4 py-5 space-y-4">
+  <main class="w-full max-w-md mx-auto px-4 py-4 space-y-3.5">
+
+    <!-- STATISTIK KOMUNITAS BERGABUNG (DI ATAS FORM LOGIN) -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-3.5 space-y-2.5">
+      <div class="flex items-center justify-between px-0.5">
+        <span class="text-[11px] font-extrabold text-zinc-700 uppercase tracking-wide">
+          🤝 Komunitas Becca Doloksanggul
+        </span>
+        <span class="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#14532D]">
+          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse"></span> Aktif Melayani
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div class="p-3 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-[#14532D] text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+            🛺
+          </div>
+          <div class="min-w-0">
+            <p id="statTotalMitra" class="text-lg font-extrabold text-[#14532D] leading-none">...</p>
+            <p class="text-[11px] font-bold text-zinc-700 mt-1 leading-tight">Mitra Driver</p>
+          </div>
+        </div>
+
+        <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-xl bg-zinc-900 text-white flex items-center justify-center text-lg shrink-0 shadow-xs">
+            🙋
+          </div>
+          <div class="min-w-0">
+            <p id="statTotalPelanggan" class="text-lg font-extrabold text-zinc-900 leading-none">...</p>
+            <p class="text-[11px] font-bold text-zinc-700 mt-1 leading-tight">Pelanggan</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-zinc-500 text-center leading-snug">
+        Warga Doloksanggul sudah bergabung! Daftar gratis sekarang sebagai Penumpang atau Mitra Driver.
+      </p>
+    </section>
 
     <!-- KARTU AUTENTIKASI (MASUK / DAFTAR BARU) -->
     <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm overflow-hidden">
@@ -230,6 +268,7 @@
 
   <script src="./js/api.js"></script>
   <script>
+    // 1. CEK JIKA SUDAH LOGIN -> ARAHKAN KE HALAMAN ROLE MASING-MASING
     (function checkExistingLogin() {
       const urlParams = new URLSearchParams(window.location.search);
       if (urlParams.get("logout") === "1") {
@@ -249,6 +288,45 @@
       } catch (e) {}
     })();
 
+    // 2. MUAT STATISTIK PUBLIK (MITRA DRIVER & PELANGGAN)
+    (async function loadPublicCommunityStats() {
+      const elMitra = document.getElementById("statTotalMitra");
+      const elPelanggan = document.getElementById("statTotalPelanggan");
+
+      // Tampilkan cache terakhir lebih dulu agar instan
+      try {
+        const cached = JSON.parse(localStorage.getItem("becca_public_stats") || "null");
+        if (cached) {
+          elMitra.textContent = (Number(cached.totalMitra) || 0).toLocaleString("id-ID");
+          elPelanggan.textContent = (Number(cached.totalPelanggan) || 0).toLocaleString("id-ID");
+        }
+      } catch (e) {}
+
+      // Ambil angka real-time dari server
+      try {
+        const res = await callBeccaApi("get_public_stats", {});
+        if (res && res.success && res.data) {
+          const mitraCount = Number(res.data.totalMitra) || 0;
+          const pelangganCount = Number(res.data.totalPelanggan) || 0;
+          elMitra.textContent = mitraCount.toLocaleString("id-ID");
+          elPelanggan.textContent = pelangganCount.toLocaleString("id-ID");
+          localStorage.setItem("becca_public_stats", JSON.stringify({
+            totalMitra: mitraCount,
+            totalPelanggan: pelangganCount
+          }));
+        } else if (elMitra.textContent === "...") {
+          elMitra.textContent = "0";
+          elPelanggan.textContent = "0";
+        }
+      } catch (e) {
+        if (elMitra.textContent === "...") {
+          elMitra.textContent = "0";
+          elPelanggan.textContent = "0";
+        }
+      }
+    })();
+
+    // 3. TOAST NOTIFIKASI
     let toastIdxTimer = null;
     function showToast(message, type = "success") {
       const box = document.getElementById("toastIndex");
@@ -272,6 +350,7 @@
       document.getElementById("toastIndex").classList.add("hidden");
     });
 
+    // 4. NAVIGASI TAB MASUK / DAFTAR & PILIHAN ROLE
     const tabBtnMasuk = document.getElementById("tabBtnMasuk");
     const tabBtnDaftar = document.getElementById("tabBtnDaftar");
     const formLogin = document.getElementById("formLoginBecca");
@@ -312,6 +391,7 @@
     btnRolePelanggan.addEventListener("click", () => setRolePendaftaran("PELANGGAN"));
     btnRoleDriver.addEventListener("click", () => setRolePendaftaran("DRIVER"));
 
+    // 5. KOMPRESI GAMBAR KE BASE64 (MAKS 800PX)
     function compressFileToBase64(fileInput) {
       return new Promise((resolve) => {
         const file = fileInput && fileInput.files && fileInput.files[0];
@@ -348,6 +428,7 @@
       });
     }
 
+    // 6. PROSES LOGIN
     formLogin.addEventListener("submit", async (e) => {
       e.preventDefault();
       const noHp = document.getElementById("etLoginHp").value.trim();
@@ -377,6 +458,7 @@
       }
     });
 
+    // 7. PROSES REGISTER (PENUMPANG & MITRA DRIVER 3 ARMADA)
     formRegister.addEventListener("submit", async (e) => {
       e.preventDefault();
       const role = hdnRoleDaftar.value;
@@ -446,6 +528,7 @@
       }
     });
 
+    // 8. REGISTRASI SERVICE WORKER & TOMBOL INSTAL PWA
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("./sw.js").catch(() => {});
     }
