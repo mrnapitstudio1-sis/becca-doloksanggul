@@ -679,6 +679,11 @@
     document.getElementById("btnSegarkanRiwayat").addEventListener("click", () => muatRiwayatTransaksi(true));
 
     muatRiwayatTransaksi(false);
+    if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
   </script>
 </body>
 </html>
