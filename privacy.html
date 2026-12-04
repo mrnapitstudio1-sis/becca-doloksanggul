@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kebijakan Privasi - Becca Doloksanggul</title>
+
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#14532D" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    html {
+      font-size: 18px; /* Skala huruf naik 1 tingkat dari standar 16px */
+    }
+    button, a {
+      touch-action: manipulation;
+    }
+  </style>
+</head>
+<body class="min-h-dvh bg-zinc-100 text-zinc-900 select-none pb-12">
+
+  <!-- HEADER AKSEN GORGOR BATAK -->
+  <header class="sticky top-0 z-[1000] bg-white border-b border-zinc-200 shadow-xs">
+    <div class="h-1.5 w-full flex">
+      <div class="w-1/3 bg-[#B91C1C]"></div>
+      <div class="w-1/3 bg-[#18181B]"></div>
+      <div class="w-1/3 bg-[#14532D]"></div>
+    </div>
+
+    <div class="max-w-md mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="./index.html"
+           class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-zinc-800 text-xs font-extrabold shrink-0 transition">
+          ← Beranda
+        </a>
+        <h1 class="text-sm font-extrabold text-zinc-900 truncate">Kebijakan Privasi</h1>
+      </div>
+
+      <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[#14532D] text-[10.5px] font-extrabold shrink-0">
+        Play Console Ready
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 py-4 space-y-4">
+
+    <!-- IDENTITAS PENGELOLA & RINGKASAN -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-5 space-y-2.5">
+      <div class="flex items-center gap-3">
+        <img src="./icon.png" alt="Logo Becca Doloksanggul"
+             onerror="this.style.display='none'"
+             class="w-12 h-12 rounded-2xl object-cover border-2 border-[#14532D] shrink-0" />
+        <div>
+          <h2 class="text-sm font-extrabold text-zinc-900">BECCA DOLOKSANGGUL</h2>
+          <p class="text-[11px] font-bold text-[#14532D]">Pengembang: Mr. Napit Studio</p>
+          <p class="text-[10.5px] text-zinc-500">Berlaku efektif: 4 Desember 2026</p>
+        </div>
+      </div>
+
+      <p class="text-xs text-zinc-700 leading-relaxed pt-1">
+        Kebijakan Privasi ini menjelaskan bagaimana aplikasi <b>Becca Doloksanggul</b> (dikelola oleh <b>Mr. Napit Studio</b> di Kabupaten Humbang Hasundutan, Sumatera Utara) mengumpulkan, menggunakan, menyimpan, dan melindungi informasi pribadi pengguna baik sebagai <b>Penumpang</b> maupun <b>Mitra Driver</b>.
+      </p>
+    </section>
+
+    <!-- 1. DATA AKUN & PROFIL PENGGUNA -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2">
+      <h3 class="text-sm font-extrabold text-zinc-900">1. Data Akun &amp; Identitas yang Dikumpulkan</h3>
+      <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-700 leading-relaxed">
+        <li><b>Data Pendaftaran Dasar (Penumpang &amp; Mitra):</b> Nama lengkap, nomor telepon/WhatsApp aktif untuk komunikasi pesanan, serta kata sandi akun.</li>
+        <li><b>Data Verifikasi Mitra Driver:</b> Nomor plat kendaraan, jenis armada (Sepeda Motor, Becak Mesin, atau Becak Barang), serta nomor dompet digital (DANA) atau rekening bank untuk pencairan saldo pendapatan.</li>
+        <li><b>Data Transaksi &amp; Dompet Credit:</b> Riwayat pemesanan perjalanan/jastip, penilaian (rating), catatan mutasi top up/pencairan saldo, serta kontribusi titik lokasi populer yang Anda simpan secara sukarela.</li>
+      </ul>
+    </section>
+
+    <!-- 2. PENGGUNAAN IZIN LOKASI GPS -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2">
+      <h3 class="text-sm font-extrabold text-zinc-900">2. Izin Akses Lokasi GPS (Precise Location)</h3>
+      <p class="text-xs text-zinc-700 leading-relaxed">
+        Aplikasi meminta izin akses lokasi perangkat (<code>ACCESS_FINE_LOCATION</code> dan <code>ACCESS_COARSE_LOCATION</code>) hanya saat aplikasi aktif digunakan untuk fungsi berikut:
+      </p>
+      <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-700 leading-relaxed">
+        <li><b>Bagi Penumpang:</b> Menentukan titik penjemputan otomatis, memilih titik tujuan di peta, serta menghitung jarak tempuh dan estimasi ongkos perjalanan.</li>
+        <li><b>Bagi Mitra Driver:</b> Menampilkan posisi armada secara real-time di peta penumpang saat status mitra <b>ONLINE</b> dan memandu navigasi menuju lokasi penjemputan maupun pengantaran.</li>
+        <li><b>Batasan Pelacakan:</b> Aplikasi tidak merekam atau menjual riwayat perjalanan pribadi untuk tujuan periklanan, dan pembaruan posisi GPS berhenti ketika Mitra Driver beralih ke status <b>OFFLINE</b> atau keluar dari aplikasi.</li>
+      </ul>
+    </section>
+
+    <!-- 3. PENGGUNAAN IZIN KAMERA & GALERI -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2">
+      <h3 class="text-sm font-extrabold text-zinc-900">3. Izin Kamera &amp; Galeri Foto</h3>
+      <p class="text-xs text-zinc-700 leading-relaxed">
+        Akses kamera dan pemilihan gambar dari galeri perangkat hanya dipicu atas tindakan langsung pengguna saat mengunggah foto:
+      </p>
+      <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-700 leading-relaxed">
+        <li><b>Foto Profil Akun:</b> Memudahkan pengenalan antara Penumpang dan Mitra Driver saat bertemu di titik jemput.</li>
+        <li><b>Dokumen Verifikasi Mitra Driver:</b> Unggahan foto KTP dan foto fisik kendaraan (tampak plat nomor) untuk validasi keamanan sebelum akun mitra diaktifkan oleh Admin.</li>
+        <li><b>Bukti Transaksi &amp; Struk Jastip:</b> Unggahan bukti transfer pengajuan Top Up Saldo Credit dan foto struk belanja pada layanan titip beli (Jastip).</li>
+      </ul>
+    </section>
+
+    <!-- 4. PEMBAGIAN & KEAMANAN DATA -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2">
+      <h3 class="text-sm font-extrabold text-zinc-900">4. Pembagian &amp; Keamanan Data</h3>
+      <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-700 leading-relaxed">
+        <li><b>Tidak Dijual ke Pihak Ketiga:</b> Kami tidak pernah menjual, menyewakan, atau memperdagangkan data pribadi pengguna kepada pengiklan maupun pialang data.</li>
+        <li><b>Pertukaran Terbatas Antar-Pihak Pesanan:</b> Nama, nomor WhatsApp, jenis/plat kendaraan, serta titik jemput dan tujuan hanya ditampilkan kepada Penumpang dan Mitra Driver yang terhubung dalam satu pesanan aktif.</li>
+        <li><b>Infrastruktur &amp; Layanan Peta:</b> Data operasional disimpan menggunakan layanan cloud terenkripsi Google Workspace (Google Sheets &amp; Google Drive) dengan pembatasan hak akses Admin, serta memanfaatkan ubin peta terbuka OpenStreetMap dan Esri World Imagery.</li>
+      </ul>
+    </section>
+
+    <!-- 5. HAK PENGGUNA & PENGHAPUSAN AKUN -->
+    <section class="bg-white rounded-3xl border border-zinc-200 shadow-sm p-4 space-y-2">
+      <h3 class="text-sm font-extrabold text-zinc-900">5. Hak Pengguna &amp; Penghapusan Akun Permanen</h3>
+      <p class="text-xs text-zinc-700 leading-relaxed">
+        Sesuai kebijakan Google Play, pengguna berhak mengakses, memperbarui, maupun meminta penghapusan akun dan data pribadinya secara permanen:
+      </p>
+      <ul class="list-disc list-inside space-y-1.5 text-xs text-zinc-700 leading-relaxed">
+        <li><b>Permintaan Penghapusan Akun:</b> Hubungi Admin Becca Doloksanggul melalui tombol WhatsApp di bawah dengan menyertakan <b>Nama Terdaftar</b> dan <b>Nomor HP Akun</b>.</li>
+        <li><b>Waktu Pemrosesan:</b> Admin akan menghapus baris data akun Anda dari database pengguna dan armada paling lambat dalam <b>3 x 24 jam</b> setelah konfirmasi diterima.</li>
+        <li><b>Batasan Usia:</b> Layanan pemesanan transportasi dan dompet saldo ditujukan bagi pengguna berusia minimal <b>17 tahun</b> atau digunakan di bawah pengawasan orang tua/wali.</li>
+      </ul>
+    </section>
+
+    <!-- 6. KONTAK PENGEMBANG & ADMIN -->
+    <section class="bg-zinc-900 text-white rounded-3xl p-4 space-y-2.5 shadow-md">
+      <h3 class="text-sm font-extrabold text-emerald-400">6. Kontak Resmi &amp; Permintaan Hapus Data</h3>
+      <p class="text-xs text-zinc-300 leading-relaxed">
+        Jika Anda memiliki pertanyaan terkait Kebijakan Privasi ini atau ingin mengajukan penghapusan akun/data pribadi pada aplikasi <b>Becca Doloksanggul</b> (Mr. Napit Studio), silakan hubungi kami:
+      </p>
+      <div class="text-[11px] text-zinc-300 space-y-0.5 bg-zinc-800/80 p-3 rounded-2xl border border-zinc-700">
+        <p><b>Pengelola:</b> Mr. Napit Studio — Becca Doloksanggul</p>
+        <p><b>Wilayah Operasional:</b> Kec. Doloksanggul, Kab. Humbang Hasundutan, Sumatera Utara</p>
+      </div>
+      <a id="linkWaPrivacyAdmin" href="https://wa.me/6281200000000" target="_blank"
+         class="block w-full text-center py-3 rounded-2xl bg-[#14532D] hover:bg-emerald-800 text-white text-xs font-extrabold transition">
+        💬 Hubungi Admin / Ajukan Hapus Akun via WhatsApp
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="max-w-md mx-auto px-4 pt-2 text-center text-xs text-zinc-500 space-y-1">
+    <p>
+      <a href="./index.html" class="underline hover:text-zinc-800">Beranda</a> •
+      <a href="./tentang.html" class="underline hover:text-zinc-800">Tentang Aplikasi</a>
+    </p>
+    <p>© 2026 Becca Doloksanggul • Mr. Napit Studio</p>
+  </footer>
+
+  <script src="./js/api.js"></script>
+  <script>
+    (async function muatKontakAdminPrivacy() {
+      try {
+        const res = await callBeccaApi("get_tarif", {});
+        if (res && res.success && res.data && res.data.waAdmin) {
+          const hpClean = String(res.data.waAdmin).replace(/[^0-9]/g, "");
+          const hpWa = hpClean.startsWith("0") ? "62" + hpClean.substring(1) : hpClean;
+          document.getElementById("linkWaPrivacyAdmin").href =
+            `https://wa.me/${hpWa}?text=${encodeURIComponent("Horas Admin Becca Doloksanggul, saya ingin menanyakan Kebijakan Privasi / mengajukan penghapusan akun.")}`;
+        }
+      } catch (e) {}
+    })();
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
