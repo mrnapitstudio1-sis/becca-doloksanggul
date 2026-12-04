@@ -251,63 +251,97 @@
       <!-- 3. TITIK JEMPUT & TUJUAN (DENGAN PINTASAN DOLOKSANGGUL & AUTOCOMPLETE) -->
       <div class="space-y-3 pt-1 border-t border-zinc-100">
 
-        <!-- PINTASAN CEPAT LOKASI POPULER & DESA DOLOKSANGGUL -->
-        <div class="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <label for="selLandmarkDoloksanggul" class="text-[11px] font-extrabold text-zinc-700 uppercase">
-              📍 Pintasan Titik Populer &amp; Desa:
-            </label>
-            <select id="selTargetLandmark" class="px-2 py-0.5 rounded-lg border border-zinc-300 bg-white text-[11px] font-extrabold text-[#14532D]">
-              <option value="TUJUAN">Set ke Tujuan 🔴</option>
-              <option value="JEMPUT">Set ke Jemput 🟢</option>
-            </select>
-          </div>
-          <select id="selLandmarkDoloksanggul"
-                  class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]">
-            <option value="">-- Pilih Lokasi / Desa di Kec. Doloksanggul --</option>
-            <optgroup label="Pusat Kota & Fasilitas Umum">
-              <option value="2.2638,98.7486|Pasar Tradisional Doloksanggul">🏪 Pasar Tradisional Doloksanggul (Onan)</option>
-              <option value="2.2621,98.7469|Simpang Empat Kota Doloksanggul">🚦 Simpang Empat Kota Doloksanggul</option>
-              <option value="2.2667,98.7448|RSUD Doloksanggul">🏥 RSUD Doloksanggul</option>
-              <option value="2.2574,98.7519|Terminal Doloksanggul">🚌 Terminal Doloksanggul</option>
-              <option value="2.2652,98.7505|Taman Kota / Lapangan Merdeka Doloksanggul">🌳 Taman Kota / Lapangan Merdeka</option>
-              <option value="2.2485,98.7632|Kompleks Perkantoran Bupati (Bukit Inspirasi)">🏛️ Kantor Bupati / Bukit Inspirasi</option>
-              <option value="2.2634,98.7455|Gereja HKBP Doloksanggul Kota">⛪ Gereja HKBP Doloksanggul Kota</option>
-              <option value="2.2649,98.7478|Gereja Katolik St. Fidelis Doloksanggul">⛪ Gereja Katolik St. Fidelis</option>
-              <option value="2.2610,98.7525|SMAN 1 Doloksanggul">🏫 SMAN 1 Doloksanggul</option>
-              <option value="2.2545,98.7420|SMKN 1 & SMKN 2 Doloksanggul">🏫 SMKN 1 &amp; SMKN 2 Doloksanggul</option>
-            </optgroup>
-            <optgroup label="Kelurahan & Desa di Kec. Doloksanggul">
-              <option value="2.2635,98.7480|Kelurahan Pasar Doloksanggul">🏘️ Kelurahan Pasar Doloksanggul</option>
-              <option value="2.2695,98.7445|Desa Pasaribu, Doloksanggul">🏘️ Desa Pasaribu</option>
-              <option value="2.2585,98.7415|Desa Bonani Onan, Doloksanggul">🏘️ Desa Bonani Onan</option>
-              <option value="2.2530,98.7555|Desa Sosor Gonting, Doloksanggul">🏘️ Desa Sosor Gonting</option>
-              <option value="2.2735,98.7520|Desa Purba Dolok, Doloksanggul">🏘️ Desa Purba Dolok</option>
-              <option value="2.2760,98.7395|Desa Purba Manalu, Doloksanggul">🏘️ Desa Purba Manalu</option>
-              <option value="2.2450,98.7490|Desa Matiti I, Doloksanggul">🏘️ Desa Matiti I</option>
-              <option value="2.2380,98.7540|Desa Matiti II, Doloksanggul">🏘️ Desa Matiti II</option>
-              <option value="2.2710,98.7610|Desa Sihite I, Doloksanggul">🏘️ Desa Sihite I</option>
-              <option value="2.2775,98.7660|Desa Sihite II, Doloksanggul">🏘️ Desa Sihite II</option>
-              <option value="2.2615,98.7350|Desa Lumban Purba, Doloksanggul">🏘️ Desa Lumban Purba</option>
-              <option value="2.2520,98.7310|Desa Lumban Tobing, Doloksanggul">🏘️ Desa Lumban Tobing</option>
-              <option value="2.2820,98.7485|Desa Sirisirisi, Doloksanggul">🏘️ Desa Sirisirisi</option>
-              <option value="2.2880,98.7550|Desa Sosor Tambok, Doloksanggul">🏘️ Desa Sosor Tambok</option>
-              <option value="2.2440,98.7360|Desa Huta Bagasan, Doloksanggul">🏘️ Desa Huta Bagasan</option>
-              <option value="2.2350,98.7410|Desa Hutagurgur, Doloksanggul">🏘️ Desa Hutagurgur</option>
-              <option value="2.2660,98.7680|Desa Saitnihuta, Doloksanggul">🏘️ Desa Saitnihuta</option>
-              <option value="2.2565,98.7695|Desa Silaga-laga, Doloksanggul">🏘️ Desa Silaga-laga</option>
-              <option value="2.2410,98.7710|Desa Aek Lung, Doloksanggul">🏘️ Desa Aek Lung</option>
-              <option value="2.2310,98.7620|Desa Pakkat Hauagong, Doloksanggul">🏘️ Desa Pakkat Hauagong</option>
-              <option value="2.2840,98.7340|Desa Simangaronsang, Doloksanggul">🏘️ Desa Simangaronsang</option>
-              <option value="2.2910,98.7420|Desa Simarigung, Doloksanggul">🏘️ Desa Simarigung</option>
-              <option value="2.2750,98.7260|Desa Hutaraja, Doloksanggul">🏘️ Desa Hutaraja</option>
-              <option value="2.2680,98.7220|Desa Janji, Doloksanggul">🏘️ Desa Janji</option>
-              <option value="2.2590,98.7230|Desa Parik Sinomba, Doloksanggul">🏘️ Desa Parik Sinomba</option>
-              <option value="2.2480,98.7210|Desa Sampean, Doloksanggul">🏘️ Desa Sampean</option>
-              <option value="2.2390,98.7280|Desa Sosor Tolong, Doloksanggul">🏘️ Desa Sosor Tolong</option>
-            </optgroup>
-          </select>
+       <!-- PINTASAN CEPAT LOKASI POPULER & DESA (DINAMIS DARI DATABASE) -->
+<div class="p-2.5 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
+  <div class="flex items-center justify-between gap-1.5">
+    <label for="selLandmarkDoloksanggul" class="text-[11px] font-extrabold text-zinc-700 uppercase truncate">
+      📍 Pintasan Titik Populer:
+    </label>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <select id="selTargetLandmark" class="px-2 py-1 rounded-lg border border-zinc-300 bg-white text-[11px] font-extrabold text-[#14532D]">
+        <option value="TUJUAN">Set Tujuan 🔴</option>
+        <option value="JEMPUT">Set Jemput 🟢</option>
+      </select>
+      <button type="button" id="btnBukaTambahTitikPopuler"
+              class="px-2.5 py-1 rounded-lg bg-[#14532D] hover:bg-emerald-900 text-white text-[11px] font-extrabold shadow-2xs transition">
+        ➕ Tambah
+      </button>
+    </div>
+  </div>
+
+  <select id="selLandmarkDoloksanggul"
+          class="w-full px-3 py-2 rounded-xl border border-zinc-300 bg-white text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]">
+    <option value="">Memuat daftar titik populer...</option>
+  </select>
+</div>
+
+<!-- MODAL TAMBAH TITIK POPULER BARU KE DATABASE (UNTUK SEMUA PENGGUNA) -->
+<div id="modalTambahTitikPopuler" class="hidden fixed inset-0 z-[3300] bg-black/75 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl border border-zinc-200">
+    <div class="flex items-center justify-between">
+      <h3 class="text-sm font-extrabold text-zinc-900">📌 Tambah Titik Populer Baru</h3>
+      <button type="button" id="btnTutupModalTitikPopuler" class="text-xs font-extrabold text-zinc-500 px-2 py-1">✕</button>
+    </div>
+
+    <p class="text-[11px] text-zinc-600 leading-relaxed">
+      Titik yang Anda tambahkan akan tersimpan di database Becca dan dapat digunakan oleh seluruh warga Doloksanggul.
+    </p>
+
+    <form id="formTambahTitikPopuler" class="space-y-3">
+      <div>
+        <label class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          Ambil Koordinat Dari:
+        </label>
+        <div class="grid grid-cols-3 gap-1.5">
+          <button type="button" data-sumber="JEMPUT"
+                  class="btn-sumber-koordinat py-2 px-1.5 rounded-xl border-2 border-[#14532D] bg-emerald-50 text-[#14532D] text-[10.5px] font-extrabold">
+            🟢 Pin Jemput
+          </button>
+          <button type="button" data-sumber="TUJUAN"
+                  class="btn-sumber-koordinat py-2 px-1.5 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-[10.5px] font-bold">
+            🔴 Pin Tujuan
+          </button>
+          <button type="button" data-sumber="GPS"
+                  class="btn-sumber-koordinat py-2 px-1.5 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-[10.5px] font-bold">
+            📡 GPS Saya
+          </button>
         </div>
+        <p id="txtPreviewKoordinatBaru" class="text-[11px] font-bold text-[#14532D] mt-1.5">
+          Koordinat: -
+        </p>
+        <input type="hidden" id="hdnNewTitikLat" />
+        <input type="hidden" id="hdnNewTitikLng" />
+      </div>
+
+      <div>
+        <label for="etNewTitikNama" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          Nama Lokasi / Tempat *
+        </label>
+        <input type="text" id="etNewTitikNama" placeholder="Contoh: Kedai Kopi Simpang Tiga / SD N 173xxx" required
+               class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+      </div>
+
+      <div>
+        <label for="selNewTitikKategori" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          Kategori Tempat
+        </label>
+        <select id="selNewTitikKategori"
+                class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 bg-white text-xs font-bold text-zinc-900">
+          <option value="Usaha, Kafe & Kuliner">☕ Usaha, Kafe &amp; Kuliner</option>
+          <option value="Kantor & Sekolah">🏫 Kantor &amp; Sekolah</option>
+          <option value="Rumah Ibadah">⛪ Rumah Ibadah</option>
+          <option value="Pusat Kota & Fasilitas Umum">🏪 Pusat Kota &amp; Fasilitas Umum</option>
+          <option value="Desa & Kelurahan">🏘️ Desa &amp; Kelurahan / Dusun</option>
+        </select>
+      </div>
+
+      <button type="submit" id="btnSimpanTitikPopulerBaru"
+              class="w-full py-3 rounded-xl bg-[#14532D] hover:bg-emerald-900 text-white text-xs font-extrabold shadow-md transition">
+        SIMPAN KE DATABASE TITIK POPULER
+      </button>
+    </form>
+  </div>
+</div>
 
         <!-- INPUT ALAMAT JEMPUT + SARAN OTOMATIS -->
         <div class="relative">
