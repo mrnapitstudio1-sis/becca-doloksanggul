@@ -1026,5 +1026,328 @@
       }
     }, 15000);
   </script>
+<!-- ======================================================================= -->
+<!-- TOMBOL MENGAMBANG & MODAL TAMBAH TITIK POPULER (KHUSUS MITRA DRIVER)    -->
+<!-- Tempelkan tepat sebelum </body> di driver.html                          -->
+<!-- ======================================================================= -->
+
+<!-- TOMBOL PINTAS MENGAMBANG DI LAYAR DRIVER -->
+<button type="button" id="btnBukaTambahTitikDriver"
+        title="Tandai Titik Populer Baru di Lokasi Anda"
+        class="fixed bottom-5 right-4 z-[1200] px-3.5 py-2.5 rounded-2xl bg-[#14532D] hover:bg-emerald-900 active:scale-95 text-white border-2 border-white shadow-xl flex items-center gap-1.5 text-xs font-extrabold transition">
+  <span>📍</span>
+  <span>Tandai Titik</span>
+</button>
+
+<!-- MODAL TAMBAH TITIK POPULER LAPANGAN -->
+<div id="modalTambahTitikDriver" class="hidden fixed inset-0 z-[3300] bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 overflow-y-auto">
+  <div class="bg-white rounded-3xl max-w-md w-full p-4 space-y-3 shadow-2xl border border-zinc-200 my-auto">
+    <div class="flex items-center justify-between gap-2">
+      <div>
+        <h3 class="text-sm font-extrabold text-zinc-900">📍 Tandai Titik Populer Lapangan</h3>
+        <p class="text-[11px] text-zinc-500">Simpan lokasi penting agar mudah dipilih penumpang</p>
+      </div>
+      <button type="button" id="btnTutupModalTitikDriver"
+              class="px-2.5 py-1 rounded-xl bg-zinc-100 hover:bg-zinc-200 text-xs font-extrabold text-zinc-700">
+        ✕
+      </button>
+    </div>
+
+    <!-- PILIHAN SUMBER KOORDINAT -->
+    <div class="space-y-1.5">
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" id="btnDriverSumberGps"
+                class="py-2 px-1.5 rounded-xl border-2 border-[#14532D] bg-emerald-50 text-[#14532D] text-[10.5px] font-extrabold transition">
+          📡 GPS Saya
+        </button>
+        <button type="button" id="btnDriverSumberOrderJemput"
+                class="py-2 px-1.5 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-[10.5px] font-bold transition">
+          🟢 Jemput Order
+        </button>
+        <button type="button" id="btnDriverSumberOrderTujuan"
+                class="py-2 px-1.5 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-[10.5px] font-bold transition">
+          🔴 Tujuan Order
+        </button>
+      </div>
+
+      <!-- PETA MINI INTERAKTIF UNTUK PRESISI TITIK (JALAN / SATELIT) -->
+      <div class="relative rounded-2xl overflow-hidden border border-zinc-300 bg-zinc-100">
+        <div id="mapMiniTitikDriver" class="w-full h-44 z-10"></div>
+        <button type="button" id="btnToggleSatelitTitikDriver"
+                class="absolute top-2 right-2 z-[500] px-2.5 py-1 rounded-lg bg-white/95 hover:bg-white border border-zinc-300 shadow-sm text-[10.5px] font-extrabold text-zinc-900">
+          🛰️ Satelit
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] px-0.5">
+        <span id="txtDriverKoordinatStatus" class="font-bold text-[#14532D]">Mendeteksi GPS...</span>
+        <span class="text-zinc-500">Geser pin / ketuk peta</span>
+      </div>
+    </div>
+
+    <form id="formTambahTitikDriver" class="space-y-2.5">
+      <input type="hidden" id="hdnDriverTitikLat" />
+      <input type="hidden" id="hdnDriverTitikLng" />
+
+      <div>
+        <label for="etDriverTitikNama" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          Nama Lokasi / Patokan Tempat *
+        </label>
+        <input type="text" id="etDriverTitikNama"
+               placeholder="Contoh: Simpang Gereja HKBP / Kedai Kopi Pak..." required
+               class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-900 focus:outline-none focus:border-[#14532D]" />
+      </div>
+
+      <div>
+        <label for="selDriverTitikKategori" class="block text-[11px] font-extrabold text-zinc-700 uppercase mb-1">
+          Kategori Tempat
+        </label>
+        <select id="selDriverTitikKategori"
+                class="w-full px-3 py-2.5 rounded-xl border border-zinc-300 bg-white text-xs font-bold text-zinc-900">
+          <option value="Usaha, Kafe & Kuliner">☕ Usaha, Kafe &amp; Kuliner</option>
+          <option value="Desa & Kelurahan">🏘️ Desa &amp; Kelurahan / Dusun</option>
+          <option value="Kantor & Sekolah">🏫 Kantor &amp; Sekolah</option>
+          <option value="Rumah Ibadah">⛪ Rumah Ibadah</option>
+          <option value="Pusat Kota & Fasilitas Umum">🏪 Pusat Kota &amp; Fasilitas Umum</option>
+        </select>
+      </div>
+
+      <button type="submit" id="btnSimpanTitikDriver"
+              class="w-full py-3 rounded-xl bg-[#14532D] hover:bg-emerald-900 text-white text-xs font-extrabold shadow-md transition">
+        SIMPAN TITIK POPULER KE DATABASE
+      </button>
+    </form>
+  </div>
+</div>
+
+<script>
+  (function initFiturTitikPopulerDriver() {
+    let miniMapDriver = null;
+    let miniMarkerDriver = null;
+    let layerOsmDriver = null;
+    let layerSatelitDriver = null;
+    let isSatelitMini = false;
+
+    function notifDriverTitik(pesan, tipe) {
+      if (typeof showToast === "function") {
+        showToast(pesan, tipe || "success");
+      } else {
+        alert(pesan);
+      }
+    }
+
+    function setActiveSumberBtn(activeId) {
+      ["btnDriverSumberGps", "btnDriverSumberOrderJemput", "btnDriverSumberOrderTujuan"].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        if (id === activeId) {
+          el.className = "py-2 px-1.5 rounded-xl border-2 border-[#14532D] bg-emerald-50 text-[#14532D] text-[10.5px] font-extrabold transition";
+        } else {
+          el.className = "py-2 px-1.5 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-[10.5px] font-bold transition";
+        }
+      });
+    }
+
+    function updateKoordinatMiniMap(lat, lng, labelSumber, zoomLevel) {
+      const latFixed = Number(lat).toFixed(6);
+      const lngFixed = Number(lng).toFixed(6);
+
+      document.getElementById("hdnDriverTitikLat").value = latFixed;
+      document.getElementById("hdnDriverTitikLng").value = lngFixed;
+      document.getElementById("txtDriverKoordinatStatus").textContent =
+        `${labelSumber}: ${latFixed}, ${lngFixed}`;
+
+      if (miniMapDriver && miniMarkerDriver) {
+        miniMarkerDriver.setLatLng([lat, lng]);
+        miniMapDriver.setView([lat, lng], zoomLevel || 17);
+      }
+    }
+
+    function ensureMiniMapInitialized(initLat, initLng) {
+      if (typeof L === "undefined") {
+        // Muat Leaflet otomatis jika driver.html belum memuatnya
+        if (!document.getElementById("leafletCssFallback")) {
+          const link = document.createElement("link");
+          link.id = "leafletCssFallback";
+          link.rel = "stylesheet";
+          link.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css";
+          document.head.appendChild(link);
+        }
+        const script = document.createElement("script");
+        script.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js";
+        script.onload = () => ensureMiniMapInitialized(initLat, initLng);
+        document.head.appendChild(script);
+        return;
+      }
+
+      if (!miniMapDriver) {
+        miniMapDriver = L.map("mapMiniTitikDriver", {
+          zoomControl: true,
+          attributionControl: false
+        }).setView([initLat, initLng], 17);
+
+        layerOsmDriver = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19
+        });
+        layerSatelitDriver = L.tileLayer(
+          "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+          { maxZoom: 19 }
+        );
+
+        layerOsmDriver.addTo(miniMapDriver);
+
+        miniMarkerDriver = L.marker([initLat, initLng], { draggable: true }).addTo(miniMapDriver);
+        miniMarkerDriver.on("dragend", function () {
+          const pos = miniMarkerDriver.getLatLng();
+          updateKoordinatMiniMap(pos.lat, pos.lng, "Pin Digeser", miniMapDriver.getZoom());
+        });
+
+        miniMapDriver.on("click", function (ev) {
+          updateKoordinatMiniMap(ev.latlng.lat, ev.latlng.lng, "Pin Peta", miniMapDriver.getZoom());
+        });
+      }
+
+      setTimeout(() => {
+        if (miniMapDriver) {
+          miniMapDriver.invalidateSize();
+          updateKoordinatMiniMap(initLat, initLng, "Lokasi Pin", 17);
+        }
+      }, 150);
+    }
+
+    function ambilGpsDriverUntukTitik() {
+      setActiveSumberBtn("btnDriverSumberGps");
+      const statusEl = document.getElementById("txtDriverKoordinatStatus");
+      statusEl.textContent = "Membaca GPS lapangan...";
+
+      if (!navigator.geolocation) {
+        statusEl.textContent = "GPS tidak didukung perangkat.";
+        ensureMiniMapInitialized(2.2638, 98.7486);
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          const akurasi = Math.round(pos.coords.accuracy || 0);
+          ensureMiniMapInitialized(lat, lng);
+          updateKoordinatMiniMap(lat, lng, `GPS (±${akurasi}m)`, 17);
+        },
+        () => {
+          statusEl.textContent = "GPS gagal. Geser pin pada peta secara manual.";
+          ensureMiniMapInitialized(2.2638, 98.7486);
+        },
+        { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
+      );
+    }
+
+    function ambilKoordinatDariOrderAktif(tipeTitik) {
+      // Membaca variabel order aktif yang umum dipakai di driver.html
+      const ord = window.currentDriverOrder || window.activeDriverOrder || window.driverActiveOrder || null;
+      if (!ord) {
+        notifDriverTitik("Tidak ada pesanan aktif saat ini. Gunakan GPS atau geser pin peta.", "info");
+        return;
+      }
+
+      if (tipeTitik === "JEMPUT" && ord.jemputLat && ord.jemputLng) {
+        setActiveSumberBtn("btnDriverSumberOrderJemput");
+        ensureMiniMapInitialized(Number(ord.jemputLat), Number(ord.jemputLng));
+        updateKoordinatMiniMap(Number(ord.jemputLat), Number(ord.jemputLng), "Titik Jemput", 17);
+        if (ord.jemputAlamat && !document.getElementById("etDriverTitikNama").value) {
+          document.getElementById("etDriverTitikNama").value = ord.jemputAlamat;
+        }
+      } else if (tipeTitik === "TUJUAN" && ord.tujuanLat && ord.tujuanLng) {
+        setActiveSumberBtn("btnDriverSumberOrderTujuan");
+        ensureMiniMapInitialized(Number(ord.tujuanLat), Number(ord.tujuanLng));
+        updateKoordinatMiniMap(Number(ord.tujuanLat), Number(ord.tujuanLng), "Titik Tujuan", 17);
+        if (ord.tujuanAlamat && !document.getElementById("etDriverTitikNama").value) {
+          document.getElementById("etDriverTitikNama").value = ord.tujuanAlamat;
+        }
+      } else {
+        notifDriverTitik("Koordinat titik pesanan tidak tersedia.", "info");
+      }
+    }
+
+    // Event Buka & Tutup Modal
+    document.getElementById("btnBukaTambahTitikDriver")?.addEventListener("click", () => {
+      document.getElementById("etDriverTitikNama").value = "";
+      document.getElementById("modalTambahTitikDriver").classList.remove("hidden");
+      ambilGpsDriverUntukTitik();
+    });
+
+    document.getElementById("btnTutupModalTitikDriver")?.addEventListener("click", () => {
+      document.getElementById("modalTambahTitikDriver").classList.add("hidden");
+    });
+
+    // Event Switch Sumber Koordinat
+    document.getElementById("btnDriverSumberGps")?.addEventListener("click", ambilGpsDriverUntukTitik);
+    document.getElementById("btnDriverSumberOrderJemput")?.addEventListener("click", () => ambilKoordinatDariOrderAktif("JEMPUT"));
+    document.getElementById("btnDriverSumberOrderTujuan")?.addEventListener("click", () => ambilKoordinatDariOrderAktif("TUJUAN"));
+
+    // Toggle Peta Jalan <-> Citra Satelit
+    document.getElementById("btnToggleSatelitTitikDriver")?.addEventListener("click", function () {
+      if (!miniMapDriver) return;
+      isSatelitMini = !isSatelitMini;
+      if (isSatelitMini) {
+        miniMapDriver.removeLayer(layerOsmDriver);
+        layerSatelitDriver.addTo(miniMapDriver);
+        this.textContent = "🗺️ Peta Jalan";
+      } else {
+        miniMapDriver.removeLayer(layerSatelitDriver);
+        layerOsmDriver.addTo(miniMapDriver);
+        this.textContent = "🛰️ Satelit";
+      }
+    });
+
+    // Submit Simpan ke Database Titik_Populer
+    document.getElementById("formTambahTitikDriver")?.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const namaLokasi = document.getElementById("etDriverTitikNama").value.trim();
+      const kategori = document.getElementById("selDriverTitikKategori").value;
+      const lat = Number(document.getElementById("hdnDriverTitikLat").value || 0);
+      const lng = Number(document.getElementById("hdnDriverTitikLng").value || 0);
+
+      if (!lat || !lng) {
+        notifDriverTitik("Koordinat lokasi belum terbaca. Ketuk peta atau aktifkan GPS.", "error");
+        return;
+      }
+
+      let identitasMitra = "Mitra Driver Becca";
+      try {
+        const u = JSON.parse(localStorage.getItem("becca_user") || "{}");
+        if (u.nama) {
+          const armada = u.jenisAngkutan || u.jenisBecak || "Driver";
+          const plat = u.platBecak ? ` - ${u.platBecak}` : "";
+          identitasMitra = `Mitra ${u.nama} (${armada}${plat})`;
+        }
+      } catch (err) {}
+
+      const btn = document.getElementById("btnSimpanTitikDriver");
+      btn.disabled = true;
+      btn.textContent = "Menyimpan ke database...";
+
+      const res = await callBeccaApi("add_titik_populer", {
+        namaLokasi: namaLokasi,
+        kategori: kategori,
+        lat: lat,
+        lng: lng,
+        ditambahkanOleh: identitasMitra
+      });
+
+      btn.disabled = false;
+      btn.textContent = "SIMPAN TITIK POPULER KE DATABASE";
+
+      if (res && res.success) {
+        localStorage.removeItem("becca_titik_populer_cache");
+        document.getElementById("modalTambahTitikDriver").classList.add("hidden");
+        notifDriverTitik(res.message || "Titik populer berhasil ditambahkan!", "success");
+      } else {
+        notifDriverTitik(res?.message || "Gagal menyimpan titik populer.", "error");
+      }
+    });
+  })();
+</script>
+  
 </body>
 </html>
