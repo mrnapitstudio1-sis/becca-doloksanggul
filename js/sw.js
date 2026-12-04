@@ -1,9 +1,9 @@
 // ============================================================================
-// SERVICE WORKER - BECCA DOLOKSANGGUL (v3.3)
+// SERVICE WORKER - BECCA DOLOKSANGGUL (v3.4)
 // Mendukung Pre-cache 5 Halaman Utama + Proteksi Data Real-Time API
 // ============================================================================
 
-const CACHE_VERSION = "becca-doloksanggul-v3.3";
+const CACHE_VERSION = "becca-doloksanggul-v3.4";
 const STATIC_CACHE = `${CACHE_VERSION}-static`;
 const RUNTIME_CACHE = `${CACHE_VERSION}-runtime`;
 
@@ -13,6 +13,7 @@ const CORE_ASSETS = [
   "./index.html",
   "./tentang.html",
   "./pelanggan.html",
+  "./terms.html",
   "./driver.html",
   "./admin.html",
   "./privacy.html",
