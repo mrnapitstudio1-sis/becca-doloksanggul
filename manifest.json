@@ -1,21 +1,78 @@
 {
-  "name": "Becca Doloksanggul",
+  "id": "./index.html",
+  "name": "Becca Doloksanggul - Transportasi & Kurir Lokal",
   "short_name": "Becca",
-  "description": "Layanan Becak Online Doloksanggul - Kabupaten Humbang Hasundutan",
+  "description": "Aplikasi pemesanan Sepeda Motor, Becak Mesin, Becak Barang, dan Jastip lokal di Kota Doloksanggul, Kabupaten Humbang Hasundutan.",
+  "lang": "id-ID",
+  "dir": "ltr",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#FFFFFF",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
   "theme_color": "#14532D",
+  "background_color": "#F4F4F5",
+  "categories": ["travel", "navigation", "shopping", "lifestyle"],
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "./icon.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "./icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Pesan Angkutan & Jastip",
+      "short_name": "Pesan",
+      "description": "Pesan Motor, Becak Mesin, Becak Barang, atau Jastip",
+      "url": "./pelanggan.html",
+      "icons": [
+        {
+          "src": "./icon.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mode Mitra Driver",
+      "short_name": "Mitra Driver",
+      "description": "Terima pesanan penumpang dan tandai titik populer",
+      "url": "./driver.html",
+      "icons": [
+        {
+          "src": "./icon.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Tentang Becca",
+      "short_name": "Tentang",
+      "description": "Informasi armada, fitur peta, dan kontak Admin",
+      "url": "./tentang.html",
+      "icons": [
+        {
+          "src": "./icon.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
