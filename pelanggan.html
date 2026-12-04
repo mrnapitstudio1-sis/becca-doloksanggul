@@ -1343,6 +1343,167 @@
       pantauOrderAktif();
       muatMitraOnline();
     }, 6000);
+// =========================================================================
+// DATABASE TITIK POPULER DINAMIS (MUAT & TAMBAH OLEH SIAPA SAJA)
+// =========================================================================
+let daftarTitikPopulerDb = [];
+
+function renderDropdownTitikPopuler(list) {
+  const sel = document.getElementById("selLandmarkDoloksanggul");
+  if (!sel) return;
+
+  if (!Array.isArray(list) || list.length === 0) {
+    sel.innerHTML = `<option value="">-- Belum ada titik populer, klik + Tambah --</option>`;
+    return;
+  }
+
+  // Kelompokkan berdasarkan Kategori
+  const grouped = {};
+  list.forEach((item) => {
+    const kat = item.kategori || "Titik Populer Lainnya";
+    if (!grouped[kat]) grouped[kat] = [];
+    grouped[kat].push(item);
+  });
+
+  let html = `<option value="">-- Pilih Titik Populer / Desa (${list.length} lokasi) --</option>`;
+  Object.keys(grouped).forEach((kat) => {
+    html += `<optgroup label="${kat}">`;
+    grouped[kat].forEach((pt) => {
+      const val = `${pt.lat},${pt.lng}|${pt.namaLokasi}`;
+      html += `<option value="${val.replace(/"/g, "&quot;")}">📍 ${pt.namaLokasi}</option>`;
+    });
+    html += `</optgroup>`;
+  });
+
+  sel.innerHTML = html;
+}
+
+async function muatDatabaseTitikPopuler() {
+  // Tampilkan cache lokal terlebih dahulu agar langsung siap pakai
+  try {
+    const cached = JSON.parse(localStorage.getItem("becca_titik_populer_cache") || "null");
+    if (Array.isArray(cached) && cached.length > 0) {
+      daftarTitikPopulerDb = cached;
+      renderDropdownTitikPopuler(cached);
+    }
+  } catch (e) {}
+
+  // Sinkronkan dengan data terbaru dari Google Sheets
+  try {
+    const res = await callBeccaApi("get_titik_populer", {});
+    if (res && res.success && Array.isArray(res.data)) {
+      daftarTitikPopulerDb = res.data;
+      localStorage.setItem("becca_titik_populer_cache", JSON.stringify(res.data));
+      renderDropdownTitikPopuler(res.data);
+    }
+  } catch (e) {}
+}
+
+function pilihSumberKoordinatTitikBaru(sumber) {
+  document.querySelectorAll(".btn-sumber-koordinat").forEach((b) => {
+    if (b.getAttribute("data-sumber") === sumber) {
+      b.className = "btn-sumber-koordinat py-2 px-1.5 rounded-xl border-2 border-[#14532D] bg-emerald-50 text-[#14532D] text-[10.5px] font-extrabold";
+    } else {
+      b.className = "btn-sumber-koordinat py-2 px-1.5 rounded-xl border border-zinc-300 bg-white text-zinc-700 text-[10.5px] font-bold";
+    }
+  });
+
+  const txtInfo = document.getElementById("txtPreviewKoordinatBaru");
+  const hdnLat = document.getElementById("hdnNewTitikLat");
+  const hdnLng = document.getElementById("hdnNewTitikLng");
+
+  if (sumber === "JEMPUT") {
+    const ll = markerJemput ? markerJemput.getLatLng() : map.getCenter();
+    hdnLat.value = ll.lat.toFixed(6);
+    hdnLng.value = ll.lng.toFixed(6);
+    txtInfo.textContent = `Koordinat Pin Jemput: ${hdnLat.value}, ${hdnLng.value}`;
+  } else if (sumber === "TUJUAN") {
+    const ll = markerTujuan ? markerTujuan.getLatLng() : map.getCenter();
+    hdnLat.value = ll.lat.toFixed(6);
+    hdnLng.value = ll.lng.toFixed(6);
+    txtInfo.textContent = `Koordinat Pin Tujuan: ${hdnLat.value}, ${hdnLng.value}`;
+  } else if (sumber === "GPS") {
+    txtInfo.textContent = "Mendeteksi lokasi GPS Anda...";
+    if (!navigator.geolocation) {
+      txtInfo.textContent = "Browser tidak mendukung GPS.";
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        hdnLat.value = pos.coords.latitude.toFixed(6);
+        hdnLng.value = pos.coords.longitude.toFixed(6);
+        txtInfo.textContent = `Koordinat GPS Saat Ini: ${hdnLat.value}, ${hdnLng.value}`;
+      },
+      () => {
+        txtInfo.textContent = "Gagal membaca GPS. Pastikan izin lokasi aktif.";
+      },
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+}
+
+document.getElementById("btnBukaTambahTitikPopuler")?.addEventListener("click", () => {
+  document.getElementById("etNewTitikNama").value = "";
+  document.getElementById("modalTambahTitikPopuler").classList.remove("hidden");
+  pilihSumberKoordinatTitikBaru("JEMPUT");
+});
+
+document.getElementById("btnTutupModalTitikPopuler")?.addEventListener("click", () => {
+  document.getElementById("modalTambahTitikPopuler").classList.add("hidden");
+});
+
+document.querySelectorAll(".btn-sumber-koordinat").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    pilihSumberKoordinatTitikBaru(btn.getAttribute("data-sumber"));
+  });
+});
+
+document.getElementById("formTambahTitikPopuler")?.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const namaLokasi = document.getElementById("etNewTitikNama").value.trim();
+  const kategori = document.getElementById("selNewTitikKategori").value;
+  const lat = Number(document.getElementById("hdnNewTitikLat").value || 0);
+  const lng = Number(document.getElementById("hdnNewTitikLng").value || 0);
+
+  if (!lat || !lng) {
+    showToast("Koordinat lokasi belum terbaca. Pilih Pin Jemput, Pin Tujuan, atau GPS.", "error");
+    return;
+  }
+
+  let namaPengirim = "Warga Doloksanggul";
+  try {
+    const u = JSON.parse(localStorage.getItem("becca_user") || "{}");
+    if (u.nama) namaPengirim = `${u.nama} (${u.role || "USER"})`;
+  } catch (err) {}
+
+  const btn = document.getElementById("btnSimpanTitikPopulerBaru");
+  btn.disabled = true;
+  btn.textContent = "Menyimpan ke database...";
+
+  const res = await callBeccaApi("add_titik_populer", {
+    namaLokasi,
+    kategori,
+    lat,
+    lng,
+    ditambahkanOleh: namaPengirim
+  });
+
+  btn.disabled = false;
+  btn.textContent = "SIMPAN KE DATABASE TITIK POPULER";
+
+  if (res && res.success) {
+    document.getElementById("modalTambahTitikPopuler").classList.add("hidden");
+    showToast(res.message || "Titik populer berhasil ditambahkan!", "success");
+    await muatDatabaseTitikPopuler();
+  } else {
+    showToast(res?.message || "Gagal menyimpan titik populer.", "error");
+  }
+});
+
+// Panggil saat halaman pelanggan.html dimuat
+document.addEventListener("DOMContentLoaded", muatDatabaseTitikPopuler);
+
+    
   </script>
 </body>
 </html>
