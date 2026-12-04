@@ -1,4 +1,4 @@
-const CACHE_NAME = "becca-doloksanggul-v3-8-multiarmada";
+const CACHE_NAME = "becca-doloksanggul-v3-8.1-multiarmada";
 
 const CORE_ASSETS = [
   "./",
