@@ -988,6 +988,123 @@
       }
     });
 
+    let cacheSemuaAkunAdmin = [];
+
+function getAdminSession_() {
+  try {
+    return JSON.parse(localStorage.getItem("becca_user") || "{}");
+  } catch (e) {
+    return {};
+  }
+}
+
+async function muatSemuaAkunAdmin() {
+  const admin = getAdminSession_();
+  const container = document.getElementById("listSemuaAkunAdmin");
+  if (!container) return;
+
+  if (!admin.userId || String(admin.role || "").toUpperCase() !== "ADMIN") {
+    container.innerHTML = `<p class="text-xs text-red-600 font-bold text-center py-3">Sesi Admin tidak valid.</p>`;
+    return;
+  }
+
+  container.innerHTML = `<p class="text-xs text-zinc-400 text-center py-4">Memuat data Users &amp; Drivers...</p>`;
+
+  const res = await callBeccaApi("get_all_users", { adminUserId: admin.userId });
+  if (!res || !res.success) {
+    container.innerHTML = `<p class="text-xs text-red-600 font-bold text-center py-3">${res?.message || "Gagal memuat data."}</p>`;
+    return;
+  }
+
+  cacheSemuaAkunAdmin = Array.isArray(res.data) ? res.data : [];
+  renderDaftarAkunAdmin();
+}
+
+function renderDaftarAkunAdmin() {
+  const container = document.getElementById("listSemuaAkunAdmin");
+  const keyword = String(document.getElementById("etCariAkunAdmin")?.value || "").trim().toLowerCase();
+  const filterRole = String(document.getElementById("selFilterRoleAkun")?.value || "ALL").toUpperCase();
+
+  const filtered = cacheSemuaAkunAdmin.filter((u) => {
+    if (filterRole !== "ALL" && u.role !== filterRole) return false;
+    if (!keyword) return true;
+    const hay = `${u.nama} ${u.noHp} ${u.userId} ${u.driverId} ${u.platBecak} ${u.jenisAngkutan}`.toLowerCase();
+    return hay.includes(keyword);
+  });
+
+  if (filtered.length === 0) {
+    container.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">Tidak ada akun yang cocok.</p>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map((u) => {
+    const isAdmin = u.role === "ADMIN";
+    const isDriver = u.role === "DRIVER";
+    const badgeRole = isAdmin
+      ? `<span class="px-2 py-0.5 rounded-md bg-zinc-900 text-white text-[10px] font-extrabold">ADMIN</span>`
+      : isDriver
+        ? `<span class="px-2 py-0.5 rounded-md bg-emerald-100 text-[#14532D] text-[10px] font-extrabold">DRIVER • ${u.jenisAngkutan || "Armada"}</span>`
+        : `<span class="px-2 py-0.5 rounded-md bg-zinc-200 text-zinc-800 text-[10px] font-extrabold">PELANGGAN</span>`;
+
+    const infoArmada = isDriver && u.platBecak
+      ? `<p class="text-[11px] font-bold text-zinc-700 mt-0.5">Plat: <span class="uppercase">${u.platBecak}</span> • Status: ${u.statusAkun}</p>`
+      : `<p class="text-[11px] text-zinc-500 mt-0.5">ID: ${u.userId} • Status: ${u.statusAkun}</p>`;
+
+    const tombolHapus = isAdmin
+      ? `<span class="text-[10px] font-bold text-zinc-400 shrink-0">Dilindungi</span>`
+      : `<button type="button"
+                 onclick="konfirmasiHapusAkunAdmin('${u.userId}', '${u.driverId}', '${String(u.nama || "").replace(/'/g, "\\'")}', '${u.role}')"
+                 class="px-2.5 py-1.5 rounded-xl bg-red-50 hover:bg-[#B91C1C] text-[#B91C1C] hover:text-white border border-red-200 text-[11px] font-extrabold shrink-0 transition">
+           🗑️ Hapus
+         </button>`;
+
+    return `
+      <div class="p-3 rounded-2xl bg-zinc-50 border border-zinc-200 flex items-center justify-between gap-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <p class="text-xs font-extrabold text-zinc-900 truncate">${u.nama || "Tanpa Nama"}</p>
+            ${badgeRole}
+          </div>
+          <p class="text-[11px] font-bold text-zinc-600 mt-0.5">HP: ${u.noHp || "-"} • Saldo: Rp ${(Number(u.credit) || 0).toLocaleString("id-ID")}</p>
+          ${infoArmada}
+        </div>
+        ${tombolHapus}
+      </div>
+    `;
+  }).join("");
+}
+
+async function konfirmasiHapusAkunAdmin(targetUserId, targetDriverId, namaAkun, roleAkun) {
+  const admin = getAdminSession_();
+  const labelTarget = roleAkun === "DRIVER"
+    ? `Mitra Driver "${namaAkun}" (data di sheet Users dan sheet Drivers akan dihapus permanen)`
+    : `Pelanggan "${namaAkun}" (data di sheet Users akan dihapus permanen)`;
+
+  const setuju1 = confirm(`PERINGATAN HAPUS DATA!\n\nAnda akan menghapus ${labelTarget}.\n\nLanjutkan?`);
+  if (!setuju1) return;
+
+  const res = await callBeccaApi("delete_user_or_driver", {
+    adminUserId: admin.userId,
+    targetUserId: targetUserId,
+    targetDriverId: targetDriverId
+  });
+
+  if (res && res.success) {
+    alert(res.message || "Data berhasil dihapus.");
+    await muatSemuaAkunAdmin();
+    if (typeof loadDriversAdmin === "function") loadDriversAdmin();
+  } else {
+    alert(res?.message || "Gagal menghapus data.");
+  }
+}
+
+document.getElementById("btnRefreshSemuaAkun")?.addEventListener("click", muatSemuaAkunAdmin);
+document.getElementById("etCariAkunAdmin")?.addEventListener("input", renderDaftarAkunAdmin);
+document.getElementById("selFilterRoleAkun")?.addEventListener("change", renderDaftarAkunAdmin);
+
+// Panggil otomatis saat halaman admin.html dibuka
+document.addEventListener("DOMContentLoaded", muatSemuaAkunAdmin);
+
     // 8. MUAT & PROSES PENGAJUAN TOP UP
     async function muatDaftarTopupAdmin() {
       const res = await callBeccaApi("get_topup_requests", {
