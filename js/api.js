@@ -279,8 +279,40 @@ function hitungTarifBecak(jarakKm, tarifDasar = BECCA_CONFIG.TARIF_DASAR, tarifP
 // MODAL KONFIRMASI LOGOUT TERPUSAT (BERLAKU UNTUK PELANGGAN, DRIVER & ADMIN)
 // ============================================================================
 
-function prosesEksekusiLogout(redirectUrl = "./index.html") {
-  // Hapus data sesi pengguna aktif
+async function prosesEksekusiLogout(redirectUrl = "./index.html") {
+  let userObj = null;
+  try {
+    const rawUser = localStorage.getItem("becca_user");
+    if (rawUser) userObj = JSON.parse(rawUser);
+  } catch (e) {}
+
+  const peran = String(userObj?.role || userObj?.peran || "").toUpperCase();
+
+  // Jalankan proses pra-logout (ubah status driver ke OFFLINE) dengan batas waktu maks 3 detik
+  // agar pengguna tetap bisa keluar meskipun sinyal internet sedang terputus total
+  if (peran === "DRIVER" || typeof window.beccaBeforeLogoutHook === "function") {
+    const tugasPraLogout = (async () => {
+      try {
+        if (typeof window.beccaBeforeLogoutHook === "function") {
+          await window.beccaBeforeLogoutHook(userObj);
+        } else if (userObj && typeof callBeccaApi === "function") {
+          const driverId = userObj.driverId || userObj.userId || userObj.id || "";
+          if (driverId) {
+            await callBeccaApi("update_driver_status", {
+              driverId: driverId,
+              status: "OFFLINE",
+              statusOnline: false
+            });
+          }
+        }
+      } catch (err) {}
+    })();
+
+    const batasWaktu = new Promise((resolve) => setTimeout(resolve, 3000));
+    await Promise.race([tugasPraLogout, batasWaktu]);
+  }
+
+  // Hapus seluruh data sesi lokal
   localStorage.removeItem("becca_user");
   sessionStorage.clear();
 
@@ -288,8 +320,8 @@ function prosesEksekusiLogout(redirectUrl = "./index.html") {
   window.location.replace(redirectUrl);
 }
 
+
 function konfirmasiLogout(redirectUrl = "./index.html") {
-  // Ambil nama & peran user dari localStorage untuk pesan personal
   let namaUser = "";
   let peranUser = "";
   try {
@@ -301,7 +333,6 @@ function konfirmasiLogout(redirectUrl = "./index.html") {
     }
   } catch (e) {}
 
-  // Buat elemen modal otomatis jika belum ada di halaman
   let modal = document.getElementById("modalKonfirmasiLogoutBecca");
   if (!modal) {
     modal = document.createElement("div");
@@ -342,13 +373,57 @@ function konfirmasiLogout(redirectUrl = "./index.html") {
     `;
     document.body.appendChild(modal);
 
-    // Tutup modal jika area gelap di luar kotak diketuk
     modal.addEventListener("click", (e) => {
-      if (e.target === modal) {
+      const btnYa = document.getElementById("btnYaLogoutBecca");
+      if (e.target === modal && !btnYa?.disabled) {
         modal.classList.add("hidden");
       }
     });
   }
+
+  const pesanEl = document.getElementById("txtPesanLogoutBecca");
+  const sapaan = namaUser ? ` dari akun <b>${namaUser}</b>` : "";
+  const catatanDriver =
+    peranUser === "DRIVER"
+      ? "<br><span class='text-[11px] text-amber-700 font-semibold'>Status armada Anda otomatis diubah ke OFFLINE sebelum keluar.</span>"
+      : "";
+
+  pesanEl.innerHTML = `Apakah Anda yakin ingin keluar${sapaan}? Anda perlu masuk kembali menggunakan Nomor HP dan Kata Sandi.${catatanDriver}`;
+
+  const btnBatal = document.getElementById("btnBatalLogoutBecca");
+  const btnYa = document.getElementById("btnYaLogoutBecca");
+
+  // Reset state tombol setiap kali modal dibuka
+  btnBatal.disabled = false;
+  btnYa.disabled = false;
+  btnYa.textContent = "Ya, Keluar";
+
+  btnBatal.onclick = () => {
+    modal.classList.add("hidden");
+  };
+
+  btnYa.onclick = async () => {
+    btnBatal.disabled = true;
+    btnYa.disabled = true;
+    btnYa.textContent = peranUser === "DRIVER" ? "Mengubah ke OFFLINE..." : "Keluar...";
+    await prosesEksekusiLogout(redirectUrl);
+  };
+
+  modal.classList.remove("hidden");
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  const tombolLogout = document.querySelectorAll(
+    "#btnLogout, #btnLogoutDriver, #btnLogoutPelanggan, #btnLogoutAdmin, [data-logout]"
+  );
+  tombolLogout.forEach((btn) => {
+    btn.removeAttribute("onclick");
+    btn.addEventListener("click", (e) => {
+      e.preventDefault();
+      konfirmasiLogout("./index.html");
+    });
+  });
+});
 
   // Susun pesan konfirmasi sesuai peran pengguna
   const pesanEl = document.getElementById("txtPesanLogoutBecca");
