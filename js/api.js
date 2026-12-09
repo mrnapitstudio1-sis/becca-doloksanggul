@@ -379,9 +379,10 @@ function konfirmasiLogout(redirectUrl = "./index.html") {
 
 // Otomatis tangkap tombol dengan id="btnLogout" atau atribut data-logout di halaman mana pun
 document.addEventListener("DOMContentLoaded", () => {
-  const tombolLogout = document.querySelectorAll("#btnLogout, [data-logout]");
+  const tombolLogout = document.querySelectorAll(
+    "#btnLogout, #btnLogoutDriver, #btnLogoutPelanggan, #btnLogoutAdmin, [data-logout]"
+  );
   tombolLogout.forEach((btn) => {
-    // Hapus handler inline lama jika ada, lalu arahkan ke konfirmasiLogout()
     btn.removeAttribute("onclick");
     btn.addEventListener("click", (e) => {
       e.preventDefault();
@@ -389,3 +390,4 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 });
+
